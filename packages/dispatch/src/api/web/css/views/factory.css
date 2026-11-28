@@ -1,0 +1,1234 @@
+/* The home's factory: the production board, the cutaway scene (inline SVG drawn by
+   js/views/factory.js), the needs-you tickets on their rail, the clock cards, the
+   shift log and the station list. Colours are tokens only (tokens.css: --fx-*, the
+   station hues --fl-*, the referee's cards). Yellow appears only on what needs a
+   person; red only on what is blocked or failed. Every motion here is a keyframe
+   or transition the model switches on: none of it moves a parcel by itself. */
+
+@layer views {
+  .view-overview {
+    row-gap: var(--s5);
+  }
+
+  /* --- the production board -------------------------------------------------- */
+  .prod-board {
+    background: var(--board);
+    color: var(--board-ink);
+    border: 4px solid var(--fx-steel-dark);
+    border-radius: var(--r);
+    box-shadow: inset 0 0 0 2px var(--fx-line);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    --viz-mark: var(--viz-board-mark);
+    --viz-accent: var(--viz-board-accent);
+    --viz-muted: var(--viz-board-muted);
+    --viz-grid: var(--viz-board-grid);
+    --viz-track: var(--viz-board-track);
+  }
+  .prod-board :focus-visible {
+    outline-color: var(--yellow);
+    box-shadow: none;
+  }
+  .prod-head {
+    padding: 18px 20px 14px;
+    border-bottom: 2px solid var(--fx-steel-dark);
+    min-width: 0;
+  }
+  .prod-board .hl {
+    font-size: var(--t34);
+    line-height: 1.08;
+  }
+  .prod-board .hl .hl-ref {
+    font-size: var(--t26);
+  }
+  .prod-board .hl-sub {
+    margin-top: 8px;
+    font-size: var(--t16);
+  }
+  .prod-cells {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .prod-cell {
+    flex: 1 1 170px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px 14px;
+    border-right: 2px solid var(--fx-steel-dark);
+    border-bottom: 2px solid var(--fx-steel-dark);
+    color: inherit;
+    text-decoration: none;
+    min-width: 0;
+  }
+  a.prod-cell:hover .prod-lab {
+    color: var(--board-ink);
+  }
+  .prod-lab {
+    font: 700 var(--t14) / 1.1 var(--f-cond);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--board-ink-2);
+  }
+  .prod-sub {
+    font: 600 var(--t13) / 1.25 var(--f-cond);
+    color: var(--board-ink-2);
+  }
+  /* The flip counter: each digit a tile with the split line across it. */
+  .fx-flip {
+    display: flex;
+    gap: 4px;
+  }
+  .fx-flip .dg {
+    position: relative;
+    min-width: 46px;
+    height: 66px;
+    padding: 0 4px;
+    background: var(--board-2);
+    color: var(--board-ink);
+    font: 900 var(--t52) / 66px var(--f-display);
+    text-align: center;
+    border-radius: 4px;
+    box-shadow: inset 0 -2px 0 var(--fx-line);
+  }
+  .fx-flip .dg::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: var(--fx-line);
+  }
+  .fx-flip.is-needs .dg {
+    background: var(--yellow);
+    color: var(--on-yellow);
+  }
+  .fx-flip.is-ok .dg {
+    color: var(--board-ok);
+  }
+  .fx-flip.is-missing .dg {
+    color: var(--board-ink-3);
+  }
+  .prod-gauge {
+    flex: 1.4 1 260px;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+  .prod-dial {
+    width: 120px;
+    height: 72px;
+    flex: none;
+  }
+  .prod-dial-arc {
+    fill: none;
+    stroke: var(--board-rule);
+    stroke-width: 8;
+  }
+  .prod-dial-red {
+    fill: none;
+    stroke: var(--board-red);
+    stroke-width: 8;
+  }
+  .prod-needle {
+    stroke: var(--board-ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: all 600ms var(--ease);
+  }
+  .prod-hub {
+    fill: var(--board-ink);
+  }
+  .prod-gauge-t {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .prod-money {
+    font: 900 var(--t34) / 1 var(--f-display);
+    color: var(--board-ink);
+  }
+  .prod-money.is-missing {
+    font-size: var(--t20);
+    color: var(--board-ink-2);
+  }
+  .prod-small {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 18px;
+    padding: 8px 20px 10px;
+    font: 600 var(--t13) / var(--lh-detail) var(--f-detail);
+    color: var(--board-ink-2);
+  }
+  .prod-line {
+    font: 800 var(--t14) / 1.2 var(--f-cond);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--board-ink);
+  }
+  .prod-line.is-budget {
+    color: var(--board-red-2);
+  }
+  .prod-small .view-hero-status {
+    margin: 0;
+    gap: 6px;
+    font-size: var(--t12);
+    color: var(--board-ink-2);
+  }
+  .prod-small .view-hero-status:not(.ok) {
+    color: var(--board-red-2);
+  }
+  .prod-dark .prod-cells {
+    opacity: 0.6;
+  }
+
+  /* --- the scene ------------------------------------------------------------- */
+  .fx-floor {
+    display: grid;
+    gap: var(--s3);
+    min-width: 0;
+  }
+  .fx-scene {
+    border: 4px solid var(--fx-line);
+    border-radius: var(--r);
+    background: var(--fx-sky);
+    min-width: 0;
+  }
+  .fx-box-in {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .fx-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Below the desktop the drawing keeps a readable size and scrolls inside its own
+     box: the page never scrolls sideways, and the station list under it says the
+     same thing in words at any width. */
+  @media (max-width: 1180px) {
+    .fx-svg {
+      min-width: 980px;
+    }
+  }
+  .fx-svg text {
+    font-family: var(--f-display);
+  }
+  .fx-cap {
+    display: flex;
+    max-width: none;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    align-items: center;
+    margin: 0;
+    padding: 8px 14px;
+    background: var(--board);
+    color: var(--board-ink-2);
+    font: 600 var(--t14) / 1.3 var(--f-cond);
+    letter-spacing: 0.03em;
+  }
+  .fx-key::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    vertical-align: -1px;
+    border: 2px solid var(--board-ink);
+  }
+  .fx-key-needs::before {
+    background: var(--yellow);
+  }
+  .fx-key-red::before {
+    background: var(--red);
+  }
+  .fx-load:empty {
+    display: none;
+  }
+  .fx-load {
+    color: var(--board-ink);
+  }
+  .fx-stream {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font: 600 var(--t14) / 1.35 var(--f-text);
+  }
+
+  /* The building. */
+  .fx-sky {
+    fill: var(--fx-sky);
+  }
+  .fx-far {
+    fill: var(--fx-far);
+  }
+  .fx-ground {
+    fill: var(--fx-yard);
+  }
+  .fx-ink-fill {
+    fill: var(--fx-line);
+  }
+  .fx-ink-line {
+    stroke: var(--fx-line);
+    stroke-width: 2;
+    fill: none;
+  }
+  .fx-thick {
+    stroke-width: 4;
+  }
+  .fx-road {
+    stroke: var(--fx-road-line);
+    stroke-width: 3;
+    stroke-dasharray: 22 16;
+  }
+  .fx-brick {
+    fill: var(--fx-brick);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-brick-cap {
+    fill: var(--fx-brick-dark);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-wall {
+    fill: var(--fx-wall);
+  }
+  .fx-wall-line {
+    stroke: var(--fx-wall-line);
+    stroke-width: 2;
+    fill: none;
+  }
+  .fx-pipe {
+    stroke: var(--fx-steel);
+    stroke-width: 6;
+  }
+  .fx-valve circle {
+    fill: var(--fx-steel-dark);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-valve path {
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-cone {
+    fill: var(--fx-cone);
+    opacity: 0.28;
+  }
+  .fx-lamp {
+    fill: var(--fx-steel-dark);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-lamp-rod {
+    stroke: var(--fx-steel-dark);
+    stroke-width: 2;
+  }
+  .fx-gantry {
+    fill: var(--fx-steel);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-leg {
+    stroke: var(--fx-steel-dark);
+    stroke-width: 6;
+  }
+  .fx-table {
+    fill: var(--fx-plate);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-table-sheet {
+    fill: var(--fl-draft);
+  }
+  .fx-rack {
+    stroke: var(--fl-ready);
+    stroke-width: 5;
+    fill: none;
+  }
+  .fx-post {
+    stroke-width: 7;
+    paint-order: stroke;
+  }
+  .fx-post-inspect {
+    stroke: var(--fl-inspect);
+  }
+  .fx-post-test {
+    stroke: var(--fl-test);
+  }
+  .fx-dock {
+    fill: var(--fx-steel-light);
+  }
+  .fx-slab {
+    fill: var(--fx-slab);
+  }
+  /* Hazard stripes in ink and a neutral: yellow is kept for "needs you". */
+  .fx-stripes {
+    fill: var(--fx-stripe);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+    stroke-dasharray: 10 10;
+  }
+  .fx-belt-leg {
+    stroke: var(--fx-steel-dark);
+    stroke-width: 6;
+  }
+  .fx-belt {
+    fill: var(--fx-line);
+  }
+  .fx-beltline {
+    stroke: var(--fx-steel-light);
+    stroke-width: 3;
+    stroke-dasharray: 14 10;
+  }
+  .fx-roller circle,
+  .fx-hub {
+    fill: var(--fx-steel-light);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-roller path {
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-chute {
+    fill: var(--fx-steel);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-roof {
+    fill: var(--fx-roof);
+    stroke: var(--fx-line);
+    stroke-width: 4;
+    stroke-linejoin: round;
+  }
+  .fx-glass {
+    fill: var(--fx-glass);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-glazing {
+    stroke: var(--fx-line);
+    stroke-width: 1.5;
+  }
+  .fx-outline {
+    fill: none;
+    stroke: var(--fx-line);
+    stroke-width: 4;
+  }
+  .fx-smoke {
+    fill: var(--fx-smoke);
+    stroke: var(--fx-steel-light);
+    stroke-width: 1.5;
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .fx-fan-ring {
+    fill: var(--fx-tank);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-fan {
+    fill: var(--fx-steel-dark);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* The roof sign: the factory's name on ink, a stripe of its own colour. */
+  .fx-sign-post {
+    stroke: var(--fx-line);
+    stroke-width: 5;
+  }
+  .fx-sign-plate {
+    fill: var(--fx-line);
+  }
+  .fx-sign-stripe {
+    fill: var(--kit-1);
+  }
+  .fx-sign-t {
+    font: 900 56px var(--f-stencil);
+    letter-spacing: 0.03em;
+    fill: var(--fx-plate);
+  }
+
+  /* The station signs. */
+  .fx-st-plate {
+    fill: var(--fx-plate);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-st-hue {
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-hue-draft {
+    fill: var(--fl-draft);
+    background: var(--fl-draft);
+  }
+  .fx-hue-ready {
+    fill: var(--fl-ready);
+    background: var(--fl-ready);
+  }
+  .fx-hue-build {
+    fill: var(--fl-build);
+    background: var(--fl-build);
+  }
+  .fx-hue-inspect {
+    fill: var(--fl-inspect);
+    background: var(--fl-inspect);
+  }
+  .fx-hue-test {
+    fill: var(--fl-test);
+    background: var(--fl-test);
+  }
+  .fx-hue-done {
+    fill: var(--fl-done);
+    background: var(--fl-done);
+  }
+  .fx-hue-jam {
+    fill: var(--fx-stripe);
+    background: repeating-linear-gradient(45deg, var(--fx-line) 0 4px, var(--fx-stripe) 4px 8px);
+  }
+  .fx-st-name {
+    font: 800 16px var(--f-display);
+    letter-spacing: 0.02em;
+    fill: var(--fx-plate-ink);
+  }
+  .fx-st-n {
+    font: 900 26px var(--f-display);
+    fill: var(--fx-plate-ink);
+  }
+
+  /* The cost tank. */
+  .fx-tank-legs {
+    stroke: var(--fx-steel-dark);
+    stroke-width: 4;
+    fill: none;
+  }
+  .fx-tank-body {
+    fill: var(--fx-tank);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-tank-fuel {
+    fill: var(--viz-mark);
+    transition:
+      height 900ms var(--ease),
+      y 900ms var(--ease);
+  }
+  .fx-tank-l {
+    font: 700 12px var(--f-cond);
+    letter-spacing: 0.04em;
+    fill: var(--fx-scene-ink);
+  }
+  .fx-tank-v {
+    font: 800 16px var(--f-display);
+    fill: var(--fx-scene-ink);
+  }
+  .fx-tank-cap {
+    font: 600 12px var(--f-cond);
+    fill: var(--fx-scene-ink);
+  }
+
+  /* The machines. */
+  .fx-scan {
+    fill: var(--fl-inspect);
+    opacity: 0;
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+  }
+  .fx-beam {
+    fill: var(--fl-inspect);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-press-head {
+    fill: var(--fl-test);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-dial {
+    fill: var(--fx-plate);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-dial-hand {
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-ram-rod {
+    fill: var(--fx-steel-light);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-ram-foot {
+    fill: var(--fx-steel-dark);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-steam circle {
+    fill: var(--fx-smoke);
+    stroke: var(--fx-steel-light);
+    opacity: 0;
+  }
+  .fx-crane-trolley {
+    fill: var(--fx-steel);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-cable {
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-hook {
+    fill: var(--fx-steel-dark);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-crane .fx-cable-down,
+  .fx-crane .fx-hook-down,
+  .fx-crane.is-holding .fx-cable-up,
+  .fx-crane.is-holding .fx-hook-up {
+    display: none;
+  }
+  .fx-crane.is-holding .fx-cable-down,
+  .fx-crane.is-holding .fx-hook-down {
+    display: inline;
+  }
+
+  /* The jam bay and its beacon (lit red while a blocked or failed ticket is in it). */
+  .fx-jam-floor {
+    fill: var(--fx-plate);
+  }
+  .fx-jam-t,
+  .fx-jam-n {
+    font: 900 19px var(--f-stencil);
+    letter-spacing: 0.04em;
+    fill: var(--fx-plate-ink);
+  }
+  .fx-beacon-post {
+    fill: var(--fx-steel-dark);
+  }
+  .fx-beacon {
+    fill: var(--fx-steel-light);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-beacon.is-on {
+    fill: var(--red);
+  }
+
+  /* Parcels: kraft boxes, a flag when a person is needed (yellow) or the ticket is
+     blocked or failed (red). A parcel slides only when its station changed. */
+  .fx-parcel {
+    cursor: pointer;
+    transition: transform 1.6s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+  }
+  .fx-box {
+    fill: var(--fx-kraft);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-lid {
+    fill: var(--fx-kraft-dark);
+  }
+  .fx-pk-no {
+    font: 400 10.5px var(--f-mono);
+    fill: var(--fx-kraft-ink);
+  }
+  .fx-flag {
+    display: none;
+  }
+  .fx-pole,
+  .fx-pen {
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-parcel.is-needs .fx-flag,
+  .fx-parcel.is-red .fx-flag {
+    display: inline;
+  }
+  .fx-parcel.is-needs .fx-pen {
+    fill: var(--yellow);
+  }
+  .fx-parcel.is-red .fx-pen,
+  .fx-parcel.is-red .fx-lid {
+    fill: var(--red);
+  }
+  .fx-parcel.is-red .fx-box {
+    fill: var(--red-wash);
+    stroke: var(--red);
+  }
+  .fx-parcel.is-red .fx-pk-no {
+    fill: var(--ink);
+  }
+  .fx-parcel:focus {
+    outline: none;
+  }
+  .fx-parcel:focus-visible .fx-box,
+  .fx-parcel:hover .fx-box,
+  .fx-crate:focus-visible .fx-crate-box,
+  .fx-crate:hover .fx-crate-box {
+    stroke: var(--focus);
+    stroke-width: 4;
+  }
+  .fx-crate.is-empty {
+    display: none;
+  }
+  .fx-crate-back {
+    fill: var(--fx-kraft-dark);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-crate-box {
+    fill: var(--fx-kraft);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-crate-t {
+    font: 800 14px var(--f-display);
+    fill: var(--fx-kraft-ink);
+  }
+
+  /* Robot arms in the factory's colours. */
+  .fx-arm-out {
+    stroke: var(--fx-line);
+    stroke-width: 11;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .fx-arm-in {
+    stroke: var(--kit-2);
+    stroke-width: 6;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .fx-joint {
+    fill: var(--fx-plate);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-grip {
+    fill: var(--fx-steel-dark);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-spark {
+    fill: var(--fx-plate);
+    stroke: var(--fl-build);
+    stroke-width: 1.5;
+    opacity: 0;
+  }
+  .fx-bot-plate {
+    fill: var(--kit-1);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-bot-no {
+    font: 800 14px var(--f-stencil);
+    fill: var(--on-kit-1);
+  }
+  .fx-swing {
+    transform-origin: 0 16px;
+    transform-box: view-box;
+  }
+  /* An idle robot folds its arm up out of the way. */
+  .fx-arm:not(.is-working) .fx-swing {
+    transform: rotate(-24deg);
+  }
+  .fx-arm-more {
+    font: 800 20px var(--f-display);
+    fill: var(--fx-scene-ink);
+  }
+
+  /* The lorry. */
+  .fx-deck {
+    fill: var(--fx-steel);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-cab {
+    fill: var(--fx-lorry);
+    stroke: var(--fx-line);
+    stroke-width: 3;
+  }
+  .fx-cab-glass {
+    fill: var(--fx-cab-glass);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+  }
+  .fx-wheel {
+    fill: var(--fx-line);
+  }
+  .fx-puff {
+    fill: var(--fx-smoke);
+    stroke: var(--fx-steel-light);
+    opacity: 0;
+  }
+
+  /* --- motion: switched on by the model, never by a clock ------------------- */
+  @media (prefers-reduced-motion: no-preference) {
+    .fx-scene.is-running .fx-beltline {
+      animation: fx-dash 0.7s linear infinite;
+    }
+    .fx-scene.is-running .fx-roller {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: fx-spin 1.4s linear infinite;
+    }
+    .fx-scene.is-running .fx-fan {
+      animation: fx-spin 0.9s linear infinite;
+    }
+    .fx-scene.is-running .fx-smoke {
+      animation: fx-rise 5s linear infinite;
+    }
+    .fx-scene.is-running .fx-d2 {
+      animation-delay: 1.6s;
+    }
+    .fx-scene.is-running .fx-d3 {
+      animation-delay: 3.3s;
+    }
+    .fx-scene.is-running .fx-d4 {
+      animation-delay: 0.8s;
+    }
+    .fx-scene.is-running .fx-d5 {
+      animation-delay: 2.9s;
+    }
+    .fx-arm.is-working .fx-swing {
+      animation: fx-swing 0.8s ease-in-out infinite alternate;
+    }
+    .fx-arm.is-working .fx-spark {
+      animation: fx-spark 0.4s steps(2) infinite;
+    }
+    .fx-scanner.is-on .fx-scan {
+      animation: fx-scan 2.2s ease-in-out infinite;
+    }
+    .fx-press.is-on .fx-ram {
+      animation: fx-ram 1.2s ease-in infinite;
+    }
+    .fx-press.is-on .fx-steam circle {
+      animation: fx-steam 1.2s linear infinite;
+    }
+    .fx-lorry.is-leaving {
+      animation: fx-leave 5.2s cubic-bezier(0.5, 0, 0.5, 1) 1;
+    }
+    .fx-lorry.is-leaving .fx-puff {
+      animation: fx-puff 1.2s linear infinite;
+    }
+  }
+  /* Reduced motion: no keyframe and no transition, the state is still drawn. */
+  @media (prefers-reduced-motion: reduce) {
+    .fx-scene *,
+    .prod-board * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+  .fx-reduce *,
+  .fx-reduce {
+    animation: none !important;
+    transition: none !important;
+  }
+  /* Nothing runs while the page is hidden. */
+  .page-hidden .fx-scene * {
+    animation-play-state: paused !important;
+  }
+  @keyframes fx-dash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  @keyframes fx-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes fx-rise {
+    0% {
+      transform: translate(0, 0) scale(0.5);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translate(34px, -90px) scale(2.4);
+      opacity: 0;
+    }
+  }
+  @keyframes fx-swing {
+    from {
+      transform: rotate(-7deg);
+    }
+    to {
+      transform: rotate(6deg);
+    }
+  }
+  @keyframes fx-spark {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes fx-ram {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    45%,
+    55% {
+      transform: translateY(26px);
+    }
+  }
+  @keyframes fx-steam {
+    0%,
+    40% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-22px);
+    }
+  }
+  @keyframes fx-scan {
+    0%,
+    100% {
+      opacity: 0.5;
+      transform: skewX(-14deg);
+    }
+    50% {
+      opacity: 0.25;
+      transform: skewX(14deg);
+    }
+  }
+  /* The lorry drives off with what landed and an empty one backs in. */
+  @keyframes fx-leave {
+    0% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    45% {
+      transform: translateX(260px);
+      opacity: 1;
+    }
+    46% {
+      transform: translateX(260px);
+      opacity: 0;
+    }
+    55% {
+      transform: translateX(200px);
+      opacity: 0;
+    }
+    56% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  @keyframes fx-puff {
+    0% {
+      transform: translate(0, 0) scale(0.4);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translate(14px, -20px) scale(1.6);
+      opacity: 0;
+    }
+  }
+
+  /* --- the station list: the scene in words ---------------------------------- */
+  .fx-words {
+    border: var(--frame);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  .fx-words > summary {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 10px 14px;
+    font: 800 var(--t16) / 1.2 var(--f-display);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+  }
+  .fx-stations {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    margin: 0;
+    padding: 0 14px 12px;
+    list-style: none;
+    gap: 0 18px;
+  }
+  .fx-stations > li {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    gap: 2px 10px;
+    align-items: baseline;
+    padding: 8px 0;
+    border-top: var(--hair);
+  }
+  .fx-sw {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--fx-line);
+    align-self: center;
+  }
+  .fx-st-name-t {
+    font: 800 var(--t16) / 1.2 var(--f-cond);
+  }
+  .fx-st-what {
+    grid-column: 2;
+    grid-row: 2;
+    font: 500 var(--t13) / var(--lh-detail) var(--f-detail);
+    color: var(--ink-2);
+  }
+  .fx-st-count {
+    grid-column: 3;
+    grid-row: 1;
+    font: 900 var(--t20) / 1 var(--f-display);
+  }
+  .fx-st-tickets {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    font: 600 var(--t13) / 1.6 var(--f-mono);
+  }
+  .fx-st-tickets a {
+    color: var(--ink);
+  }
+  .fx-st-tickets a.is-red {
+    color: var(--red);
+    font-weight: 700;
+  }
+  .fx-st-tickets a.is-needs {
+    text-decoration-color: var(--yellow);
+    text-decoration-thickness: 3px;
+  }
+
+  /* --- needs you (the rail), clocked in, the shift log ------------------------ */
+  .fx-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 2.2fr) minmax(320px, 1fr);
+    gap: var(--s5);
+    align-items: start;
+  }
+  .fx-side {
+    display: grid;
+    gap: var(--s5);
+    min-width: 0;
+  }
+  @media (max-width: 1180px) {
+    .fx-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* The rail: a steel bar the job tickets hang from. */
+  .fx-cols .what-i-own {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+  .fx-cols .what-i-own > .panel-head.block {
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+  }
+  .fx-cols .what-i-own > .panel-head .panel-title {
+    font: 900 var(--t34) / 1 var(--f-stencil);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .fx-cols .what-i-own > .panel-head .panel-aux {
+    font: 600 var(--t15) / 1.2 var(--f-cond);
+    color: var(--ink-2);
+  }
+  .fx-cols .what-i-own::after {
+    content: "";
+    order: 1;
+  }
+  .fx-cols .own-well {
+    margin: 8px 0 0;
+    padding: 0 10px 8px;
+    border-top: 14px solid var(--fx-steel);
+    border-radius: 7px 7px 0 0;
+    box-shadow: 0 -2px 0 var(--fx-line);
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 0 16px;
+  }
+  .fx-cols .own-well > li,
+  .fx-cols .own-well > li:first-child {
+    position: relative;
+    margin-top: 26px;
+    border: 2px solid var(--frame-ink);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+  /* The string each ticket hangs from, and its punched hole. */
+  .fx-cols .own-well > li::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -28px;
+    width: 2px;
+    height: 34px;
+    background: var(--frame-ink);
+  }
+  .fx-cols .own-well > li::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 7px);
+    top: 6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--frame-ink);
+    background: var(--ground);
+  }
+  .fx-cols .own-row {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 24px 14px 14px;
+    height: 100%;
+    align-content: start;
+  }
+  .fx-cols .own-rank {
+    position: absolute;
+    right: 14px;
+    top: 18px;
+    font: 900 var(--t34) / 1 var(--f-stencil);
+    color: var(--ink-2);
+  }
+  .fx-cols .own-head {
+    padding-right: 44px;
+  }
+  .fx-cols .own-cta {
+    grid-column: 1;
+    margin-top: 6px;
+  }
+  .fx-cols .what-i-own > .empty-state {
+    margin-top: var(--s3);
+    padding: var(--s4);
+    border: var(--frame);
+    border-radius: var(--r);
+    background: var(--paper);
+  }
+
+  /* Clock cards: the agent's number on its card, a cog that turns while it works. */
+  .clock-list > li.clock {
+    grid-template-columns: 40px minmax(0, 1fr) 26px;
+    border-top: 2px dashed var(--rule);
+  }
+  .clock-list > li.clock:first-child {
+    border-top: 0;
+  }
+  .clock-no {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 36px;
+    background: var(--kit-1);
+    color: var(--on-kit-1);
+    border: 2px solid var(--fx-line);
+    font: 800 var(--t20) / 1 var(--f-stencil);
+  }
+  .clock.is-idle .clock-no {
+    background: var(--fx-steel-light);
+    color: var(--fx-plate-ink);
+  }
+  .clock-cog {
+    width: 22px;
+    height: 22px;
+    margin-top: 6px;
+    border-radius: 50%;
+    border: 5px dotted var(--fx-steel);
+    background: radial-gradient(circle, var(--paper) 0 3px, var(--fx-steel) 3px);
+  }
+  .clock-cog.is-on {
+    border-color: var(--fl-build);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .clock-cog.is-on {
+      animation: fx-spin 6s linear infinite;
+    }
+  }
+  .page-hidden .clock-cog {
+    animation-play-state: paused;
+  }
+
+  /* The shift log: the latest real events, printed down a tape. */
+  .fx-side .report .mr-list {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    grid-template-rows: none;
+  }
+  .fx-side .report .mr-row.is-col-b {
+    border-left: 0;
+  }
+  .fx-side .report .mr-row.is-col-top:not(:first-child) {
+    border-top: 1px solid var(--rule-2);
+  }
+  .fx-side .report .mr-min {
+    font-family: var(--f-mono);
+  }
+
+  /* --- loading ------------------------------------------------------------------ */
+  .sk-scene .sk-board {
+    aspect-ratio: 1440 / 610;
+    min-height: 200px;
+  }
+  .sk-overview .prod-head {
+    display: grid;
+    gap: 10px;
+  }
+
+  @media (max-width: 760px) {
+    .prod-head {
+      padding: 14px 14px 12px;
+    }
+    .prod-board .hl {
+      font-size: var(--t26);
+    }
+    .prod-board .hl .hl-ref {
+      font-size: var(--t20);
+    }
+    .prod-cell {
+      flex: 1 1 140px;
+      padding: 10px 12px;
+    }
+    .fx-flip .dg {
+      min-width: 34px;
+      height: 48px;
+      font-size: var(--t34);
+      line-height: 48px;
+    }
+    .prod-gauge {
+      flex-basis: 100%;
+    }
+    .fx-cols .own-well {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .fx-stations {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

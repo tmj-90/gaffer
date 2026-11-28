@@ -38,10 +38,10 @@ function counter({ label, value, flip, href, sub, tone, title }) {
           { class: `fx-flip${tone ? ` is-${tone}` : ""}`, dataset: flip ? { flip } : undefined },
           [...String(value)].map((ch) => el("span", { class: "dg" }, ch)),
         );
-  return el(href ? "a" : "div", { class: "pb-cell", href, title }, [
-    el("span", { class: "pb-lab" }, label),
+  return el(href ? "a" : "div", { class: "prod-cell", href, title }, [
+    el("span", { class: "prod-lab" }, label),
     digits,
-    sub ? el("span", { class: "pb-sub" }, sub) : null,
+    sub ? el("span", { class: "prod-sub" }, sub) : null,
   ]);
 }
 
@@ -66,25 +66,32 @@ function costGauge(cost) {
       : cost.cap == null
         ? `Running cost ${value} ${cost.basis === "lifetime" ? "in all" : "today"}; no cap set.`
         : `Running cost ${value} ${capLine} (${pct((cost.spent / cost.cap) * 100)}).`;
-  const dial = svgEl("svg", { class: "pb-dial", viewBox: "0 0 120 72", "aria-hidden": "true" }, [
-    svgEl("path", { class: "pb-dial-arc", d: `M${60 - R} 60A${R} ${R} 0 0 1 ${60 + R} 60` }),
+  const dial = svgEl("svg", { class: "prod-dial", viewBox: "0 0 120 72", "aria-hidden": "true" }, [
+    svgEl("path", { class: "prod-dial-arc", d: `M${60 - R} 60A${R} ${R} 0 0 1 ${60 + R} 60` }),
     cost.cap != null
       ? svgEl("path", {
-          class: "pb-dial-red",
+          class: "prod-dial-red",
           d: `M${(60 + Math.cos(Math.PI * 0.15) * R).toFixed(1)} ${(60 - Math.sin(Math.PI * 0.15) * R).toFixed(1)}A${R} ${R} 0 0 1 ${60 + R} 60`,
         })
       : null,
     cost.spent != null && cost.cap != null
-      ? svgEl("line", { class: "pb-needle", x1: 60, y1: 60, x2: nx, y2: ny })
+      ? svgEl("line", { class: "prod-needle", x1: 60, y1: 60, x2: nx, y2: ny })
       : null,
-    svgEl("circle", { class: "pb-hub", cx: 60, cy: 60, r: 5 }),
+    svgEl("circle", { class: "prod-hub", cx: 60, cy: 60, r: 5 }),
   ]);
-  return el("div", { class: "pb-cell pb-gauge", role: "img", "aria-label": said }, [
+  return el("div", { class: "prod-cell prod-gauge", role: "img", "aria-label": said }, [
     dial,
-    el("div", { class: "pb-gauge-t" }, [
-      el("span", { class: "pb-lab" }, "Running cost"),
-      el("span", { class: `pb-money${cost.spent == null ? " is-missing" : ""}`, dataset: { flip: "cost" } }, value),
-      el("span", { class: "pb-sub" }, capLine),
+    el("div", { class: "prod-gauge-t" }, [
+      el("span", { class: "prod-lab" }, "Running cost"),
+      el(
+        "span",
+        {
+          class: `prod-money${cost.spent == null ? " is-missing" : ""}`,
+          dataset: { flip: "cost" },
+        },
+        value,
+      ),
+      el("span", { class: "prod-sub" }, capLine),
     ]),
   ]);
 }
@@ -115,11 +122,8 @@ function productionBoard(f, m) {
         : null;
   const nowIso = new Date(f.now).toISOString();
   return el("section", { class: "prod-board", "aria-label": "Production board" }, [
-    el("div", { class: "pb-head" }, [
-      el("h1", { class: "hl" }, lead),
-      subP,
-    ]),
-    el("div", { class: "pb-cells", role: "group", "aria-label": "Today" }, [
+    el("div", { class: "prod-head" }, [el("h1", { class: "hl" }, lead), subP]),
+    el("div", { class: "prod-cells", role: "group", "aria-label": "Today" }, [
       counter({
         label: "Needs you",
         value: need,
@@ -158,9 +162,13 @@ function productionBoard(f, m) {
       }),
       costGauge(m.cost),
     ]),
-    el("div", { class: "pb-small" }, [
-      el("span", { class: `pb-line is-${m.line.state}` }, lineWords(m.line)),
-      el("time", { class: "sb-clock", datetime: nowIso }, `${fmtDay(nowIso)} · ${clockTime(f.now)}`),
+    el("div", { class: "prod-small" }, [
+      el("span", { class: `prod-line is-${m.line.state}` }, lineWords(m.line)),
+      el(
+        "time",
+        { class: "sb-clock", datetime: nowIso },
+        `${fmtDay(nowIso)} · ${clockTime(f.now)}`,
+      ),
       logStatus
         ? el("p", { class: `view-hero-status${chain?.chain_ok !== false ? " ok" : ""}` }, [
             chain?.chain_ok !== false ? glyph("done", 14) : glyph("failed", 14),
@@ -232,7 +240,7 @@ function factorySection(m, slot) {
     slot,
     streamP,
     quiet,
-    el("details", { class: "fx-list", open: "" }, [
+    el("details", { class: "fx-words", open: "" }, [
       el("summary", {}, [
         "The floor in words",
         el("span", { class: "panel-aux" }, `${m.open.length} in play`),
@@ -254,8 +262,8 @@ function factorySection(m, slot) {
  */
 function overviewSkeleton() {
   const cell = (label) =>
-    el("div", { class: "pb-cell" }, [
-      el("span", { class: "pb-lab" }, label),
+    el("div", { class: "prod-cell" }, [
+      el("span", { class: "prod-lab" }, label),
       el("span", { class: "fx-flip is-missing sk-digits" }, el("span", { class: "dg" }, "–")),
     ]);
   const row = () =>
@@ -276,11 +284,11 @@ function overviewSkeleton() {
     },
     [
       el("section", { class: "prod-board", "aria-hidden": "true" }, [
-        el("div", { class: "pb-head sk-hl" }, [
+        el("div", { class: "prod-head sk-hl" }, [
           el("span", { class: "skeleton sk-hl1" }),
           el("span", { class: "skeleton sk-hl2" }),
         ]),
-        el("div", { class: "pb-cells" }, [
+        el("div", { class: "prod-cells" }, [
           cell("Needs you"),
           cell("On the floor"),
           cell("Agents working"),
@@ -327,18 +335,18 @@ function overviewError(e) {
     "Try again",
   );
   return el("div", { class: "view view-overview ov-error" }, [
-    el("section", { class: "prod-board pb-dark", "aria-label": "Production board" }, [
-      el("div", { class: "pb-head" }, [
+    el("section", { class: "prod-board prod-dark", "aria-label": "Production board" }, [
+      el("div", { class: "prod-head" }, [
         el("h1", { class: "hl" }, [el("span", { class: "hl-nb" }, [glyph("failed", 34), head])]),
         el("p", { class: "hl-sub" }, detail),
       ]),
       el(
         "div",
-        { class: "pb-cells pb-off", role: "group", "aria-label": "Today (not read)" },
+        { class: "prod-cells prod-off", role: "group", "aria-label": "Today (not read)" },
         ["Needs you", "On the floor", "Agents working", "Despatched today", "Running cost"].map(
           (label) =>
-            el("div", { class: "pb-cell" }, [
-              el("span", { class: "pb-lab" }, label),
+            el("div", { class: "prod-cell" }, [
+              el("span", { class: "prod-lab" }, label),
               el("span", { class: "fx-flip is-missing sk-digits" }, [
                 el("span", { class: "dg", "aria-hidden": "true" }, "–"),
                 el("span", { class: "sr-only" }, "not read"),

@@ -90,7 +90,9 @@ function s(tag, attrs = {}, kids = []) {
   }
   for (const c of [].concat(kids)) {
     if (c === null || c === undefined || c === false) continue;
-    n.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+    n.appendChild(
+      typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c,
+    );
   }
   return n;
 }
@@ -148,7 +150,10 @@ function drawFixtures() {
     s("path", { class: "fx-leg", d: "M150 500V330M226 500V350" }),
     s("path", { class: "fx-table", d: "M132 334l112-34 8 22-112 36z" }),
     s("path", { class: "fx-table-sheet", d: "M146 334l84-26 4 12-84 26z" }),
-    s("path", { class: "fx-rack", d: "M296 500V280M404 500V280M296 320H404M296 364H404M296 408H404" }),
+    s("path", {
+      class: "fx-rack",
+      d: "M296 500V280M404 500V280M296 320H404M296 364H404M296 408H404",
+    }),
     s("path", { class: "fx-post fx-post-inspect", d: "M614 500V296M726 500V296" }),
     s("path", { class: "fx-post fx-post-test", d: "M792 500V300M868 500V300" }),
     s("rect", { class: "fx-dock", x: 1196, y: 372, width: 34, height: 128 }),
@@ -166,8 +171,14 @@ function drawFloorAndBelt() {
     s("path", { class: "fx-belt-leg", d: legs.map((x) => `M${x} 456V500`).join("") }),
     s("rect", { class: "fx-belt", x: belt.x, y: belt.y, width: belt.w, height: 18, rx: 9 }),
     s("path", { class: "fx-beltline", d: `M${belt.x + 10} 445H${belt.x + belt.w - 10}` }),
-    s("g", { class: "fx-roller" }, [s("circle", { cx: 142, cy: 449, r: 8 }), s("path", { d: "M142 441v16" })]),
-    s("g", { class: "fx-roller" }, [s("circle", { cx: 1198, cy: 449, r: 8 }), s("path", { d: "M1198 441v16" })]),
+    s("g", { class: "fx-roller" }, [
+      s("circle", { cx: 142, cy: 449, r: 8 }),
+      s("path", { d: "M142 441v16" }),
+    ]),
+    s("g", { class: "fx-roller" }, [
+      s("circle", { cx: 1198, cy: 449, r: 8 }),
+      s("path", { d: "M1198 441v16" }),
+    ]),
     s("path", { class: "fx-chute", d: "M1206 444l30 44h-12l-26-34z" }),
   ]);
 }
@@ -180,8 +191,14 @@ function drawRoof() {
     const x = hall.x + GEO.bay * i;
     teeth.push(
       s("polygon", { class: "fx-roof", points: `${x},170 ${x},108 ${x + GEO.bay},170` }),
-      s("polygon", { class: "fx-glass", points: `${x + 3},168 ${x + 3},114 ${x + 30},124 ${x + 30},168` }),
-      s("path", { class: "fx-glazing", d: `M${x + 3} 132H${x + 30}M${x + 3} 150H${x + 30}M${x + 16} 119V168` }),
+      s("polygon", {
+        class: "fx-glass",
+        points: `${x + 3},168 ${x + 3},114 ${x + 30},124 ${x + 30},168`,
+      }),
+      s("path", {
+        class: "fx-glazing",
+        d: `M${x + 3} 132H${x + 30}M${x + 3} 150H${x + 30}M${x + 16} 119V168`,
+      }),
     );
   }
   return deco("fx-roofs", [
@@ -197,7 +214,12 @@ function drawRoof() {
 /** The roof sign: the factory's own name, in ink and the factory's colours (never yellow). */
 function drawSign(refs) {
   const { x, y, w, h } = GEO.sign;
-  const text = s("text", { class: "fx-sign-t", x: x + w / 2, y: y + h - 16, "text-anchor": "middle" });
+  const text = s("text", {
+    class: "fx-sign-t",
+    x: x + w / 2,
+    y: y + h - 16,
+    "text-anchor": "middle",
+  });
   refs.sign = text;
   return deco("fx-sign", [
     s("path", { class: "fx-sign-post", d: `M${x + 22} ${y + h}v40M${x + w - 24} ${y + h}v52` }),
@@ -233,7 +255,13 @@ function drawSigns(refs) {
     out.push(
       s("path", { class: "fx-ink-line", d: `M${cx - 52} 170V190M${cx + 52} 170V190` }),
       s("rect", { class: "fx-st-plate", x: cx - 76, y: 190, width: 152, height: 36 }),
-      s("rect", { class: `fx-st-hue fx-hue-${FLOOR_STATIONS[k].hue}`, x: cx - 76, y: 190, width: 12, height: 36 }),
+      s("rect", {
+        class: `fx-st-hue fx-hue-${FLOOR_STATIONS[k].hue}`,
+        x: cx - 76,
+        y: 190,
+        width: 12,
+        height: 36,
+      }),
       s("text", { class: "fx-st-name", x: cx - 58, y: 214 }, FLOOR_STATIONS[k].name.toUpperCase()),
       n,
     );
@@ -244,22 +272,41 @@ function drawSigns(refs) {
 /** The cost tank by the gable: filled to the running cost against its cap. */
 function drawTank(refs) {
   const { x, y, w, h } = GEO.tank;
-  refs.tankFill = s("rect", { class: "fx-tank-fuel", x: x + 3, y: y + h - 3, width: w - 6, height: 0 });
-  refs.tankSpent = s("text", { class: "fx-tank-v", x: x + w / 2, y: 228, "text-anchor": "middle" }, "");
-  refs.tankCap = s("text", { class: "fx-tank-cap", x: x + w / 2, y: 244, "text-anchor": "middle" }, "");
+  refs.tankFill = s("rect", {
+    class: "fx-tank-fuel",
+    x: x + 3,
+    y: y + h - 3,
+    width: w - 6,
+    height: 0,
+  });
+  refs.tankSpent = s(
+    "text",
+    { class: "fx-tank-v", x: x + w / 2, y: 228, "text-anchor": "middle" },
+    "",
+  );
+  refs.tankCap = s(
+    "text",
+    { class: "fx-tank-cap", x: x + w / 2, y: 244, "text-anchor": "middle" },
+    "",
+  );
   return deco("fx-tank", [
     s("path", { class: "fx-tank-legs", d: "M26 556V396M84 556V396M26 470L84 520M84 470L26 520" }),
     s("rect", { class: "fx-tank-body", x, y, width: w, height: h, rx: 8 }),
     refs.tankFill,
     s("path", { class: "fx-ink-line", d: "M94 290h-12M94 327h-12M94 364h-12" }),
-    s("text", { class: "fx-tank-l", x: x + w / 2, y: 208, "text-anchor": "middle" }, "RUNNING COST"),
+    s(
+      "text",
+      { class: "fx-tank-l", x: x + w / 2, y: 208, "text-anchor": "middle" },
+      "RUNNING COST",
+    ),
     refs.tankSpent,
     refs.tankCap,
   ]);
 }
 function paintTank(refs, cost) {
   const { y, h } = GEO.tank;
-  const share = cost.cap && cost.spent != null ? Math.max(0, Math.min(1, cost.spent / cost.cap)) : 0;
+  const share =
+    cost.cap && cost.spent != null ? Math.max(0, Math.min(1, cost.spent / cost.cap)) : 0;
   const fill = Math.round((h - 6) * share);
   setAttr(refs.tankFill, "height", String(fill));
   setAttr(refs.tankFill, "y", String(y + h - 3 - fill));
@@ -309,7 +356,10 @@ function drawMachines(refs) {
       s("rect", { class: "fx-ram-rod", x: 825, y: 308, width: 10, height: 66 }),
       s("rect", { class: "fx-ram-foot", x: 806, y: 374, width: 48, height: 14 }),
     ]),
-    s("g", { class: "fx-steam" }, [s("circle", { cx: 800, cy: 404, r: 6 }), s("circle", { cx: 862, cy: 404, r: 6 })]),
+    s("g", { class: "fx-steam" }, [
+      s("circle", { cx: 800, cy: 404, r: 6 }),
+      s("circle", { cx: 862, cy: 404, r: 6 }),
+    ]),
   ]);
   refs.crane = s("g", { class: "fx-crane" }, [
     s("rect", { class: "fx-crane-trolley", x: 966, y: 244, width: 48, height: 16 }),
@@ -325,7 +375,11 @@ function drawMachines(refs) {
 function drawJam(refs) {
   const j = GEO.jam;
   refs.beacon = s("circle", { class: "fx-beacon", cx: j.beacon, cy: j.y + 6, r: 8 });
-  refs.jamN = s("text", { class: "fx-jam-n", x: j.slot0 - 18, y: j.y + 27, "text-anchor": "end" }, "0");
+  refs.jamN = s(
+    "text",
+    { class: "fx-jam-n", x: j.slot0 - 18, y: j.y + 27, "text-anchor": "end" },
+    "0",
+  );
   return deco("fx-jam", [
     s("rect", { class: "fx-stripes", x: j.x, y: j.y, width: j.w, height: j.h }),
     s("rect", { class: "fx-jam-floor", x: j.x + 5, y: j.y + 5, width: j.w - 10, height: j.h - 10 }),
@@ -379,7 +433,17 @@ function parcelNode(p) {
   return a;
 }
 function paintParcel(a, p) {
-  const sig = [p.number, p.title, p.status, p.needs, p.red, p.who?.name, p.who?.no, p.by?.name, p.running].join("\u0001");
+  const sig = [
+    p.number,
+    p.title,
+    p.status,
+    p.needs,
+    p.red,
+    p.who?.name,
+    p.who?.no,
+    p.by?.name,
+    p.running,
+  ].join("\u0001");
   if (a._sig === sig) return;
   a._sig = sig;
   const label = floorSentence(p);
@@ -476,7 +540,8 @@ let pageWatch = false;
 function watchPage() {
   if (pageWatch || typeof document === "undefined") return;
   pageWatch = true;
-  const sync = () => document.documentElement.classList.toggle("page-hidden", document.hidden === true);
+  const sync = () =>
+    document.documentElement.classList.toggle("page-hidden", document.hidden === true);
   document.addEventListener("visibilitychange", sync);
   sync();
 }
@@ -488,12 +553,19 @@ function createScene() {
     class: "fx-svg",
     viewBox: `0 0 ${GEO.w} ${GEO.h}`,
     role: "group",
-    "aria-label": "The factory. Each parcel is a ticket; the station list below says the same in words.",
+    "aria-label":
+      "The factory. Each parcel is a ticket; the station list below says the same in words.",
   });
   refs.parcels = s("g", { class: "fx-parcels" });
   refs.crates = s("g", { class: "fx-crates" });
   refs.arms = s("g", { class: "fx-arms" });
-  refs.armMore = s("text", { class: "fx-arm-more", x: 584, y: 276, "text-anchor": "end", "aria-hidden": "true" });
+  refs.armMore = s("text", {
+    class: "fx-arm-more",
+    x: 584,
+    y: 276,
+    "text-anchor": "end",
+    "aria-hidden": "true",
+  });
   svg.append(
     drawBackdrop(),
     drawSmoke(),
@@ -631,7 +703,10 @@ function applyModel(sc, m) {
   sc.refs.scan.classList.toggle("is-on", m.scanning);
   sc.refs.press.classList.toggle("is-on", m.pressing);
   sc.refs.crane.classList.toggle("is-holding", Boolean(sc.slots.loading[0]));
-  sc.refs.beacon.classList.toggle("is-on", (m.byStation.jam || []).some((p) => p.red));
+  sc.refs.beacon.classList.toggle(
+    "is-on",
+    (m.byStation.jam || []).some((p) => p.red),
+  );
   for (const st of ["running", "paused", "budget", "idle"])
     sc.root.classList.toggle(`is-${st}`, m.line.state === st);
   if (sc.root.dataset.line !== m.line.state) sc.root.dataset.line = m.line.state;

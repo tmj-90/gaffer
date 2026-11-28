@@ -1,14 +1,11 @@
-/* Overview — the match-day programme's front page: the scoreboard, the Team
-   Sheet of what needs you beside the Tactics Board, then the programme pages
-   (Cup runs, Injury list, League table, Wage bill, Squad & form, Full time,
-   Fixtures, Match report). Layout and the board's drawing only; the cards,
-   rows and stat cells come from components.css. */
+/* The home (#/overview), the factory floor: the headline sentence, the needs-you
+   rows, the clock cards, the shift log and the reference pages (Cup runs, Injury
+   list, League table, Wage bill, Full time, Fixtures). The production board, the
+   scene and the rail are in factory.css; cards, rows and stat cells come from
+   components.css. */
 
 @layer views {
-  /* --- scoreboard (full-bleed, always dark) ------------------------------- */
-  .sb-main {
-    min-width: 0;
-  }
+  /* --- the headline sentence (on the production board) -------------------- */
   .hl-count {
     color: var(--board-ink);
   }
@@ -59,16 +56,6 @@
   .hl-sub .sep {
     color: var(--board-ink-3);
   }
-  .sb-side {
-    display: grid;
-    gap: 8px;
-    justify-items: end;
-    align-self: center;
-    min-width: 0;
-  }
-  .sb-cells {
-    grid-template-columns: repeat(3, minmax(120px, auto));
-  }
   /* The blocked clauses the screen does not name, as one quiet count line (A-50):
      a wide screen names two, a phone one. */
   .hl-more {
@@ -80,66 +67,7 @@
   .hl-more-phone {
     display: none;
   }
-  .sb-small .view-hero-status {
-    margin: 0;
-    gap: 6px;
-    font-size: var(--t12);
-    letter-spacing: 0.02em;
-  }
-  .sb-cells .kpi-val {
-    font-size: var(--t52);
-    white-space: nowrap;
-  }
-  .sc-band {
-    display: grid;
-    gap: 4px;
-    min-width: 120px;
-  }
-  .sb-small {
-    position: absolute;
-    right: var(--gut);
-    top: 8px;
-    display: flex;
-    flex-direction: row-reverse;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px 16px;
-  }
-  .sb-clock {
-    font: 600 var(--t13) / var(--lh-detail) var(--f-detail);
-    letter-spacing: 0.04em;
-    color: var(--board-ink-2);
-  }
-
-  /* --- team sheet | tactics board ----------------------------------------- */
-  /* The two columns end level: the shorter one's last panel takes up the
-     slack (the board's pitch area grows, or the squad card under the sheet),
-     so no empty band opens beside the taller one. */
-  .ov-main {
-    display: grid;
-    grid-template-columns: 440px minmax(0, 1fr);
-    gap: var(--s5);
-    align-items: stretch;
-  }
-  .ov-left {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s5);
-    min-width: 0;
-  }
-  /* Beside the board (the wide layout) the squad card under the sheet takes
-     the column's slack; stacked, the column keeps its natural height. */
-  @media (min-width: 1181px) {
-    .ov-left:has(> :nth-child(2)) {
-      grid-template-rows: auto 1fr;
-    }
-  }
-  /* The idle squad block keeps the column's edges (its span-3 would add columns). */
-  .ov-left > * {
-    grid-column: 1 / -1;
-  }
-
-  /* Team sheet: ranked rows, each with one real action. */
+  /* Needs you: ranked rows, each with one real action. */
   .what-i-own {
     display: grid;
     gap: 0;
@@ -281,283 +209,6 @@
     }
   }
 
-  /* --- tactics board -------------------------------------------------------- */
-  /* A column: the pitch area takes the row's spare height with the pitch
-     centred in it; the touchline (off the pitch, bench) and the key stay at
-     the bottom. The pitch is never stretched: it keeps its drawn proportions. */
-  .tactics {
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  .tactics > .pitch-wrap {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  .tactics-head {
-    display: flex;
-    align-items: center;
-    gap: 6px 16px;
-    flex-wrap: wrap;
-    background: var(--board);
-    color: var(--board-ink);
-    border-radius: var(--r) var(--r) 0 0;
-    padding: 10px var(--s4) 8px;
-  }
-  .tb-title {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 10px;
-    /* A level-2 section head on the one scale (A-10). */
-    font: 800 var(--t26) / 1 var(--f-display);
-    text-transform: uppercase;
-  }
-  .tb-title .panel-aux {
-    color: var(--board-ink-2);
-  }
-  .tb-note {
-    color: var(--board-ink-2);
-    font: 500 var(--t14) / var(--lh-detail) var(--f-detail);
-    min-width: 0;
-    flex: 1 1 260px;
-  }
-  .pitch-wrap {
-    background: var(--pitch);
-    border: 2px solid var(--board);
-    border-top: 0;
-  }
-  .pitch-wrap.is-empty {
-    padding: var(--s6) var(--s4);
-  }
-  .pitch-empty {
-    font: 700 var(--t20) / 1.3 var(--f-text);
-    color: var(--chalk);
-  }
-  .pw-port,
-  .tb-port {
-    display: none;
-  }
-  .pitch {
-    display: block;
-    width: 100%;
-    height: auto;
-  }
-  .mow-a {
-    fill: var(--pitch);
-  }
-  .mow-b {
-    fill: var(--pitch-2);
-  }
-  .chalk * {
-    stroke: var(--chalk);
-    stroke-width: 2.2;
-    fill: none;
-    opacity: 0.85;
-  }
-  .chalk .spot {
-    fill: var(--chalk);
-    stroke: none;
-  }
-  .chalk .goal {
-    stroke-width: 3;
-  }
-  .chalk .net {
-    stroke-width: 1;
-    opacity: 0.5;
-  }
-  .lane-guide {
-    stroke: var(--chalk);
-    stroke-width: 1.2;
-    stroke-dasharray: 3 9;
-    opacity: 0.45;
-  }
-  .zl {
-    font: 700 var(--t16) var(--f-cond);
-    fill: var(--chalk);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-  .zl-goal {
-    fill: var(--yellow);
-  }
-  .halo-a,
-  .halo-b {
-    paint-order: stroke;
-    stroke-width: 6px;
-    stroke-linejoin: round;
-  }
-  .halo-a {
-    stroke: var(--pitch);
-  }
-  .halo-b {
-    stroke: var(--pitch-2);
-  }
-  .zl-plaque {
-    fill: var(--board);
-    stroke: var(--yellow);
-    stroke-width: 2;
-  }
-  .cl {
-    font: 600 var(--t16) var(--f-detail);
-    fill: var(--chalk);
-  }
-  .kit-chalk {
-    color: var(--chalk);
-  }
-  /* On grass the shirt has no paper ground: the pattern is chalk on the pitch. */
-  .kit-chalk .kit-paper {
-    fill: transparent;
-  }
-  .disc {
-    fill: var(--counter-face);
-    stroke: var(--counter-ink);
-    stroke-width: 1.5;
-  }
-  .disc-shadow {
-    fill: rgb(0 0 0 / 0.35);
-  }
-  .disc-n {
-    font: 800 var(--t20) var(--f-display);
-    fill: var(--counter-ink);
-  }
-  .tag-plate {
-    fill: var(--board);
-    stroke: var(--chalk);
-    stroke-width: 1.2;
-    stroke-opacity: 0.55;
-  }
-  .tag-t {
-    font: 600 16px var(--f-detail);
-    fill: var(--board-ink);
-    letter-spacing: 0.02em;
-  }
-  .tag-t2 {
-    fill: var(--sky-on-board);
-  }
-  .tag-dot {
-    fill: var(--chalk);
-  }
-  .tag-lead {
-    stroke: var(--chalk);
-    stroke-width: 2;
-    stroke-linecap: round;
-  }
-  .ycard-on {
-    fill: var(--yellow);
-    stroke: var(--counter-ink);
-    stroke-width: 1.5;
-  }
-  .counter {
-    cursor: pointer;
-  }
-  .counter:hover .disc {
-    stroke-width: 3;
-  }
-  .counter:focus-visible {
-    outline: 3px solid var(--yellow);
-  }
-  .arrow {
-    fill: none;
-    stroke: var(--chalk);
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-dasharray: 2 9;
-    opacity: 0.95;
-  }
-  .tally-n {
-    font: 800 var(--t20) var(--f-display);
-    fill: var(--chalk);
-  }
-  .touchline {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-    background: var(--paper);
-    border: 2px solid var(--board);
-    border-top: 0;
-  }
-  .touchline > div {
-    padding: 12px 16px;
-    min-width: 0;
-  }
-  .touchline h3 {
-    font: 800 var(--t20) / 1 var(--f-display);
-    text-transform: uppercase;
-    margin-bottom: 8px;
-  }
-  .bench {
-    border-left: var(--hair);
-    font-size: var(--t14);
-    line-height: 1.6;
-  }
-  .bench a {
-    font-weight: 700;
-  }
-  .dugout ul {
-    display: grid;
-    gap: 6px;
-  }
-  .dugout li {
-    min-width: 0;
-  }
-  .dugout a {
-    min-width: 0;
-    display: grid;
-    grid-template-columns: 104px auto minmax(0, 1fr);
-    align-items: baseline;
-    gap: 8px;
-    text-decoration: none;
-    font-size: var(--t14);
-    color: inherit;
-  }
-  .dugout .off-t {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .dugout a:hover .off-t {
-    text-decoration: underline;
-  }
-  .pitch-key {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    padding: 10px 2px 0;
-    font: 500 var(--t14) / var(--lh-detail) var(--f-detail);
-    color: var(--ink-2);
-  }
-  .pitch-key li {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .key-tag {
-    font: 700 var(--t12) / 1 var(--f-cond);
-    background: var(--board);
-    color: var(--board-ink);
-    padding: 4px 6px;
-    border-radius: 3px;
-  }
-  .key-tag b {
-    color: var(--sky-on-board);
-  }
-  .key-disc {
-    fill: var(--counter-face);
-    stroke: var(--ink);
-    stroke-width: 1.5;
-  }
-  .key-arrow {
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 2.5;
-    stroke-dasharray: 2 5;
-    stroke-linecap: round;
-  }
-  .key-line {
-    stroke: var(--ink);
-    stroke-width: 2;
-  }
-
   /* --- the programme pages ------------------------------------------------- */
   .ov-prog {
     display: grid;
@@ -602,26 +253,12 @@
   .injuries {
     grid-column: span 4;
   }
-  .league {
-    grid-column: span 5;
-  }
+  .league,
   .wage {
-    grid-column: span 4;
-  }
-  /* Scoped to the programme grid: in the idle left column a span would add
-     implicit columns and narrow the Team Sheet beside it. */
-  .ov-prog > .squad {
-    grid-column: span 3;
+    grid-column: span 6;
   }
   .results,
   .fixtures {
-    grid-column: span 6;
-  }
-  .ov-prog > .report {
-    grid-column: 1 / -1;
-  }
-  .ov-prog.is-idle .league,
-  .ov-prog.is-idle .wage {
     grid-column: span 6;
   }
 
@@ -1141,37 +778,9 @@
   }
 
   @media (max-width: 1280px) {
-    .ov-main {
-      grid-template-columns: 380px minmax(0, 1fr);
-    }
-    .scoreboard-in {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .sb-side {
-      justify-items: start;
-    }
-    .league,
-    .wage,
-    .ov-prog > .squad,
-    .results,
-    .fixtures {
-      grid-column: span 6;
-    }
     .campaigns,
     .injuries {
       grid-column: span 12;
-    }
-  }
-  /* Below this the pitch would shrink under ~720px beside the team sheet: stack. */
-  @media (max-width: 1180px) and (min-width: 761px) {
-    .ov-main {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .ov-left {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .ov-left > * {
-      grid-column: auto;
     }
   }
   @media (max-width: 760px) {
@@ -1187,11 +796,6 @@
     .own-more {
       min-height: 44px;
     }
-    .scoreboard-in {
-      padding-top: 14px;
-      padding-bottom: 16px;
-      gap: 12px;
-    }
     .hl {
       font-size: var(--t34);
     }
@@ -1201,50 +805,6 @@
     .hl-sub {
       font-size: var(--t14);
       margin-top: 8px;
-    }
-    .sb-cells {
-      justify-self: stretch;
-      grid-template-columns: 0.9fr 0.9fr 1.3fr;
-    }
-    .sb-cells .kpi {
-      padding: 6px 8px 8px;
-      gap: 2px;
-    }
-    .sb-cells .kpi-label {
-      font-size: var(--t12);
-      letter-spacing: 0.03em;
-      line-height: 1.1;
-      min-height: 2.2em;
-    }
-    .sb-cells .kpi-val {
-      font-size: 30px;
-    }
-    .sb-cells .kpi-sub {
-      font-size: var(--t12);
-    }
-    .sc-band {
-      min-width: 0;
-    }
-    .sb-small {
-      position: static;
-      order: -1;
-      flex-direction: row;
-      justify-content: flex-start;
-      gap: 4px 12px;
-    }
-    .ov-main {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s4);
-    }
-    /* On a phone the column stacks as it reads: Team Sheet, then the squad that
-       moved up beside the pitch, then the pitch (the comp's idle order; drawing
-       the pitch first would split the DOM and focus order from what is seen). */
-    .ov-left {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s4);
-    }
-    .ov-left > * {
-      grid-column: 1 / -1;
     }
     .own-row {
       grid-template-columns: 28px minmax(0, 1fr);
@@ -1256,26 +816,6 @@
     .own-act {
       width: 100%;
       min-height: 44px;
-    }
-    .pw-land,
-    .tb-land {
-      display: none;
-    }
-    .pw-port {
-      display: block;
-    }
-    .tb-port {
-      display: inline;
-    }
-    .touchline {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .bench {
-      border-left: 0;
-      border-top: var(--hair);
-    }
-    .dugout a {
-      grid-template-columns: 96px auto minmax(0, 1fr);
     }
     .ov-prog {
       grid-template-columns: minmax(0, 1fr);
@@ -1333,9 +873,6 @@
     }
     .mr-who {
       grid-column: 3;
-    }
-    .sb-side {
-      justify-items: stretch;
     }
     .sk-hl .skeleton {
       height: 32px;

@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Shell — the club header (claret block + sky hoop), the primary nav with live
+   Shell — the header (a steel girder), the primary nav with live
    counts and its measured "More" overflow, the data-freshness line, the offline
    strip, and the phone bottom nav. In the components layer: it is the app's
    outermost component, and its rules must win over generic ones (.kbd, .btn).
@@ -12,13 +12,37 @@
     flex-direction: column;
   }
 
-  /* --- club header ------------------------------------------------------- */
+  /* --- the header: a steel girder with rivets along both flanges ----------
+     The header's parts were drawn on the club block; inside the girder the
+     block's role tokens point at the steel, so every part keeps its contrast.
+     The crest keeps the club's own colours (--kit-1 is resolved on :root). */
   .appbar {
     position: relative;
     z-index: 40;
-    background: var(--claret);
-    color: var(--on-claret);
-    border-bottom: 6px solid var(--sky);
+    --claret: var(--girder);
+    --on-claret: var(--girder-ink);
+    --on-claret-2: var(--girder-ink-2);
+    background: var(--girder);
+    color: var(--girder-ink);
+    border-top: 7px solid var(--girder-edge);
+    border-bottom: 7px solid var(--girder-edge);
+  }
+  .appbar::before,
+  .appbar::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 7px;
+    background: radial-gradient(circle at 12px 3.5px, var(--girder-rivet) 2.2px, transparent 2.6px)
+      0 0 / 28px 7px repeat-x;
+    pointer-events: none;
+  }
+  .appbar::before {
+    top: -7px;
+  }
+  .appbar::after {
+    bottom: -7px;
   }
   .club-in {
     max-width: 1440px;
@@ -106,10 +130,13 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 0 10px;
+    padding: 0 12px;
+    margin: 10px 0;
     flex: none;
     color: var(--on-claret-2);
-    font: 600 var(--t15) var(--f-text);
+    font: 700 var(--t15) var(--f-cond);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     text-decoration: none;
     white-space: nowrap;
     background: none;
@@ -118,12 +145,17 @@
   .nav-link:hover {
     color: var(--on-claret);
   }
+  /* The active tab is a plate bolted to the girder. */
   .nav-link.active,
   .nav-link[aria-current="page"] {
-    color: var(--on-claret);
+    color: var(--girder-tab-ink);
+    background: var(--girder-tab);
     font-weight: 800;
   }
-  .nav-link.active::after,
+  .nav-link.active .nav-count:not(.urgent) {
+    background: color-mix(in srgb, var(--girder-tab-ink) 12%, transparent);
+    color: var(--girder-tab-ink);
+  }
   .nav-more.active::after {
     content: "";
     position: absolute;
@@ -156,7 +188,9 @@
     padding: 0 10px;
     flex: none;
     color: var(--on-claret-2);
-    font: 600 var(--t15) var(--f-text);
+    font: 700 var(--t15) var(--f-cond);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     background: none;
     border: 0;
   }

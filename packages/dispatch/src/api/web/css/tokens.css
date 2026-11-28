@@ -112,67 +112,65 @@
     --lane-a: light-dark(#ddebda, #1c2e22); /* board lanes as mown stripes */
     --lane-b: light-dark(#d1e3ce, #203527);
 
-    /* --- the factory floor (#/floor, drawings only) ------------------------
+    /* --- the factory floor (the home's scene, drawings only) ----------------
        The stations keep their own hues (lifecycle stage, never status): blue
        drafts, ochre stores, orange assembly, violet-magenta inspection and
        loading, teal test rig, green despatch, kraft parcels. Status stays with
        the referee's cards (yellow needs you, red blocked/failed); robots wear the
-       club's own colours (--kit-1, --shirt-no), as shirts do.
+       club's own colours (--kit-1, --kit-2), as shirts do. Yellow is never a
+       decoration here: the roof sign, the hazard stripes and the lamps are ink,
+       steel and neutral, so a yellow mark on the floor always means "needs you".
        The six stage hues are validated in drawing order (drawing, stores,
        assembly, inspection, test rig, loading, despatch) with the dataviz palette
        validator on --fl-ground in both kits: every neighbour at least OKLab 15
-       apart, CVD at least 8, inside the lightness band; contrast on the slab is
-       relieved by the station names, which are always drawn. Inspection sits at
-       least OKLab 22 from the status red of its kit, and assembly (with the
-       robots' hard hats) keeps an orange hue at least 20 degrees from it. */
-    --fl-stage: light-dark(#d9e3e8, #121f33); /* behind the slab */
-    --fl-shade: light-dark(#0b1a2b, #000814); /* mixed in for the darker faces */
-    --fl-lift: #ffffff; /* mixed in for the lit faces */
+       apart, CVD at least 8, inside the lightness band; contrast on the wall is
+       relieved by the station names, which are always drawn on their plates.
+       Inspection sits at least OKLab 22 from the status red of its kit, and
+       assembly keeps an orange hue at least 20 degrees from it. The night kit is
+       drawn for the dark page: a night sky, a lit hall, steel that reads on it. */
     --fl-draft: light-dark(#7193e7, #6d8de0);
     --fl-ready: light-dark(#a37118, #b78814);
     --fl-build: light-dark(#fb7a3c, #ae4800);
     --fl-inspect: light-dark(#fc76cf, #ba2b92);
     --fl-test: light-dark(#1584a1, #12a1bf);
     --fl-done: light-dark(#3ba65d, #43a94f);
-    --fl-ground: light-dark(#eef3f6, #1b2d45); /* the slab's top */
-    --fl-joint: light-dark(#d5e0e7, #243a57);
-    --fl-slab-l: light-dark(#9fb3c1, #0a1424);
-    --fl-slab-r: light-dark(#b9cad5, #122036);
-    --fl-yard: light-dark(#c5d1d8, #142339);
-    --fl-walk: light-dark(#e9b21c, #b88c1a);
-    --fl-wall: light-dark(#f7f9fa, #2e4462);
-    --fl-wall-f: light-dark(#e6ecf0, #263a55);
-    --fl-wall-s: light-dark(#ccd7de, #1d2e45);
-    --fl-roof: light-dark(#dce4e9, #2a3f5c);
-    --fl-glass: light-dark(#a8c3d3, #122033); /* an empty station's glass */
-    --fl-glass-lit: light-dark(#ffe3a6, #ffd27a); /* the station holds work */
-    --fl-belt: light-dark(#31404f, #0b1524);
-    --fl-belt-side: light-dark(#8b9caa, #3a506b);
-    --fl-roller: light-dark(#4a5b6b, #1e2f45);
-    --fl-kraft-t: light-dark(#e6c08a, #d9b27a);
-    --fl-kraft-f: light-dark(#cfa062, #b68a50);
-    --fl-kraft-s: light-dark(#b3833f, #946b35);
-    --fl-tape: light-dark(#f4e1bd, #e9d3a8);
-    --fl-flat-t: light-dark(#d9e5fa, #2d4675);
-    --fl-flat-f: light-dark(#b9cbee, #243b63);
-    --fl-flat-s: light-dark(#9db4e3, #1c3050);
-    --fl-flat-line: light-dark(#6e93e6, #8fb0ff);
-    --fl-bot-t: light-dark(#ffffff, #e6edf3);
-    --fl-bot-f: light-dark(#e9eef2, #c9d4de);
-    --fl-bot-s: light-dark(#c3cfd8, #9dacba);
-    --fl-bot-leg: light-dark(#52677a, #7d8ea0);
-    --fl-bot-visor: light-dark(#17283a, #08111c);
-    --fl-bot-eye: #7fe0ec;
-    --fl-shelf: light-dark(#d9e1e6, #3a506b);
-    --fl-post: light-dark(#52677a, #7d8ea0);
-    --fl-shutter: light-dark(#c4d0d8, #3a506b);
-    --fl-shutter-line: light-dark(#9fb0bc, #263a55);
-    --fl-jam-floor: light-dark(#f6d3cd, #4a2430);
-    --fl-hazard: light-dark(#f7c325, #f2c230); /* jam tape only */
-    --fl-hazard-ink: #1d2430;
-    --fl-lorry: light-dark(#2b7a3d, #3e9b52);
-    --fl-lorry-deck: light-dark(#7d8b97, #4d6079);
-    --fl-wheel: light-dark(#1d2430, #0b1524);
+    --fl-ground: light-dark(#eef3f6, #1b2d45); /* where the hues were validated */
+    --fx-sky: light-dark(#dfe9ee, #0d1828);
+    --fx-far: light-dark(#c2d0d8, #1a2940);
+    --fx-yard: light-dark(#aeb6ab, #262f2c);
+    --fx-road-line: light-dark(#fbfaf5, #7d8797);
+    --fx-wall: light-dark(#f3efe2, #2a3445);
+    --fx-wall-line: light-dark(#e1dbc8, #364257);
+    --fx-cone: light-dark(#ffffff, #d6e6f5); /* the lamps' light, drawn faint */
+    --fx-steel: light-dark(#5d6b78, #7b8a99);
+    --fx-steel-dark: light-dark(#36414b, #56636f);
+    --fx-steel-light: light-dark(#9aa7b3, #a9b6c2);
+    --fx-line: light-dark(#10161d, #05080c); /* outlines, both kits */
+    --fx-brick: light-dark(#a5482f, #7d3a27);
+    --fx-brick-dark: light-dark(#7f3320, #55251a);
+    --fx-roof: light-dark(#33475b, #1a2433);
+    --fx-glass: light-dark(#bfe3f2, #79b6d3);
+    --fx-slab: light-dark(#8b959f, #3e4855);
+    --fx-plate: light-dark(#fbfaf5, #e9edf1); /* sign plates: ink text on them, both kits */
+    --fx-plate-ink: #10161d;
+    --fx-stripe: light-dark(#c9ced3, #6b7682); /* hazard stripes: ink and this neutral */
+    --fx-kraft: light-dark(#d9ae78, #c99f6b);
+    --fx-kraft-dark: light-dark(#b98749, #95703f);
+    --fx-kraft-ink: #10161d;
+    --fx-smoke: light-dark(#f4f7f8, #8693a1);
+    --fx-tank: light-dark(#eef3f6, #c9d4de);
+    --fx-lorry: light-dark(#2b7a3d, #3e9b52);
+    --fx-cab-glass: light-dark(#cfe3ee, #9cc3d8);
+    --fx-scene-ink: light-dark(#10161d, #e9edf1); /* text drawn straight on the wall or sky */
+
+    /* --- the header: a steel girder, the same in both kits ------------------- */
+    --girder: #1f262d;
+    --girder-edge: #36414b;
+    --girder-rivet: #0b0f13;
+    --girder-ink: #ffffff; /* 15.6:1 on the girder */
+    --girder-ink-2: #d5dbe0; /* 11.9:1 on the girder */
+    --girder-tab: #fbfaf5; /* the active tab's plate */
+    --girder-tab-ink: #10161d;
 
     /* --- referee's cards: status ------------------------------------------ */
     --yellow: #ffcc1f; /* needs you — fill only, ink on it 11.9:1 */

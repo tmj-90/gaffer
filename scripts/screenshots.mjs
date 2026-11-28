@@ -114,6 +114,11 @@ function boot() {
      # A demo run makes far more ticks in an hour than a day's cap allows and keeps more
      # branches open: derived values, so the world's environment overrides them.
      export MAX_TICKS_PER_DAY=1000 MAX_OPEN_AGENT_BRANCHES_PER_REPO=8
+     # setup.sh sourced the config before these were set, so its record of the operator's
+     # own environment does not name them, and \`gaffer dashboard\` would drop them as
+     # derived values (the dashboard, and every tick it starts, then ran at the default
+     # 50 ticks a day and stopped the demo part way). Name them as the operator's.
+     export _GAFFER_OPERATOR_ENV="\${_GAFFER_OPERATOR_ENV:- }GAFFER_IMPL_MODEL GAFFER_PLAN_MODEL GAFFER_ROLE_MODELS MAX_TICKS_PER_DAY MAX_OPEN_AGENT_BRANCHES_PER_REPO "
      ${STUB_GUARD}
      export -p | grep -v -E ' (ANTHROPIC_[A-Z_]*|CLAUDE_CODE_OAUTH_TOKEN|BASH_[A-Z_]*|SHLVL|PWD|OLDPWD|_)=' > "${ENV_FILE}"
      bash "${ROOT}/runner/gaffer" dashboard --restart >/dev/null 2>&1`,

@@ -109,16 +109,16 @@ async function boot(): Promise<void> {
   await import(`${pathToFileURL(APP_JS).href}?t=${Date.now()}-${Math.random()}`);
   for (let i = 0; i < 10; i++) await tick();
 }
-const hl = () => document.querySelector(".scoreboard h1.hl") as HTMLElement;
+const hl = () => document.querySelector(".prod-board h1.hl") as HTMLElement;
 
 const BLOCKED2 = { ...BLOCKED, id: "tk-11", number: 11, title: "Retry webhook deliveries" };
 const BLOCKED3 = { ...BLOCKED, id: "tk-13", number: 13, title: "Archive old tasks" };
 const cell = (label: string) =>
-  [...document.querySelectorAll<HTMLElement>(".scoreboard .kpi")].find(
-    (k) => k.querySelector(".kpi-label")?.textContent === label,
+  [...document.querySelectorAll<HTMLElement>(".prod-board .prod-cell")].find(
+    (k) => k.querySelector(".prod-lab")?.textContent === label,
   );
 
-describe("web overview: the hero says each number once", () => {
+describe("web overview: the production board's sentence and counters", () => {
   beforeEach(() => {
     vi.resetModules();
     stubFetch();
@@ -141,19 +141,31 @@ describe("web overview: the hero says each number once", () => {
       counts: { total: 3 },
     };
     await boot();
-    const labels = [...document.querySelectorAll(".scoreboard .kpi-label")].map(
+    const labels = [...document.querySelectorAll(".prod-board .prod-lab")].map(
       (n) => n.textContent,
     );
-    expect(labels).toEqual(["On the pitch", "Delivered today", "Wage bill"]);
+    // The board's counters: Needs you (the headline's count, as a flip counter the
+    // factory floor asks for), On the floor, Agents working, Despatched today, and the
+    // running cost.
+    expect(labels).toEqual([
+      "Needs you",
+      "On the floor",
+      "Agents working",
+      "Despatched today",
+      "Running cost",
+    ]);
     expect(hl().querySelector(".hl-count")?.textContent).toBe("3 things need you.");
-    const sub = document.querySelector(".scoreboard .hl-sub")?.textContent || "";
+    expect(cell("Needs you")?.querySelector(".fx-flip")?.textContent).toBe("3");
+    expect(cell("Needs you")?.querySelector(".fx-flip.is-needs")).not.toBeNull();
+    const sub = document.querySelector(".prod-board .hl-sub")?.textContent || "";
     expect(sub).toContain("1 diff awaits review");
     expect(sub).not.toMatch(/on the pitch/i);
     expect(sub).not.toMatch(/wage bill/i);
     expect(sub).not.toContain("$");
     // The figures the sub line dropped are the cells'.
-    expect(cell("On the pitch")?.querySelector(".kpi-val")?.textContent).toBe("1/4");
-    expect(cell("Wage bill")?.querySelector(".kpi-val")?.textContent).toBe("$9.37");
+    expect(cell("Agents working")?.querySelector(".fx-flip")?.textContent).toBe("1");
+    expect(cell("Agents working")?.querySelector(".prod-sub")?.textContent).toBe("of 4 slots");
+    expect(cell("Running cost")?.querySelector(".prod-money")?.textContent).toBe("$9.37");
   });
 
   it("three blocked: two named on a wide screen, one on a phone, the rest as a count", async () => {
@@ -185,7 +197,7 @@ describe("web overview: the hero says each number once", () => {
       },
     ];
     await boot();
-    const sub = document.querySelector(".scoreboard .hl-sub")?.textContent || "";
+    const sub = document.querySelector(".prod-board .hl-sub")?.textContent || "";
     expect(sub).toContain("Squad on Webhook delivery #3; 3 slots free");
     expect(sub).not.toMatch(/agents? on the pitch/);
   });
@@ -196,12 +208,16 @@ describe("web overview: the hero says each number once", () => {
       throughput: { series: [0, 1, 2, 3, 3, 3, 4, 5, 6, 2, 3, 4, 1, 2], last7: 0, prev7: 0 },
     };
     await boot();
-    expect(cell("Delivered today")?.querySelector(".kpi-sub")?.textContent).toBe("usual 3");
+    expect(cell("Despatched today")?.querySelector(".prod-sub")?.textContent).toBe(
+      "landed on main · usual 3",
+    );
   });
 
   it("no usual day with too little history", async () => {
     health = { throughput: { series: [1, 2, 2], last7: 0, prev7: 0 } };
     await boot();
-    expect(cell("Delivered today")?.querySelector(".kpi-sub")).toBeNull();
+    expect(cell("Despatched today")?.querySelector(".prod-sub")?.textContent).toBe(
+      "landed on main",
+    );
   });
 });

@@ -260,7 +260,7 @@ describe("web: the club and the squad", () => {
     expect(clash.textContent).toBe("");
   });
 
-  it("a shirt on the tactics board wears the agent's number and is labelled with its name", async () => {
+  it("a robot on the factory floor wears the agent's number and is labelled with its name", async () => {
     const tickets = [{ id: "tk-1", number: 12, status: "in_progress", repo: "billing-api" }];
     stubFetch("full", (url) => {
       if (url.includes("/claims"))
@@ -291,13 +291,16 @@ describe("web: the club and the squad", () => {
     });
     await mountShell("#/overview");
     await boot();
-    const counter = await until(() => document.querySelector("#tactics a.counter.has-agent"));
+    const arm = await until(() => document.querySelector(".fx-arm.is-working"));
     // The squad says No. 9 "Kev", not the index scheme's 02 from crew-delivery-02.
-    expect(counter.querySelector(".agent-on .shirt-no")?.textContent).toBe("9");
-    expect(counter.getAttribute("aria-label")).toContain("Kev (No. 9) on it");
-    expect(counter.querySelector("title")?.textContent).toContain("Kev (No. 9) on it");
-    // Squad & form names the agent the same way.
-    const sq = document.querySelector(".squad .sq-name");
+    expect(arm.querySelector(".fx-bot-no")?.textContent).toBe("9");
+    expect(arm.querySelector("title")?.textContent).toBe("Kev (No. 9) on #12 Invoice totals");
+    // Its parcel says who is on it.
+    expect(document.querySelector('.fx-parcel[data-n="12"]')?.getAttribute("aria-label")).toContain(
+      "Kev (No. 9) on it",
+    );
+    // Clocked in names the agent the same way.
+    const sq = document.querySelector("#clocked-in .sq-name");
     expect(sq?.textContent).toContain("Kev");
   });
 

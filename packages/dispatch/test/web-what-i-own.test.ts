@@ -117,11 +117,11 @@ describe("web: What I own lane", () => {
 
     const panel = document.getElementById("what-i-own");
     expect(panel).not.toBeNull();
-    // Match Day: the "What I own" lane is the Overview's Team Sheet (the ONE ranked
-    // needs-you list); same #what-i-own hook, renamed title.
-    expect(panel!.querySelector(".panel-title")?.textContent).toMatch(/team sheet/i);
+    // The "What I own" lane is the home's Needs you rail (the ONE ranked needs-you
+    // list); same #what-i-own hook, renamed title.
+    expect(panel!.querySelector(".panel-title")?.textContent).toMatch(/^Needs you/);
     // Count badge reflects the total owed.
-    expect(panel!.querySelector(".panel-aux")?.textContent).toBe("needs you · 3");
+    expect(panel!.querySelector(".panel-aux")?.textContent).toBe("3 tickets on the rail");
 
     const rows = panel!.querySelectorAll(".own-row");
     expect(rows).toHaveLength(3);

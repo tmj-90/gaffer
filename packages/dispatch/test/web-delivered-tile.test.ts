@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 //
-// The scoreboard's "Delivered today" is what its link shows (exploratory finding
-// ui-explore/F-03): the tickets that landed today, which the Floor's lorry lists
-// ("N despatched today"). It linked to the done list (every landing ever) and read
-// "03" beside "On the pitch 4"; the figures are plain now (F-15).
+// The production board's "Despatched today" is what its link shows (exploratory
+// finding ui-explore/F-03): the tickets that landed today, which the Despatch station
+// in the floor's station list lists. It once linked to the done list (every landing
+// ever) and read "03"; the figures are plain (F-15).
 
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -56,8 +56,8 @@ function stubFetch(): void {
 }
 const tick = () => new Promise((r) => setTimeout(r, 0));
 const cell = (label: string) =>
-  [...document.querySelectorAll<HTMLElement>(".scoreboard .kpi")].find(
-    (k) => k.querySelector(".kpi-label")?.textContent === label,
+  [...document.querySelectorAll<HTMLElement>(".prod-board .prod-cell")].find(
+    (k) => k.querySelector(".prod-lab")?.textContent === label,
   );
 
 describe("web: Delivered today", () => {
@@ -78,16 +78,16 @@ describe("web: Delivered today", () => {
     document.body.innerHTML = "";
   });
 
-  it("links to the Floor's lorry (today's landings), says so, and pads no figure", async () => {
+  it("links to the Despatch station (today's landings), says so, and pads no figure", async () => {
     await import(`${pathToFileURL(APP_JS).href}?t=${Date.now()}-${Math.random()}`);
     for (let i = 0; i < 12; i++) await tick();
-    const delivered = cell("Delivered today")!;
-    expect(delivered.getAttribute("href")).toBe("#/floor");
-    expect(delivered.title).toBe("2 tickets landed (done) today: the Floor's lorry shows them");
-    expect(delivered.querySelector(".kpi-val")?.textContent).toBe("2");
-    // How many need you is the headline's count, not a second cell (A-13).
-    expect(cell("Need you")).toBeUndefined();
-    expect(document.querySelector(".scoreboard .hl-count")?.textContent).toBe("1 thing needs you.");
+    const delivered = cell("Despatched today")!;
+    expect(delivered.getAttribute("href")).toBe("#fx-st-despatch");
+    expect(delivered.title).toBe("2 tickets landed (done) today: the Despatch station lists them");
+    expect(delivered.querySelector(".fx-flip")?.textContent).toBe("2");
+    // How many need you: the headline's count, and the board's Needs you counter.
+    expect(cell("Needs you")?.querySelector(".fx-flip")?.textContent).toBe("1");
+    expect(document.querySelector(".prod-board .hl-count")?.textContent).toBe("1 thing needs you.");
   });
 
   // ui-explore/F-15: "Work 4" had no visible explanation (only an aria-label).

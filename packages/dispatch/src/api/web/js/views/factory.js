@@ -575,11 +575,12 @@ function createScene() {
     drawFan(),
     drawFloorAndBelt(),
     drawJam(refs),
+    // The machines sit behind the parcels, so a scanner's light never tints a flag.
+    drawMachines(refs),
     refs.parcels,
     refs.crates,
     refs.arms,
     refs.armMore,
-    drawMachines(refs),
     drawSigns(refs),
     drawRoof(),
     drawLorry(refs),

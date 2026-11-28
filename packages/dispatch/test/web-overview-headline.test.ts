@@ -98,7 +98,7 @@ async function boot(): Promise<void> {
   await import(`${pathToFileURL(APP_JS).href}?t=${Date.now()}-${Math.random()}`);
   for (let i = 0; i < 10; i++) await tick();
 }
-const hl = () => document.querySelector(".scoreboard h1.hl") as HTMLElement;
+const hl = () => document.querySelector(".prod-board h1.hl") as HTMLElement;
 
 describe("web overview: the headline leads with the work", () => {
   beforeEach(() => {
@@ -136,7 +136,7 @@ describe("web overview: the headline leads with the work", () => {
     // The full title stays on the clause.
     expect(block.getAttribute("title")).toBe("Webhook delivery for task events");
     // The sub line names the approved change by its work too.
-    const sub = document.querySelector(".scoreboard .hl-sub")?.textContent || "";
+    const sub = document.querySelector(".prod-board .hl-sub")?.textContent || "";
     expect(sub).toContain("Retry queue with backoff #14 approved, not merged");
     expect(sub).not.toMatch(/(?:^|·\s*)#14\b/);
   });
@@ -201,7 +201,7 @@ describe("web overview: the headline leads with the work", () => {
     ];
     await boot();
     expect(hl().textContent).toContain("Nothing needs you.");
-    const sub = document.querySelector(".scoreboard .hl-sub")?.textContent || "";
+    const sub = document.querySelector(".prod-board .hl-sub")?.textContent || "";
     expect(sub).toContain("on Webhook delivery for task events #3");
   });
 
@@ -209,19 +209,19 @@ describe("web overview: the headline leads with the work", () => {
     tickets = [BLOCKED, REVIEW];
     queue = { items: [item("parked", BLOCKED), item("review", REVIEW)], counts: { total: 2 } };
     await boot();
-    // The Team Sheet carries the count in its head; the headline says it once in the hero.
-    expect(document.querySelector("#what-i-own .panel-aux")?.textContent).toBe("needs you · 2");
+    // The rail's head counts its tickets; the headline says the count in words.
+    expect(document.querySelector("#what-i-own .panel-aux")?.textContent).toBe(
+      "2 tickets on the rail",
+    );
     expect(hl().querySelector(".hl-count")?.textContent).toBe("2 things need you.");
-    // No Need-you cell repeats it beside the headline (A-13).
-    expect(document.querySelector(".scoreboard .sb-cells .kpi.sc-needs")).toBeNull();
     const css = readFileSync(path.join(WEB, "css/views/overview.css"), "utf8");
     const phone = css.slice(css.indexOf("@media (max-width: 760px)"));
     // The phone layout no longer hides the count.
     expect(phone).not.toMatch(/\.hl-count \{\s*display: none;/);
     expect(phone).toMatch(/\.hl-block\.hl-extra,\s*\.hl-more-wide \{\s*display: none;/);
-    // The phone order is unchanged: the Team Sheet comes before the pitch.
+    // The page reads top to bottom: the board, the factory, then the needs-you rail.
     const sheet = document.getElementById("what-i-own") as HTMLElement;
-    const pitch = document.querySelector(".tactics") as HTMLElement;
-    expect(sheet.compareDocumentPosition(pitch) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const floor = document.querySelector(".fx-floor") as HTMLElement;
+    expect(floor.compareDocumentPosition(sheet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

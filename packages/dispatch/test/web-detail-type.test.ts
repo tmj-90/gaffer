@@ -174,7 +174,8 @@ describe("web type: condensed for headlines, the body face for operational detai
 
   it("the operational detail across the dashboard is off the condensed face", () => {
     const detail = [
-      ".sb-clock",
+      ".prod-small",
+      ".fx-st-what",
       ".own-meta",
       ".feed-time",
       ".ev-tick",
@@ -185,10 +186,6 @@ describe("web type: condensed for headlines, the body face for operational detai
       ".tk-report .timeline li > .ev-time",
       ".failure-attempt-time",
       ".mem-primed-at",
-      ".tb-note",
-      ".pitch-key",
-      ".cl",
-      ".tag-t",
       ".mr-min",
       ".mr-day",
       // Timestamps the review packet and a repo's ticket list print (reviewer pass).

@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 //
-// Match Day Overview states (jsdom):
-//   - a failed read draws the Overview's own failure page: the dark scoreboard
+// The home's states (jsdom):
+//   - a failed read draws the home's own failure page: the dark production board
 //     says what happened in one sentence, quotes the server, shows no number it
 //     could not read, and offers Try again (not the generic "That page could not load.");
-//   - the loading skeleton is shaped like the Overview (scoreboard, Team Sheet,
-//     pitch) and carries no figure;
-//   - the Match report is commentary: from → to read from the ticket's own event
+//   - the loading skeleton is shaped like the home (production board, factory box,
+//     needs-you rail) and carries no figure;
+//   - the Shift log (the old Match report) is commentary: from → to read from the ticket's own event
 //     payload, a claim said once (not as a claim AND a move), book-keeping events
 //     left off the commentary but kept in the folded full log.
 
@@ -142,26 +142,26 @@ describe("web: the Overview's loading, failure and match report", () => {
     dashboardFails = false;
   });
 
-  it("a failed read keeps the scoreboard dark, quotes the server and offers Try again", async () => {
+  it("a failed read keeps the production board dark, quotes the server and offers Try again", async () => {
     dashboardFails = true;
     await loadApp();
     const page = document.querySelector("#app .ov-error");
     expect(page).not.toBeNull();
-    expect(page!.querySelector(".scoreboard h1")?.textContent).toMatch(
-      /couldn.t make up the scoreboard/i,
+    expect(page!.querySelector(".prod-board h1")?.textContent).toMatch(
+      /couldn.t make up the production board/i,
     );
     expect(page!.textContent).toContain("database is locked");
     expect(page!.textContent).toContain("INTERNAL");
     // No figure it could not read: every counter is blank.
-    const vals = [...page!.querySelectorAll(".kpi-val")].map((n) => n.textContent);
-    expect(vals).toHaveLength(3);
+    const vals = [...page!.querySelectorAll(".fx-flip")].map((n) => n.textContent);
+    expect(vals).toHaveLength(5);
     for (const v of vals) expect(v).not.toMatch(/\d/);
     const retry = [...page!.querySelectorAll("button")].find((b) => b.textContent === "Try again");
     expect(retry).toBeTruthy();
     expect(document.querySelector("#app")?.textContent).not.toMatch(/That page could not load/);
   });
 
-  it("the loading skeleton is the Overview's shape and shows no number", async () => {
+  it("the loading skeleton is the floor's shape and shows no number", async () => {
     await loadApp();
     const mod = document.querySelector("#app .view-overview");
     expect(mod).not.toBeNull();
@@ -177,14 +177,17 @@ describe("web: the Overview's loading, failure and match report", () => {
     const sk = document.querySelector("#app .sk-overview");
     expect(sk).not.toBeNull();
     expect(sk!.getAttribute("aria-busy")).toBe("true");
-    expect(sk!.querySelector(".scoreboard")).not.toBeNull();
+    expect(sk!.querySelector(".prod-board")).not.toBeNull();
     expect(sk!.querySelector(".what-i-own")).not.toBeNull();
-    expect(sk!.querySelector("svg.pitch")).not.toBeNull();
-    expect(sk!.querySelector("#what-i-own, #tactics")).toBeNull();
-    for (const v of sk!.querySelectorAll(".kpi-val")) expect(v.textContent).not.toMatch(/\d/);
+    expect(sk!.querySelector(".fx-scene.sk-scene")).not.toBeNull();
+    // No live parcel, no id an in-page link could land on.
+    expect(sk!.querySelector("#what-i-own, .fx-parcel")).toBeNull();
+    const flips = sk!.querySelectorAll(".fx-flip");
+    expect(flips).toHaveLength(5);
+    for (const v of flips) expect(v.textContent).not.toMatch(/\d/);
   });
 
-  it("the match report says a claim once, reads from → to from the payload, folds book-keeping", async () => {
+  it("the shift log says a claim once, reads from → to from the payload, folds book-keeping", async () => {
     await loadApp();
     const report = document.querySelector("#app .report");
     expect(report).not.toBeNull();

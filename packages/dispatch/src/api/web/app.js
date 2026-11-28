@@ -29,18 +29,19 @@
 //   js/chrome.js       theme, club header, bottom nav
 //   js/live.js         auto refresh, the live event stream, nav badges
 //   js/palette.js      command palette
-//   js/matchday.js     the Overview's shared reads, headline and scoreboard
+//   js/matchday.js     the home's shared reads and its headline
 //   js/charts.js       inline SVG chart primitives
 //   js/panels.js       development flow, needs, event vocabulary, feed rows
 //   js/runs.js         Running now: run rows, logs, run detail
 //   js/diff.js         the diff renderer
-//   js/views/          one module per view or view part: overview, teamsheet,
-//                      tactics, programme, fitness, work, board, ticket,
+//   js/views/          one module per view or view part: overview (the home,
+//                      the factory floor), factory, factory-model, teamsheet,
+//                      programme, fitness, work, board, ticket,
 //                      ticket-cards, acceptance, repo-panel, create, settings,
 //                      formation, autonomy, autonomy-ladder, health, review,
 //                      review-comments, review-packet, map, scope-node, repo,
 //                      epics, plan, spec-build, specs, memory, onboarding,
-//                      squad, floor
+//                      squad
 
 import { learnWhoami } from "./js/access.js";
 import { adoptTokenFromUrl, api, authToken } from "./js/api.js";

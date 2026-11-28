@@ -492,8 +492,12 @@ function wageBill(f) {
   return sec;
 }
 
-/** Squad & form: each agent, what it is on now, and every ticket it claimed (where it is now). */
-function squadForm(f) {
+/**
+ * Clocked in: a clock card per agent, what it holds now (its ticket, where the ticket
+ * is, the run's turns and spend, a rework round), or that it is idle and when it was
+ * last seen, and its form: every ticket it claimed recently, with where each one is now.
+ */
+function clockedIn(f, m) {
   const history = new Map();
   for (const e of f.events) {
     if (e.event_type !== "claim.created" || !e.actor_id) continue;
@@ -505,7 +509,7 @@ function squadForm(f) {
     });
   }
   const claimByAgent = new Map(f.claims.map((c) => [c.agent_id, c]));
-  // In shirt order (numbered first), then by name: the team sheet's running order.
+  // In shirt order (numbered first), then by name.
   const agents = f.agents
     .filter((a) => a.agent_type !== "human")
     .map((a) => ({ a, w: agentWho(a.id, a.display_name) }))
@@ -514,17 +518,17 @@ function squadForm(f) {
         (x.w.no ? Number(x.w.no) : 1e3) - (y.w.no ? Number(y.w.no) : 1e3) ||
         x.w.name.localeCompare(y.w.name),
     );
-  const onPitch = f.claims.length;
-  return progPage(
-    "squad",
+  const onClaim = f.claims.length;
+  const sec = progPage(
+    "crew",
     null,
-    "Squad & form",
-    f.slots ? `${onPitch} of ${f.slots} on the pitch` : `${onPitch} on the pitch`,
+    "Clocked in",
+    f.slots ? `${onClaim} of ${f.slots} on a claim` : `${onClaim} on a claim`,
     agents.length
       ? [
           el(
             "ul",
-            { class: "sq-list" },
+            { class: "sq-list clock-list" },
             agents.map(({ a, w }) => {
               const claim = claimByAgent.get(a.id);
               const t = claim ? f.byId.get(claim.ticket_id) : null;
@@ -538,8 +542,12 @@ function squadForm(f) {
               const form = (history.get(a.id) || [])
                 .sort((x, y) => x.at.localeCompare(y.at))
                 .slice(-6);
-              return el("li", { class: `sq-row${claim ? " is-on" : ""}` }, [
-                agentShirt(w.name, 56, w.no),
+              return el("li", { class: `sq-row clock${claim ? " is-on" : " is-idle"}` }, [
+                el(
+                  "span",
+                  { class: "clock-no tabnum", "aria-hidden": "true" },
+                  w.no ? String(Number(w.no)) : String(w.name || "?").slice(0, 1),
+                ),
                 el("div", { class: "sq-body" }, [
                   el("p", { class: "sq-name", title: agentTitle(w) }, [
                     w.name,
@@ -567,7 +575,7 @@ function squadForm(f) {
                               )
                             : null,
                         ]
-                      : `On the bench. Last seen ${a.last_seen_at ? fmtTime(a.last_seen_at) : "never"}.`,
+                      : `Idle. Last seen ${a.last_seen_at ? fmtTime(a.last_seen_at) : "never"}.`,
                   ),
                   form.length
                     ? el("p", { class: "sq-form" }, [
@@ -593,9 +601,17 @@ function squadForm(f) {
                       ])
                     : null,
                 ]),
+                el("span", { class: `clock-cog${claim ? " is-on" : ""}`, "aria-hidden": "true" }),
               ]);
             }),
           ),
+          m && m.robots.length > agents.length
+            ? el(
+                "p",
+                { class: "quiet small" },
+                `${plural(m.robots.length - agents.length, "claim")} held by an agent the agents list does not name.`,
+              )
+            : null,
           el(
             "p",
             { class: "quiet small" },
@@ -604,6 +620,8 @@ function squadForm(f) {
         ]
       : emptyState("No agents registered yet.", null, null, null, { inline: true }),
   );
+  sec.id = "clocked-in";
+  return sec;
 }
 
 function fullTime(f) {
@@ -827,7 +845,7 @@ function matchReport(f) {
   return progPage(
     "report",
     null,
-    "Match report",
+    "Shift log",
     f.events.length ? `the latest ${plural(lines.length, "event")}` : null,
     lines.length || evs.length
       ? [
@@ -853,7 +871,7 @@ export {
   injuryList,
   leagueTable,
   wageBill,
-  squadForm,
+  clockedIn,
   fullTime,
   fixtures,
   matchReport,

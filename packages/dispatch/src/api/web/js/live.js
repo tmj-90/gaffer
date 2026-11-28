@@ -59,7 +59,6 @@ const AUTO_REFRESHABLE = new Set([
   "memory",
   "factory",
   "squad",
-  "floor",
 ]);
 let autoRefreshTimer;
 function busyEditing() {
@@ -376,8 +375,7 @@ async function updateNavBadges() {
   try {
     const { summary } = await api("GET", "/api/dashboard");
     const s = summary.ticketsByStatus || {};
-    // Work = everything live: on the Tactics Board's pitch (Ready through To merge) plus
-    // off it (blocked, paused, failed), the same two counts the board heads with.
+    // Work = everything live: Ready through To merge, plus blocked, paused and failed.
     navCounts.work = [...ON_PITCH, ...OFF_PITCH].reduce((n, k) => n + (s[k] || 0), 0);
     navCounts.review = s.in_review || 0;
     // Under the crest: the factory's name, while the club has no name of its own.

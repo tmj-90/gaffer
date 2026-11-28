@@ -67,7 +67,7 @@ function paintThemeToggle() {
 // Primary nav in programme order. Counts are live data from /api/dashboard:
 // Review's count is yellow (it needs you); Work's is plain (load, not a demand).
 const NAV = [
-  { id: "overview", label: "Overview", icon: "overview" },
+  { id: "overview", label: "Floor", icon: "overview" },
   { id: "work", label: "Work", icon: "work" },
   { id: "review", label: "Review", icon: "review" },
   { id: "epics", label: "Epics", icon: "epics" },
@@ -75,7 +75,6 @@ const NAV = [
   { id: "specs", label: "Specs", icon: "specs" },
   { id: "memory", label: "Memory", icon: "memory" },
   { id: "squad", label: "Squad", icon: "squad" },
-  { id: "floor", label: "Floor", icon: "floor" },
   { id: "health", label: "Health", icon: "health" },
   { id: "settings", label: "Settings", icon: "settings" },
 ];
@@ -163,7 +162,7 @@ function buildChrome() {
     );
   }
 
-  // Phone bottom nav: Overview · Work · Review · More (the More sheet reaches every
+  // Phone bottom nav: Floor · Work · Review · More (the More sheet reaches every
   // other route plus Search and the kit switch — nothing is unreachable on a phone).
   clear(bottomnav);
   for (const n of NAV.filter((x) => BOTTOM_NAV_IDS.includes(x.id))) {
@@ -224,7 +223,7 @@ function paintBrand() {
   const subText = sub && !(squad.club && squad.club.name) ? sub.textContent : "";
   brand.replaceChildren(
     badge,
-    el("a", { class: "brand-t", href: "#/overview", "aria-label": `${name} — Overview` }, [
+    el("a", { class: "brand-t", href: "#/overview", "aria-label": `${name}: the floor` }, [
       el("span", { class: "brand-name" }, name),
       el("span", { class: "brand-sub", id: "brand-sub" }, subText),
     ]),
@@ -249,7 +248,7 @@ function reselect(e) {
  * More menu, so the header can never be wider than the viewport
  * (appbar-overflow-760-1565). Folding order, first to last: the kit switch and
  * Logout (both also live in More), then the reference tabs from the right
- * (Settings, Health, Floor, Squad, Memory, Specs, Map, Epics), then Work. Overview, Review —
+ * (Settings, Health, Squad, Memory, Specs, Map, Epics), then Work. The Floor (home), Review —
  * with its yellow "needs you" count — and the active tab never fold. More shows
  * the sum of any counts it holds.
  */

@@ -1,42 +1,29 @@
-// The Overview's reads, shared by the views: pitch zones, ticket details, loadMatchDay, the headline and scoreboard.
+// The home's reads, shared by the views: the live status sets, ticket details, loadMatchDay and the headline.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { api } from "./api.js";
 import { ensureSquad, learnAgents, squad } from "./club.js";
-import { meter, statCell } from "./components.js";
 import { el, svgEl } from "./dom.js";
-import { fmtDay, money, moneyW, pct, plural } from "./format.js";
-import { clockTime } from "./freshness.js";
-import { SHIRT_PATH, glyph, learnKits } from "./icons.js";
+import { plural } from "./format.js";
+import { glyph, learnKits } from "./icons.js";
 import { routeSignal } from "./router.js";
-import { appState } from "./state.js";
 
 // ===========================================================================
-//  View: Overview — the control room
-//  Lead with "what needs you now" → live activity → bento stats → repo pressure.
+//  The home's reads (the factory floor at #/overview): loadMatchDay reads every
+//  figure the production board, the factory scene, the needs-you rail, the clock
+//  cards and the reference pages draw, once per render. matchHeadline is the board's
+//  sentence. Every mark is a field a server response carried.
 // ===========================================================================
 
-// ===========================================================================
-//  View: Overview — the match-day programme's front page
-//    the stadium scoreboard (headline + four counters), the Team Sheet (what
-//    needs you, each row with one real action), the Tactics Board (every ticket
-//    in play on a drawn pitch, agents in numbered shirts, chalk arrows for the
-//    real moves), then the programme pages: Cup runs, Injury list, League table,
-//    Wage bill, Squad & form, Full time, Fixtures and the Match report.
-//  Every mark is a field a server response carried. The flow numbers, governance
-//  rates and run list live in the Health view (the physio room).
-// ===========================================================================
-
-/** The statuses drawn on the pitch, left (ready) to right (to merge). */
-const PITCH_ZONES = [
-  { key: "ready", label: "Ready", x0: 0, x1: 210 },
-  { key: "claimed", label: "Claimed", x0: 210, x1: 360 },
-  { key: "in_progress", label: "In progress", x0: 360, x1: 525 },
-  { key: "in_review", label: "In review", x0: 525, x1: 700 },
-  { key: "in_testing", label: "In testing", x0: 700, x1: 860 },
-  { key: "ready_for_merge", label: "To merge", x0: 860, x1: 1050 },
-];
-const ON_PITCH = new Set(PITCH_ZONES.map((z) => z.key));
+/** The live statuses in lifecycle order, Ready to To merge (the Work tab counts them). */
+const ON_PITCH = new Set([
+  "ready",
+  "claimed",
+  "in_progress",
+  "in_review",
+  "in_testing",
+  "ready_for_merge",
+]);
 const OFF_PITCH = new Set(["blocked", "paused", "failed"]);
 const ON_BENCH = new Set(["draft", "refining"]);
 /**
@@ -52,9 +39,6 @@ function benchedCampaignLine(members) {
     ? `Not kicked off: ${left.length === 1 ? "its ticket is a draft" : `all ${left.length} tickets left are drafts`} nobody has marked ready yet.`
     : `Not kicked off: its ${plural(left.length, "ticket")} left ${left.length === 1 ? "is" : "are"} still drafts or refining, none ready yet.`;
 }
-const PITCH_MAX_CHANNELS = 6;
-const ARROW_WINDOW_MS = 3 * 3600e3;
-
 /** SVG builder for the drawings: like svgEl, but `style` may be an object. */
 function svgS(tag, attrs = {}, ...children) {
   const a = { ...attrs };
@@ -64,103 +48,6 @@ function svgS(tag, attrs = {}, ...children) {
       .join(";");
   }
   return svgEl(tag, a, children.flat());
-}
-
-// Text measurement for the board's layout engine (tags, label boxes). jsdom and
-// some locked-down browsers have no 2D canvas: fall back to an average glyph width.
-let measureCtx;
-/**
- * Break a name into at most `max` lines that each fit `width` (breaking after
- * - _ / . first); the last line is cut with an ellipsis if it still overflows.
- */
-function wrapLabel(str, size, width, max = 2, face = "cond") {
-  const parts = String(str).match(/[^-_/.]+[-_/.]?/g) || [String(str)];
-  const lines = [];
-  let cur = "";
-  for (const p of parts) {
-    if (cur && textWidth(cur + p, size, 0, face) > width && lines.length < max - 1) {
-      lines.push(cur);
-      cur = p;
-    } else cur += p;
-  }
-  lines.push(cur);
-  const last = lines.length - 1;
-  if (textWidth(lines[last], size, 0, face) > width) {
-    let t = lines[last];
-    while (t.length > 1 && textWidth(t + "…", size, 0, face) > width) t = t.slice(0, -1);
-    lines[last] = t + "…";
-  }
-  return lines;
-}
-/**
- * `face` is the face the label is drawn in: "cond" for the board's condensed labels
- * (zone names, tallies), "text" for the operational detail drawn in the body face
- * (channel labels, the tags beside a shirt), so a measured box fits what is drawn.
- */
-function textWidth(str, size, track = 0, face = "cond") {
-  if (measureCtx === undefined) {
-    try {
-      measureCtx = document.createElement("canvas").getContext("2d") || null;
-    } catch {
-      measureCtx = null;
-    }
-  }
-  const s = String(str);
-  if (!measureCtx) return s.length * size * ((face === "text" ? 0.56 : 0.5) + track);
-  measureCtx.font =
-    face === "text"
-      ? `600 ${size}px "Sofia Sans", system-ui, sans-serif`
-      : `700 ${size}px "Sofia Sans Condensed", "Arial Narrow", sans-serif`;
-  return measureCtx.measureText(s).width + s.length * size * track;
-}
-
-/** A ball, for the net tallies. */
-function pitchBall(r = 7) {
-  return svgS(
-    "g",
-    { class: "ball" },
-    svgS("circle", { r, fill: "var(--chalk)", stroke: "var(--ink-on-pitch)", "stroke-width": 1 }),
-    svgS("path", {
-      d: `M0 ${-r * 0.42} L${r * 0.4} ${-r * 0.13} L${r * 0.25} ${r * 0.34} L${-r * 0.25} ${r * 0.34} L${-r * 0.4} ${-r * 0.13} Z`,
-      fill: "var(--ink-on-pitch)",
-    }),
-  );
-}
-/** The club shirt as a group, placed at (x, y) and scaled (40 units across). */
-function shirtGroup(no, x = 0, y = 0, scale = 1, numPx) {
-  const id = "sg" + ++appState.svgUid;
-  return svgS(
-    "g",
-    { transform: `translate(${x} ${y}) scale(${scale})` },
-    svgS("defs", {}, svgS("clipPath", { id }, svgS("path", { d: SHIRT_PATH }))),
-    svgS("path", { d: SHIRT_PATH, fill: "var(--kit-1)" }),
-    svgS(
-      "g",
-      { "clip-path": `url(#${id})`, fill: "var(--kit-2)" },
-      svgS("path", { d: "M13 4 Q20 9.5 27 4 L27 6.4 Q20 12 13 6.4 Z" }),
-      svgS("path", { d: "M10 9.6 L20 15 L30 9.6 L30 12.6 L20 18 L10 12.6 Z" }),
-      svgS("rect", { x: 0, y: 15.5, width: 6.5, height: 3 }),
-      svgS("rect", { x: 33.5, y: 15.5, width: 6.5, height: 3 }),
-    ),
-    svgS("path", {
-      d: SHIRT_PATH,
-      fill: "none",
-      stroke: "var(--shirt-edge)",
-      "stroke-width": 1.4,
-      "stroke-linejoin": "round",
-    }),
-    svgS(
-      "text",
-      {
-        x: 20,
-        y: 34,
-        "text-anchor": "middle",
-        class: "shirt-no",
-        style: numPx ? { fontSize: (numPx / scale).toFixed(2) + "px" } : undefined,
-      },
-      no,
-    ),
-  );
 }
 
 /**
@@ -498,6 +385,8 @@ async function loadMatchDay() {
     cost,
     health,
     budget: setting("GAFFER_DAILY_BUDGET_USD"),
+    // The lifetime ceiling: the running cost reads against it when no daily budget is set.
+    lifetimeBudget: setting("GAFFER_BUDGET_USD"),
     slots: setting("GAFFER_CONCURRENCY"),
     // Auto merge is derived (the Autonomy mode decides it): what the runner will use.
     autoMerge: (settings?.derived || []).find((x) => x.name === "AUTO_MERGE")?.value ?? undefined,
@@ -759,111 +648,12 @@ function usualDelivered(health) {
   return Math.round(m * 10) / 10;
 }
 
-/**
- * The stadium scoreboard: the headline sentence plus three counters (on the pitch
- * against the slots · delivered today against a usual day · the wage bill against
- * the daily budget). How many need you is the headline's count, said once. Full-bleed
- * and always dark; the digits flip once on arrival.
- */
-function overviewScoreboard(f) {
-  const { lead, sub } = matchHeadline(f);
-  const onPitch = f.summary.activeClaims ?? f.claims.length;
-  const today = f.cost && typeof f.cost.today_usd === "number" ? f.cost.today_usd : null;
-  const subP = sub.length ? el("p", { class: "hl-sub" }) : null;
-  sub.forEach((c, i) => {
-    if (i) subP.appendChild(el("span", { class: "sep", "aria-hidden": "true" }, " · "));
-    subP.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
-  });
-  const delivered = f.summary.deliveredToday ?? 0;
-  const usual = usualDelivered(f.health);
-  const chain = f.health?.event_log;
-  const logStatus =
-    chain?.chain_ok === false
-      ? `Ledger: event log ALTERED at seq ${chain.broken_at_seq}: see Health`
-      : chain?.chain_ok === true
-        ? `Ledger: event log intact (${chain.events} events)`
-        : null;
-  const nowIso = new Date(f.now).toISOString();
-  return el("section", { class: "scoreboard bleed", "aria-label": "Scoreboard" }, [
-    el("div", { class: "scoreboard-in" }, [
-      el("div", { class: "sb-main" }, [el("h1", { class: "hl" }, lead), subP]),
-      el("div", { class: "sb-side" }, [
-        el("div", { class: "sb-cells kpi-row", role: "group", "aria-label": "Today" }, [
-          statCell({
-            label: "On the pitch",
-            value: f.slots ? `${onPitch}/${f.slots}` : String(onPitch),
-            href: "#tactics",
-            flip: "pitch",
-            title: f.slots
-              ? `${onPitch} of ${f.slots} agent slots working`
-              : `${onPitch} agents working`,
-            sub: "agents working",
-          }),
-          statCell({
-            label: "Delivered today",
-            value: String(delivered),
-            // The tickets that landed today are the Floor's lorry ("N despatched
-            // today"); the done list holds every landing ever, so it never matched.
-            href: "#/floor",
-            flip: "delivered",
-            title: `${plural(delivered, "ticket")} landed (done) today: the Floor's lorry shows them`,
-            // A count needs a reference (F-E4): a usual day, the median of the days before.
-            sub: usual != null ? `usual ${usual}` : null,
-            cls: "sc-delivered",
-          }),
-          statCell({
-            label: "Wage bill",
-            value: today == null ? null : money(today),
-            reason: "no spend read yet",
-            flip: "wage",
-            title: "API-equivalent spend today, from the usage ledger",
-            after:
-              today != null && f.budget
-                ? el("div", { class: "sc-band" }, [
-                    meter({
-                      value: today,
-                      limit: f.budget,
-                      fmt: (v) => money(v),
-                      ariaLabel: `${money(today)} of the ${moneyW(f.budget)} daily budget (${pct((today / f.budget) * 100)})`,
-                    }),
-                    el("span", { class: "kpi-sub" }, `of ${moneyW(f.budget)} today`),
-                  ])
-                : el("span", { class: "kpi-sub" }, "today, API-equivalent"),
-          }),
-        ]),
-      ]),
-      // The board's small print, top right: when it was read and the ledger's
-      // integrity (an altered log reads red and bold).
-      el("div", { class: "sb-small" }, [
-        el(
-          "time",
-          { class: "sb-clock", datetime: nowIso },
-          `${fmtDay(nowIso)} · ${clockTime(f.now)}`,
-        ),
-        logStatus
-          ? el("p", { class: `view-hero-status${chain?.chain_ok !== false ? " ok" : ""}` }, [
-              chain?.chain_ok !== false ? glyph("done", 14) : glyph("failed", 14),
-              el("span", {}, logStatus),
-            ])
-          : null,
-      ]),
-    ]),
-  ]);
-}
-
 export {
-  PITCH_ZONES,
   ON_PITCH,
   OFF_PITCH,
   ON_BENCH,
   benchedCampaignLine,
-  PITCH_MAX_CHANNELS,
-  ARROW_WINDOW_MS,
   svgS,
-  wrapLabel,
-  textWidth,
-  pitchBall,
-  shirtGroup,
   allTickets,
   boardAll,
   DETAIL_FULL,
@@ -871,5 +661,6 @@ export {
   TERMINAL,
   loadMatchDay,
   hlWork,
-  overviewScoreboard,
+  matchHeadline,
+  usualDelivered,
 };

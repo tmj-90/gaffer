@@ -1,4 +1,4 @@
-// The Team Sheet: what needs you, ranked, each with one real action.
+// Needs you: what waits for a person, ranked, each a job ticket with one real action.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { table } from "../lookup.js";
@@ -57,10 +57,11 @@ function whatIOwnPanel(queue, f) {
   const total = (queue && queue.counts && queue.counts.total) || items.length;
   const card = el(
     "section",
-    { class: "card what-i-own", id: "what-i-own", "aria-label": "Team sheet" },
+    { class: "card what-i-own", id: "what-i-own", "aria-label": "Needs you" },
     [
-      // The claret block by meaning: this is what the viewer must act on.
-      panelHead("Team sheet", items.length ? `needs you · ${total}` : null, null, {
+      // The block by meaning: this is what the viewer must act on. Each row is a job
+      // ticket hung on the rail, in the queue's order.
+      panelHead("Needs you", items.length ? `${plural(total, "ticket")} on the rail` : null, null, {
         tone: "needs",
         level: 2,
       }),

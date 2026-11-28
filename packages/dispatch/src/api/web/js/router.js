@@ -11,7 +11,6 @@ import { openPalette } from "./palette.js";
 import { appState } from "./state.js";
 import { renderCreate } from "./views/create.js";
 import { renderEpics } from "./views/epics.js";
-import { renderFloor } from "./views/floor.js";
 import { renderHealth } from "./views/health.js";
 import { renderFactory, renderHidden } from "./views/map.js";
 import { renderMemory } from "./views/memory.js";
@@ -38,7 +37,6 @@ const VIEWS = table({
   factory: renderFactory,
   memory: renderMemory,
   squad: renderSquad,
-  floor: renderFloor,
   epics: renderEpics,
   specs: renderSpecs,
   settings: renderSettings,
@@ -57,6 +55,8 @@ const VIEW_ALIASES = table({
   backlog: "work",
   claims: "work",
   map: "factory",
+  // The isometric Floor became the home's factory: its old address lands there.
+  floor: "overview",
 });
 
 // Sub-views highlight their parent area in the nav.
@@ -235,7 +235,7 @@ function renderNotFound() {
     title: `No page at ${addr}`,
     lede: "Gaffer has no page at this address. It may be an old link or a typo.",
     actions: [
-      el("a", { class: "btn primary", href: "#/overview" }, "Go to the Overview"),
+      el("a", { class: "btn primary", href: "#/overview" }, "Go to the floor"),
       el("button", { class: "btn", type: "button", onclick: () => openPalette() }, [
         icon("search"),
         el("span", {}, "Search"),
@@ -256,7 +256,7 @@ function loadErrorPage(e) {
     error: true,
     actions: [
       el("button", { class: "btn primary", type: "button", onclick: () => router() }, "Try again"),
-      el("a", { class: "btn", href: "#/overview" }, "Go to the Overview"),
+      el("a", { class: "btn", href: "#/overview" }, "Go to the floor"),
     ],
   });
 }
@@ -372,7 +372,7 @@ function digitValues(root) {
 // Human-facing browser-tab title per view, so several open tabs (Review, a
 // ticket, Settings) are distinguishable in the tab strip, history and bookmarks.
 const VIEW_TITLES = table({
-  overview: "Overview",
+  overview: "Floor",
   health: "Health",
   work: "Work",
   review: "Review",
@@ -381,7 +381,6 @@ const VIEW_TITLES = table({
   factory: "Map",
   memory: "Memory",
   squad: "Squad",
-  floor: "Floor",
   settings: "Settings",
   ticket: "Ticket",
   repo: "Repo",

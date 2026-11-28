@@ -22,8 +22,8 @@ async function buildPaletteSources() {
   const base = [
     {
       group: "Go",
-      label: "Overview",
-      hint: "needs you · activity",
+      label: "Floor",
+      hint: "the factory floor · needs you · parcels · the shift log",
       icon: "overview",
       run: () => navigate("#/overview"),
     },
@@ -82,13 +82,6 @@ async function buildPaletteSources() {
       hint: "agent names · shirt numbers · the club",
       icon: "squad",
       run: () => navigate("#/squad"),
-    },
-    {
-      group: "Go",
-      label: "Floor",
-      hint: "the factory floor · parcels · robots · the jam bay",
-      icon: "floor",
-      run: () => navigate("#/floor"),
     },
     {
       group: "Go",

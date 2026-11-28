@@ -248,8 +248,8 @@ function reselect(e) {
  * More menu, so the header can never be wider than the viewport
  * (appbar-overflow-760-1565). Folding order, first to last: the kit switch and
  * Logout (both also live in More), then the reference tabs from the right
- * (Settings, Health, Squad, Memory, Specs, Map, Epics), then Work. The Floor (home), Review —
- * with its yellow "needs you" count — and the active tab never fold. More shows
+ * (Settings, Health, Squad, Memory, Specs, Map, Epics), then Work. The Floor (home), Review
+ * (with its yellow "needs you" count) and the active tab never fold. More shows
  * the sum of any counts it holds.
  */
 const NAV_PINNED = new Set(["overview", "review"]);

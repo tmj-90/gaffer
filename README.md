@@ -1,6 +1,6 @@
 # Gaffer
 
-![The Overview headline and scoreboard: eight things need you, the blocked ticket that leads them, three agents on the pitch, six tickets delivered today and the wage bill against a $25 daily budget](docs/img/match-day-scoreboard.png)
+![The factory floor, the dashboard's home: the production board (what needs you, the tickets on the floor, the agents working, today's despatches and the running cost against the daily budget) over a cutaway factory where every parcel is a real ticket at its station](docs/img/factory-floor.png)
 
 Gaffer is a software factory I run on my own machine. I give it tickets, or a one-line idea that it breaks into tickets, and it works through them in throwaway git worktrees while I get on with something else. When I come back there's a short list of diffs waiting, each with evidence that the tests really ran. Nothing merges until I've read the diff and approved it.
 

@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Shell — the header (a steel girder), the primary nav with live
+   Shell: the header (a steel girder), the primary nav with live
    counts and its measured "More" overflow, the data-freshness line, the offline
    strip, and the phone bottom nav. In the components layer: it is the app's
    outermost component, and its rules must win over generic ones (.kbd, .btn).

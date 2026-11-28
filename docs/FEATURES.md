@@ -247,34 +247,60 @@ waiting for Merge now, and the done lane.*
   `gaffer merge` act as that principal, its read-only flag and scope enforced as on the
   API. `ticket create --repo <name>` gives a new ticket its write repo in one step.
 
-### The Overview, the Floor and Health
+### The factory floor and Health
 
-**The Team sheet** on the Overview lists everything waiting on you, one action a row:
-decisions, sign-offs, approved changes to merge, blocked tickets, a delivery paused at
-a cap (Continue offers Continue and Stop) and one row for the lore drafts awaiting
-approval. *Delivered today* counts the tickets that landed since midnight UTC, with a
-usual day beside it (the median of the days before). The scoreboard headline leads
-with the work, not the number ("Webhook delivery #10 is blocked by a failing test."),
-and says how many things need you once: the scoreboard's cells are the agents on the
-pitch, the deliveries and the wage bill. On a phone it names one blocked ticket, then
-"and N more blocked".
+The home (`#/overview`, **Floor** in the nav; the old `#/floor` link lands here) is the
+factory floor, drawn from the real tickets. Nothing on it moves by a timer: a parcel
+moves only when a refresh or the live stream brings a new status for its ticket, a
+machine runs only while it has real work, and every number is a figure the server gave.
 
-![The Overview headline and scoreboard: eight things need you, the blocked ticket that leads them, three agents on the pitch, six tickets delivered today and the wage bill against a $25 daily budget](img/match-day-scoreboard.png)
+![The factory floor: the production board (8 need you, the tickets on the floor, the agents working, today's despatches and the running cost against the daily budget) over the cutaway factory with parcels at their stations](img/factory-floor.png)
 
-**The Tactics board** beside it is a drawn pitch with the ticket lifecycle running left
-to right and one channel per repo. Each agent is a numbered shirt standing on the
-ticket it holds, and chalk arrows show the moves of the last three hours.
+**The production board** heads the page. Its sentence leads with the work, not the
+number ("Webhook delivery #10 is blocked by a failing test."); on a phone it names one
+blocked ticket, then "and N more blocked". Under it are flip counters for *Needs you*,
+*On the floor* (tickets in play, drafts included), *Agents working* (against the agent
+slots), *Despatched today* (the tickets that landed since midnight UTC, with a usual
+day beside it: the median of the days before), and a running-cost dial: today's spend
+against the daily budget, or the lifetime spend against the lifetime budget when only
+that is set. An unread ledger says "not read" and no cap says "no cap set", never zero.
+The small print says whether the line is running, paused by a usage limit, stopped
+because the budget is spent, or idle, when the page was read, and whether the event
+log is intact. There is no stop button: the dashboard has no factory-wide pause.
 
-![The Tactics board: the lifecycle from Ready to Done drawn as a pitch with one channel per repo, three agents' shirts on claimed tickets and chalk arrows for the last three hours' moves](img/match-day-tactics-board.png)
+**The factory** is a cutaway of the building with a station per lifecycle stage:
+Drawing office (draft, refining), Stores (ready), Assembly (claimed, in progress),
+Inspection (in review), Test rig (in testing), Loading bay (approved, waiting to
+merge), Despatch (done today) and, off the line, the Jam bay (blocked, paused,
+failed). Every ticket is a parcel at its station, a link to its ticket; a yellow flag
+means it is waiting for you (exactly the tickets on the needs-you rail), a red one that
+it is blocked or failed. A station draws up to eight parcels (four at Assembly, the
+Loading bay and the Jam bay) and counts the rest in a crate that opens the Work list
+filtered to them. One robot arm per agent works while that agent holds a live claim
+(four fit; the rest are a count), the inspection scanner runs while a ticket is in
+review, the press while one is in testing, and the crane holds the first approved
+ticket. The lorry drives off when the page sees a ticket become done between two
+refreshes, carrying what landed; the belt, the smoke and the fan run while the line
+runs. The roof sign is the factory's name and the robots wear its colours. Under the
+drawing the same floor is listed in words, station by station with every ticket; Tab
+inside the drawing walks the parcels in the same order. Reduced motion turns every
+animation off, a hidden tab pauses them, and on a phone the drawing scrolls inside
+its own box.
 
-**The Floor** (`#/floor`) draws the live factory as an isometric floor: stations along
-a conveyor in lifecycle order, one parcel per open ticket, a robot in the agent's shirt
-number on every live claim, a jam bay for blocked, paused and failed tickets, a spend
-tank against the daily budget and a lorry carrying what was done today. Everything on
-it is a link, and the stations are listed as text under the drawing. On a phone the
-station list comes first and the drawing is a figure you tap to zoom.
+![The factory scene: the stations under the saw-tooth roof, parcels on the belt, robot arms at Assembly, the scanner at Inspection, the press at the Test rig, the crane holding an approved ticket and the lorry by the dock](img/factory-scene.png)
 
-![The Floor: stations from the drawing office to despatch, parcels for every open ticket, three robots on claimed tickets, two tickets in the jam bay and the spend tank against a $25 budget](img/match-day-floor.png)
+**Needs you** on the floor lists everything waiting on you, one job ticket a row on a
+rail, one action each: decisions, sign-offs, approved changes to merge, blocked
+tickets, a delivery paused at a cap (Continue offers Continue and Stop) and one row for
+the lore drafts awaiting approval. *Despatched today* on the board links to the
+Despatch station's tickets. **Clocked in** beside it has a card per agent: what it
+holds and where that ticket is, the run's turns and spend, a rework round, or that it
+is idle and when it was last seen, and its recent form. **The shift log** under it is
+the latest real events from the activity feed, with every event a click away. The
+reference pages follow: Cup runs, the Injury list, the League table, the Wage bill,
+Full time and Fixtures.
+
+![Needs you and Clocked in: job tickets hanging from the rail with their actions, the agents' clock cards and the shift log](img/factory-needs-you.png)
 
 **Health** (`#/health`, `GET /api/health`, and `gaffer wg stats` in the terminal) reads
 the usage ledger and the transition log, and says only what those can show:

@@ -60,7 +60,7 @@ it under its own name with `runner/gaffer onboard /path/to/other/api --name othe
 
 Onboarding also files one **decision**, *"Onboarding intake for '<repo>'"*: a few
 questions the scan could not answer from the code (what the product is for, who it
-serves, what is out of scope). It blocks nothing. Answer it from the Overview when you
+serves, what is out of scope). It blocks nothing. Answer it from the floor's Needs you rail when you
 have a minute; the answers become lore drafts for review.
 
 ## 3. Open the control room
@@ -98,7 +98,7 @@ container, compose publishes the host side from `GAFFER_PORT` (default
 
 The screens:
 
-- **Overview**: the scoreboard and the Team sheet of everything waiting on you.
+- **Floor**: the home, a working factory drawn from your tickets: the production board, the factory itself, and the Needs you rail of everything waiting on you.
 - **Work**: the ticket board (plan, implement, test, review).
 - **Review**: the human gate, where tickets wait for your approval before any merge.
 - **Epics**: tickets grouped by epic, phase by phase.
@@ -107,15 +107,14 @@ The screens:
 - **Specs**: frozen statements of product intent, each clause traced to acceptance criteria.
 - **Memory**: a repo's digest, feature ledger and lore, and the **Onboard a repo** button.
 - **Squad**: every agent with its shirt number, name and role; **Rename** renames one.
-- **Floor**: the factory as a live isometric floor.
 - **Settings**: every operator knob, grouped (autonomy, delivery, execution, idle loops, budget and caps, planning, quality gates, sandbox, notifications), saved to `settings.json`; a real environment variable always wins and shows read-only.
 
 [docs/FEATURES.md](docs/FEATURES.md) walks through each one.
 
-![The Overview a few weeks in: the Team sheet with review sign-offs, an approved change, a blocked and a paused ticket, beside the Tactics board with agents' shirts on the tickets they hold](docs/img/match-day-overview.png)
+![Needs you a few weeks in: job tickets on the rail for review sign-offs, an approved change, a blocked and a paused ticket, beside the agents' clock cards and the shift log](docs/img/factory-needs-you.png)
 
-*The Overview of a factory a few weeks in: the Team sheet lists what needs you, and the
-Tactics board shows every ticket in play by repo and stage.*
+*The floor of a factory a few weeks in: the Needs you rail lists what waits for you, and
+Clocked in shows what each agent holds.*
 
 ## 4. Give it your first ticket
 
@@ -338,7 +337,7 @@ runner/gaffer wg ac add <n> -t "listNotes returns a new array sorted newest-firs
 runner/gaffer wg ac add <n> -t "the test suite passes" --verify "npm test" --check "npm test"
 runner/gaffer wg ticket repo-access set <n> <repo-name>
 runner/gaffer wg ticket set-reviewer <n> --reviewer <your-name>
-runner/gaffer wg ticket approve-ready <n>      # regulated only (or Approve... on the Team sheet)
+runner/gaffer wg ticket approve-ready <n>      # regulated only (or Approve... on the Needs you rail)
 runner/gaffer wg ticket ready <n>
 ```
 

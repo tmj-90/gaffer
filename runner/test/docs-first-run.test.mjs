@@ -167,8 +167,8 @@ check("README shows an alias for runner/gaffer", /alias gaffer=/.test(readme));
 
 console.log("== F-20: the docs use the UI's sentence case ==");
 for (const [ui, wrong] of [
-  ['"Team sheet"', /Team Sheet/],
-  ['"Tactics board"', /Tactics Board/],
+  ['"Needs you"', /Needs You/],
+  ['"Clocked in"', /Clocked In/],
   ['"The gaffer\'s sign-off"', /Gaffer's Sign-off/],
 ]) {
   check(`app.js still titles the panel ${ui}`, app.includes(ui));
@@ -193,18 +193,18 @@ for (const l of labels) check(`quickstart lists **${l}**`, quick.includes(`**${l
 console.log("== F-25: the quickstart's Docker section creates ./repos ==");
 check("quickstart has mkdir -p repos", /mkdir -p repos/.test(quick));
 
-console.log("== Team sheet: the feature tour lists only rows the human queue builds ==");
-// The Team sheet is the human queue (humanQueueService.ts, plus the one lore-drafts
+console.log("== Needs you: the feature tour lists only rows the human queue builds ==");
+// The Needs you rail (once the Team sheet) is the human queue (humanQueueService.ts, plus the one lore-drafts
 // row routes/readModels.ts adds from Memory). The feature tour's paragraph (the short
 // README no longer lists the rows) names paused deliveries and lore drafts because the
 // queue builds them; it must keep both, and never promise a row the queue does not build.
 const queueSrc = read("packages/dispatch/src/services/humanQueueService.ts");
 const queueRoute = read("packages/dispatch/src/api/routes/readModels.ts");
 const sheetMatch = features.match(
-  /\*\*The Team sheet\*\* on the Overview lists[\s\S]*?\.(?= \*Delivered today\*)/,
+  /\*\*Needs you\*\* on the floor lists[\s\S]*?\.(?= \*Despatched today\*)/,
 );
 const sheetSentence = sheetMatch ? sheetMatch[0] : "";
-check("FEATURES.md has the Team sheet sentence", sheetSentence.length > 0);
+check("FEATURES.md has the Needs you sentence", sheetSentence.length > 0);
 check(
   "FEATURES.md promises paused tickets only if the queue lists them",
   !/paused/i.test(sheetSentence) || /kind: "paused"/.test(queueSrc),
@@ -214,11 +214,11 @@ check(
   !/lore/i.test(sheetSentence) || /kind: "lore_drafts"/.test(queueRoute),
 );
 check(
-  "the queue builds paused rows, and the Team sheet sentence lists them",
+  "the queue builds paused rows, and the Needs you sentence lists them",
   /kind: "paused"/.test(queueSrc) && /paused/i.test(sheetSentence),
 );
 check(
-  "the queue builds the lore-drafts row, and the Team sheet sentence lists it",
+  "the queue builds the lore-drafts row, and the Needs you sentence lists it",
   /kind: "lore_drafts"/.test(queueRoute) && /lore drafts/i.test(sheetSentence),
 );
 

@@ -1004,38 +1004,25 @@ async function capture() {
   if (want("plan-build")) await planBuild(page, go, save);
   await padLedger();
 
-  await go("overview", ".tactics .pitch");
-  if (want("match-day-overview")) {
-    // The Tactics board grows with the Team sheet beside it and centres its pitch in
-    // that height. The hero is the page from the top in a viewport tall enough to hold
-    // the headline, the scoreboard and the whole pitch (1100 to 1250 px); when the
-    // pitch sits lower than that, it is the viewport scrolled to the pitch, and the
-    // headline and scoreboard get a shot of their own.
-    const pitch = await page.locator(".tactics .pitch").first().boundingBox();
-    const bottom = pitch ? Math.ceil(pitch.y + pitch.height + 24) : 900;
-    if (bottom <= 1250) {
-      await page.setViewportSize({ width: 1440, height: Math.max(1100, bottom) });
-      await sleep(800);
-      await save("match-day-overview", "Overview", await page.screenshot());
-      await page.setViewportSize({ width: 1440, height: 900 });
-    } else {
-      await page.evaluate((y) => window.scrollTo(0, Math.max(0, y)), bottom - 884);
-      await sleep(600);
-      await save("match-day-overview", "Overview", await page.screenshot());
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await sleep(300);
-      await elShot(
-        "match-day-scoreboard",
-        "Overview: headline and scoreboard",
-        ["header", "section.scoreboard"],
-        0,
-        600,
-      );
-    }
+  await go("overview", ".fx-scene svg.fx-svg");
+  if (want("factory-floor")) {
+    // The home from the top: the production board and the whole factory scene.
+    const scene = await page.locator(".fx-scene").first().boundingBox();
+    const bottom = scene ? Math.ceil(scene.y + scene.height + 24) : 1100;
+    await page.setViewportSize({ width: 1440, height: Math.max(900, Math.min(bottom, 1400)) });
+    await sleep(800);
+    await save("factory-floor", "The factory floor (home)", await page.screenshot());
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await sleep(300);
   }
-  await elShot("match-day-tactics-board", "Overview: Tactics board", [".tactics .pitch"], 12);
-  await go("floor", "svg");
-  await pageShot("match-day-floor", "Floor", 1500);
+  await elShot("factory-scene", "The factory floor: the scene", [".fx-scene"], 0);
+  await elShot(
+    "factory-needs-you",
+    "The factory floor: needs you and clocked in",
+    [".fx-cols"],
+    12,
+    1600,
+  );
   await go("work", ".card");
   await pageShot("board", "Work board", 1500);
   await go(`review/${hero}`, ".diff-line");

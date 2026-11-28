@@ -864,6 +864,21 @@ describe("web: the factory scene, model in, DOM out", () => {
     );
   });
 
+  it("Tab inside the drawing walks the stations in lifecycle order, not the DOM order", () => {
+    const tickets = [tk(1, "ready")];
+    const { sc } = make(world(tickets));
+    tickets.push(tk(2, "draft"));
+    apply(sc, world(tickets));
+    const two = sc.nodes.get("tk-2")!;
+    const one = sc.nodes.get("tk-1")!;
+    // The draft was added after the ready ticket, so it is later in the DOM.
+    expect(one.compareDocumentPosition(two) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    two.focus();
+    expect(document.activeElement).toBe(two);
+    two.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    expect(document.activeElement).toBe(one);
+  });
+
   it("the roof sign shows the factory's own name as text", () => {
     const f = world([]);
     f.clubName = `<b>Evil</b> Works`;

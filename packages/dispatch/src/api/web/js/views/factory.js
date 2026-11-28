@@ -546,6 +546,60 @@ function watchPage() {
   sync();
 }
 
+/**
+ * Tab inside the drawing follows the stations in lifecycle order, each station's
+ * parcels by ticket number and then its counted crate, whatever order the elements
+ * were added in (a parcel keeps its element when it moves, so the DOM order is the
+ * order tickets first appeared). Leaving the drawing at either end is the browser's
+ * own Tab.
+ */
+function stationTabOrder(svg) {
+  const rank = (a) => {
+    const i = FLOOR_ORDER.indexOf(a.dataset.station);
+    return [
+      i < 0 ? FLOOR_ORDER.length : i,
+      a.classList.contains("fx-crate") ? 1 : 0,
+      Number(a.dataset.n) || 0,
+    ];
+  };
+  const ordered = () =>
+    [...svg.querySelectorAll("a.fx-parcel, a.fx-crate[href]")]
+      .map((a) => ({ a, r: rank(a) }))
+      .sort((x, y) => x.r[0] - y.r[0] || x.r[1] - y.r[1] || x.r[2] - y.r[2])
+      .map((x) => x.a);
+  svg.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || e.altKey || e.ctrlKey || e.metaKey) return;
+    const list = ordered();
+    const i = list.indexOf(document.activeElement);
+    if (i < 0) return;
+    const next = list[i + (e.shiftKey ? -1 : 1)];
+    if (next) {
+      e.preventDefault();
+      next.focus();
+      return;
+    }
+    // Off the end: hand the browser the element at that end of the DOM, and its own
+    // Tab carries on out of the drawing from there.
+    const all = [...svg.querySelectorAll("a.fx-parcel, a.fx-crate[href]")];
+    all[e.shiftKey ? 0 : all.length - 1]?.focus();
+  });
+  // Tabbing in lands on the first stop going forward, the last going back (a click
+  // focuses what was clicked: only keyboard entry is redirected).
+  let pointing = false;
+  svg.addEventListener("pointerdown", () => {
+    pointing = true;
+    queueMicrotask(() => (pointing = false));
+  });
+  svg.addEventListener("focusin", (e) => {
+    const from = e.relatedTarget;
+    if (pointing || !from || svg.contains(from)) return;
+    const list = ordered();
+    const forward = Boolean(from.compareDocumentPosition(svg) & from.DOCUMENT_POSITION_FOLLOWING);
+    const want = forward ? list[0] : list[list.length - 1];
+    if (want && want !== e.target) want.focus();
+  });
+}
+
 function createScene() {
   watchPage();
   const refs = {};
@@ -585,6 +639,7 @@ function createScene() {
     drawRoof(),
     drawLorry(refs),
   );
+  stationTabOrder(svg);
   const crates = {};
   for (const k of FLOOR_ORDER) {
     crates[k] = crateNode(k);

@@ -167,12 +167,13 @@ export default async function s7b(t, L) {
     "the Work board shows the bootstrap and the tickets waiting on it",
     `the Work board: '${board.slice(0, 200)}'`,
   );
-  await t.visit("floor");
-  const parcel = await p.locator(`svg.fl-svg a.fl-parcel[data-id="${bt.id}"]`).count();
+  await t.visit("overview");
+  await p.waitForSelector("svg.fx-svg", { timeout: 15000 }).catch(() => null);
+  const parcel = await p.locator(`svg.fx-svg a.fx-parcel[data-id="${bt.id}"]`).count();
   t.check(
     parcel > 0,
-    `the Floor draws #${bt.number}'s parcel`,
-    `no parcel on the Floor for #${bt.number}`,
+    `the factory floor draws #${bt.number}'s parcel`,
+    `no parcel on the factory floor for #${bt.number}`,
   );
   await L.shot(p, "s7b-floor");
 

@@ -238,8 +238,12 @@ try {
     { timeout: 15000 },
   );
   const overviewText = await page.textContent("#app");
-  /team sheet/i.test(overviewText) && /tactics board/i.test(overviewText)
-    ? ok("Overview renders the team sheet and the tactics board")
+  /production board/i.test(
+    (await page.getAttribute(".prod-board", "aria-label").catch(() => "")) || "",
+  ) &&
+  (await page.locator(".fx-scene svg.fx-svg").count()) === 1 &&
+  /needs you/i.test(overviewText)
+    ? ok("the home renders the production board, the factory and the needs-you rail")
     : bad("Overview did not render metrics: " + overviewText.slice(0, 200));
   await shot(page, "overview-empty");
 
@@ -1382,57 +1386,60 @@ try {
     }
   }
 
-  // ── 6e. the Floor: one parcel per open ticket, each a link read as a sentence,
-  //        and focusing one shows its number and title in the floor's card.
+  // ── 6e. the factory floor (the home): one parcel per open ticket (a station past
+  //        its drawn parcels counts the rest in a crate), each a link read as a
+  //        sentence; the old #/floor link lands here.
   {
     const all = await allTicketRows();
     const open = all.filter((t) => !["done", "cancelled"].includes(t.status)).length;
     await page.goto(`${BASE}/#/floor`, { waitUntil: "load" });
     // Wait for the drawing itself (a bounded poll), not a fixed sleep: under load the
-    // Floor's reads can take longer than any sleep chosen here (REVIEW-P3 follow-up 6).
+    // home's reads can take longer than any sleep chosen here (REVIEW-P3 follow-up 6).
     await page
       .waitForFunction(
         (n) =>
-          Boolean(document.querySelector("svg.fl-svg")) &&
-          (n === 0 || document.querySelectorAll("svg.fl-svg a.fl-parcel").length > 0),
+          Boolean(document.querySelector("svg.fx-svg")) &&
+          (n === 0 || document.querySelectorAll("svg.fx-svg a.fx-parcel").length > 0),
         open,
         { timeout: 20000 },
       )
       .catch(() => null);
     const fl = await page.evaluate(() => {
-      const ps = [...document.querySelectorAll("svg.fl-svg a.fl-parcel:not([data-status='done'])")];
+      const ps = [...document.querySelectorAll("svg.fx-svg a.fx-parcel:not([data-status='done'])")];
       return {
-        svg: Boolean(document.querySelector("svg.fl-svg")),
+        home: document.getElementById("app")?.dataset.view === "overview",
+        svg: Boolean(document.querySelector("svg.fx-svg")),
         parcels: new Set(ps.map((a) => a.getAttribute("data-id"))).size,
         unlabelled: ps.filter((a) => !/^#\d+ .+, /.test(a.getAttribute("aria-label") || "")).length,
-        // a station past its last slot says "+n" instead of drawing the rest
-        more: [...document.querySelectorAll("svg.fl-svg .fl-tag-text")]
-          .map((t) => /^\+(\d+)$/.exec(t.textContent || ""))
+        // a station past its drawn parcels counts the rest in a crate ("+n")
+        more: [...document.querySelectorAll("svg.fx-svg a.fx-crate:not(.is-empty)")]
+          .filter((c) => c.getAttribute("data-station") !== "despatch")
+          .map((c) => /^\+(\d+)$/.exec(c.querySelector(".fx-crate-t")?.textContent || ""))
           .filter(Boolean)
           .reduce((n, m) => n + Number(m[1]), 0),
       };
     });
-    fl.svg && fl.unlabelled === 0 && fl.parcels + fl.more === open
-      ? ok(`floor: ${fl.parcels} parcels for ${open} open tickets, each a link read as a sentence`)
-      : bad(`floor: svg=${fl.svg} parcels=${fl.parcels} open=${open} unlabelled=${fl.unlabelled}`);
-    const first = page.locator("svg.fl-svg a.fl-parcel").first();
+    fl.home && fl.svg && fl.unlabelled === 0 && fl.parcels + fl.more === open
+      ? ok(
+          `floor: #/floor lands on the home; ${fl.parcels} parcels (+${fl.more} counted) for ${open} open tickets, each a link read as a sentence`,
+        )
+      : bad(
+          `floor: home=${fl.home} svg=${fl.svg} parcels=${fl.parcels} more=${fl.more} open=${open} unlabelled=${fl.unlabelled}`,
+        );
+    const first = page.locator("svg.fx-svg a.fx-parcel").first();
     if (await first.count()) {
-      // The floor repaints itself for a while after it loads (the stream of recent
-      // moves lands a few seconds in); a focus that lands on a parcel the repaint then
-      // replaces leaves the card empty. Under load (a 2-CPU CI runner) the first try
-      // can hit that window, so focus and read again for up to five seconds.
-      let tipTxt = "";
-      let n = await first.getAttribute("data-n");
-      for (let tries = 0; tries < 25; tries++) {
-        await first.focus();
-        await sleep(200);
-        n = (await first.getAttribute("data-n").catch(() => n)) || n;
-        tipTxt = ((await page.textContent(".fl-tip").catch(() => "")) || "").trim();
-        if (tipTxt.startsWith(`#${n}`)) break;
-      }
-      tipTxt.startsWith(`#${n}`)
-        ? ok(`floor: focusing parcel #${n} shows its card ("${tipTxt.slice(0, 60)}")`)
-        : bad(`floor: focus card for #${n} reads '${tipTxt}'`);
+      await first.focus();
+      const f = await page.evaluate(() => {
+        const a = document.activeElement;
+        return a && a.classList.contains("fx-parcel")
+          ? { n: a.getAttribute("data-n"), title: a.querySelector("title")?.textContent || "" }
+          : null;
+      });
+      f && f.title.startsWith(`#${f.n} `)
+        ? ok(
+            `floor: parcel #${f.n} takes focus and carries its sentence ("${f.title.slice(0, 60)}")`,
+          )
+        : bad(`floor: focusing a parcel gave ${JSON.stringify(f)}`);
     } else note("floor: no parcel to focus (an empty floor)");
     await shot(page, "floor");
   }
@@ -1599,7 +1606,7 @@ try {
   //   settings-access-giant-icon: no 24-grid icon renders wider than 48px;
   //   squashed-shirt: no sized svg (agent shirt, repo kit, card) is squeezed below
   //     its drawn aspect ratio by a flex row (the shirt was 0px wide at 320);
-  //   hero-banners-below-fold: the first board card / the team sheet are on screen;
+  //   hero-banners-below-fold: the first board card / the board's Needs you counter are on screen;
   //   axe-gate-blind-contrast: the WCAG audit also runs at 390px.
   {
     const views = [
@@ -1667,6 +1674,7 @@ try {
           const pipe = document.querySelector(".pipeline-panel .pipeline");
           const card = document.querySelector(".board-card");
           const sheet = document.getElementById("what-i-own");
+          const needs = document.querySelector('.prod-board a.prod-cell[href="#what-i-own"]');
           return {
             sw: document.documentElement.scrollWidth,
             vw,
@@ -1678,18 +1686,19 @@ try {
             squashed,
             pipeDisplay: pipe ? getComputedStyle(pipe).display : null,
             card: card ? card.getBoundingClientRect().toJSON() : null,
-            sheetTop: sheet ? sheet.getBoundingClientRect().top : null,
-            // "N things need you" is said once in the hero (A-13, A-50): with rows on the
-            // Team Sheet the headline's count shows on every width and no scoreboard
-            // cell repeats it. The visible count spots in the scoreboard, by class.
+            // The board's Needs you counter (a link down to the rail) is what must be
+            // above the fold; the rail itself sits under the factory.
+            needsTop: needs ? needs.getBoundingClientRect().top : null,
+            // "N things need you" is said once in words (A-50): with rows on the rail the
+            // headline's count shows on every width; the Needs you counter is its figure.
             needYouShown:
               sheet && sheet.querySelector(".own-row")
-                ? [...document.querySelectorAll(".scoreboard .hl-count, .scoreboard .sc-needs")]
+                ? [...document.querySelectorAll(".prod-board .hl-count")]
                     .filter((n) => n.getBoundingClientRect().width > 0)
                     .map((n) => n.className)
                 : null,
             // The headline leads with the work: no clause opens on a ticket number.
-            hlLeadsWithNumber: [...document.querySelectorAll(".scoreboard .hl-block")]
+            hlLeadsWithNumber: [...document.querySelectorAll(".prod-board .hl-block")]
               .map((n) => n.textContent.trim())
               .filter((t) => /^#\d/.test(t)),
             // The Map: a ground card never clips its own words, never runs off the
@@ -1741,8 +1750,10 @@ try {
           );
         if (m.hlLeadsWithNumber.length)
           problems.push(`${tag} a headline clause leads with a number: ${m.hlLeadsWithNumber[0]}`);
-        if (v === "overview" && m.sheetTop != null && m.sheetTop > m.vh && w >= 390)
-          problems.push(`${tag} team sheet below the fold (${Math.round(m.sheetTop)})`);
+        if (v === "overview" && m.needsTop != null && m.needsTop > m.vh && w >= 390)
+          problems.push(
+            `${tag} the Needs you counter is below the fold (${Math.round(m.needsTop)})`,
+          );
         if (runAxe && AXE_SOURCE) await auditA11y(p2, v, String(w));
       }
       problems.length

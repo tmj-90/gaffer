@@ -1049,7 +1049,8 @@
   }
   .fx-cols .what-i-own > .panel-head.block {
     margin: 0;
-    padding: 0;
+    /* In line with the tickets hanging under the rail (10px in). */
+    padding: 0 10px;
     background: none;
     color: var(--ink);
   }

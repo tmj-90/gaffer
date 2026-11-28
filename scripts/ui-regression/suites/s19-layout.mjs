@@ -3,7 +3,7 @@
 // S19 layout, keyboard and contrast with a busy world (exploratory findings
 // ui-explore/F-02, F-06, F-08 to F-14). The world holds what broke the pages: a live
 // claim (the Work board's On-the-pitch table), an agent with a 39-character name (the
-// Match report), a 200-character title (a board card), a delivered ticket in review
+// Shift log), a 200-character title (a board card), a delivered ticket in review
 // (the verdict strip's gates) and one approved and waiting for Merge now (its card's
 // long status). Then:
 //   - every view at 375, 768, 1280 and 1920 is no wider than the viewport, no board
@@ -12,7 +12,7 @@
 //   - the Search palette keeps focus inside it and Esc closes it wherever focus is;
 //   - the header's More menu closes when keyboard focus leaves it, and a mouse click
 //     on an item still lands where the click gives it no focus (Safari);
-//   - Tab on the Floor walks the stations in lifecycle order;
+//   - Tab on the factory floor walks the parcels station by station, in lifecycle order;
 //   - a `.btn-link` is no native grey button and reads at 4.5:1 in both kits;
 //   - the Health flow strip is a list of links (no role=listitem on a link);
 //   - a passing gate's note is not red and a gate's note never breaks mid-word.
@@ -43,12 +43,12 @@ const VIEWS = (w, t) =>
   ].filter(Boolean);
 
 // The block budget (audit A-02, A-03): a view leads with at most two block heads
-// (claret, ink, sky or red panel heads, and the Tactics board's dark head), and a
+// (claret, ink, sky or red panel heads), and a
 // claret head, "needs you", sits only on a section with something to act on. Every
 // view is held to it (Health, Review and Ticket too, since their packages merged).
 const BLOCK_BUDGET_SKIP = new Set([]);
 function blockAudit() {
-  const heads = [...document.querySelectorAll("#app .panel-head.block, #app .tactics-head")].filter(
+  const heads = [...document.querySelectorAll("#app .panel-head.block")].filter(
     (h) => h.getBoundingClientRect().width > 0,
   );
   const said = (h) => (h.textContent || "").replace(/\s+/g, " ").trim().slice(0, 32);
@@ -369,42 +369,29 @@ export default async function s19(t, L) {
     await L.sleep(600);
   } else t.skip("More menu: the header is not folded at 1000px in this world");
 
-  // ── Floor: Tab follows the stations (F-12) ─────────────────────────────────
-  await p.goto(`${L.BASE}/#/floor`, { waitUntil: "load" });
-  await p.waitForSelector("svg.fl-svg a.fl-hit", { timeout: 15000 }).catch(() => null);
+  // ── The factory floor: Tab follows the stations (F-12) ────────────────────
+  await p.goto(`${L.BASE}/#/overview`, { waitUntil: "load" });
+  await p.waitForSelector("svg.fx-svg a.fx-parcel", { timeout: 15000 }).catch(() => null);
   await L.sleep(1200);
   const seq = [];
   await p.evaluate(() => {
-    const a = document.querySelector(".view-floor h1, .view-floor .view-head");
+    // Start just before the drawing: the production board's headline.
+    const a = document.querySelector(".prod-board h1");
     if (a) {
       a.setAttribute("tabindex", "-1");
       a.focus();
     }
   });
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 80; i++) {
     await p.keyboard.press("Tab");
     const at = await p.evaluate(() => {
       const a = document.activeElement;
-      if (!a || !a.closest?.("svg.fl-svg")) return null;
-      return a.getAttribute("data-station") || `t:${a.getAttribute("data-status")}`;
+      if (!a || !a.closest?.("svg.fx-svg")) return null;
+      return a.getAttribute("data-station");
     });
     if (at) seq.push(at);
     else if (seq.length) break;
   }
-  const STATION = {
-    draft: "drawing",
-    refining: "drawing",
-    ready: "stores",
-    claimed: "assembly",
-    in_progress: "assembly",
-    in_review: "inspection",
-    in_testing: "testrig",
-    ready_for_merge: "loading",
-    done: "despatch",
-    blocked: "jam",
-    paused: "jam",
-    failed: "jam",
-  };
   const ORDER = [
     "drawing",
     "stores",
@@ -414,16 +401,13 @@ export default async function s19(t, L) {
     "loading",
     "despatch",
     "jam",
-    "desk",
   ];
-  const ranks = seq.map((s) =>
-    ORDER.indexOf(s.startsWith("t:") ? STATION[s.slice(2)] || "desk" : s),
-  );
+  const ranks = seq.map((s) => ORDER.indexOf(s));
   const sorted = ranks.every((r, i) => i === 0 || r >= ranks[i - 1]);
   t.check(
     seq.length > 3 && sorted,
-    `Tab on the Floor walks ${seq.length} stops in station order (${[...new Set(seq.map((s) => s.replace(/^t:/, "#")))].join(" → ").slice(0, 160)})`,
-    `Floor Tab order: ${seq.join(" → ").slice(0, 400)}`,
+    `Tab on the factory floor walks ${seq.length} parcels in station order (${[...new Set(seq)].join(" → ").slice(0, 160)})`,
+    `factory floor Tab order: ${seq.join(" → ").slice(0, 400)}`,
   );
 
   // ── .btn-link in both kits (F-08) ──────────────────────────────────────────

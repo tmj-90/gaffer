@@ -230,7 +230,7 @@ function mapTally(list) {
   }
   return t;
 }
-/** A tally in words, worst first: "1 blocked · 2 to review · 1 paused · 3 in play". */
+/** A tally in words, worst first: "1 blocked · 2 to review · 1 paused · 3 on the floor". */
 function tallyWords(t) {
   return [
     t.red ? el("span", { class: "is-red" }, `${t.red} blocked`) : null,

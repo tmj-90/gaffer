@@ -49,7 +49,7 @@ async function renderRepo(id) {
     return wrap;
   }
   // The repo's tickets: those that deliver to it (the board's write boundary), the
-  // same source the Map's "Who plays where" counts from.
+  // same source the Map's "Who works where" counts from.
   let tickets = null;
   let ticketErr = null;
   try {

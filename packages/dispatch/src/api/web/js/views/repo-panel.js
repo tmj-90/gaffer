@@ -52,7 +52,7 @@ function renderRepoPanel(ticketId, claimBox, { readOnly = false, ticket = null }
     [
       panelHead(
         "The boundary",
-        readOnly ? (merged ? "read-only: merged" : "read-only access") : "where agents may play",
+        readOnly ? (merged ? "read-only: merged" : "read-only access") : "where agents may work",
         null,
         { level: 2 },
       ),
@@ -60,7 +60,7 @@ function renderRepoPanel(ticketId, claimBox, { readOnly = false, ticket = null }
         "p",
         { class: "section-note dim" },
         readOnly && merged
-          ? "Merged. The boundary stays as the record of where this ticket played; it can no longer change."
+          ? "Merged. The boundary stays as the record of where this ticket worked; it can no longer change."
           : readOnly
             ? "Where this ticket may write, read or test. This token can look, not change it."
             : "Confirm which repos this ticket may write, read or test before it can go ready. Suggestions are not a boundary until you confirm them.",

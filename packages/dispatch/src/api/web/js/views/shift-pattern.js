@@ -79,9 +79,9 @@ function postureFor(all, derived, mode) {
 
 /**
  * The gates a delivery passes on its way to main, left to right like the stations
- * on the floor: who plays each one under a posture. "crew" = an agent does it, "you" =
+ * on the floor: who works each one under a posture. "crew" = an agent does it, "you" =
  * the gaffer makes the call, "both" = the crew reviews and you still sign,
- * "none" = nobody plays it (no independent tester). Every position links to the
+ * "none" = nobody works it (no independent tester). Every position links to the
  * setting that decides it.
  */
 const POST_GATES = [
@@ -130,7 +130,7 @@ const WHO_WORDS = table({
   crew: "the crew",
   you: "you",
   both: "crew, then you",
-  none: "not played",
+  none: "nobody",
 });
 /** The autonomy-policy gate behind a shift pattern position (per-repo × risk grants). */
 const FORMATION_POLICY_GATE = table({ approve: "approve", merge: "merge", lore: "memory" });

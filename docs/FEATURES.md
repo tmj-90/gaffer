@@ -259,7 +259,7 @@ machine runs only while it has real work, and every number is a figure the serve
 **The production board** heads the page. Its sentence leads with the work, not the
 number ("Webhook delivery #10 is blocked by a failing test."); on a phone it names one
 blocked ticket, then "and N more blocked". Under it are flip counters for *Needs you*,
-*On the floor* (tickets in play, drafts included), *Agents working* (against the agent
+*On the floor* (live tickets, drafts included), *Agents working* (against the agent
 slots), *Despatched today* (the tickets that landed since midnight UTC, with a usual
 day beside it: the median of the days before), and a running-cost dial: today's spend
 against the daily budget, or the lifetime spend against the lifetime budget when only

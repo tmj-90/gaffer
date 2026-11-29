@@ -108,7 +108,7 @@ function areaStats(t) {
   ]);
 }
 
-/** One line from the same counts: "13 live here: 2 blocked · 3 to review · 8 in play. 6 done." */
+/** One line from the same counts: "13 live here: 2 blocked · 3 to review · 8 on the floor. 6 done." */
 function areaCountLine(t, { whole = false, where = "here" } = {}) {
   if (!t.live && !t.done && !t.standby)
     return el(

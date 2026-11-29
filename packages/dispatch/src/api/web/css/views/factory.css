@@ -992,6 +992,9 @@
     grid-template-columns: 12px minmax(0, 1fr) auto;
     gap: 2px 10px;
     align-items: baseline;
+    /* A tall neighbour (a station with hundreds of tickets) stretches the row: the
+       lines stay at the top instead of spreading down it. */
+    align-content: start;
     padding: 8px 0;
     border-top: var(--hair);
   }

@@ -1,4 +1,4 @@
-// Colours colours: contrast maths, the house colours and the factory's colours tokens.
+// The livery: contrast maths, the house colours and the tokens for the factory's colours.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { paintBrand } from "./chrome.js";

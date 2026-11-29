@@ -1467,7 +1467,7 @@ export function unverifiedPassReason({ replay, repoName, ticket, acceptance = fa
           ? `the clean replay was held (${replay.reason || "no reason given"})`
           : `the clean replay did not pass (${replay.state}: ${replay.reason || "no reason given"})`;
   const register = /no test command/.test(why)
-    ? ` Register one with \`wg repo set-commands ${cmdName} --test "<command>"\` or Test command under Referee's checks on the repo page.`
+    ? ` Register one with \`wg repo set-commands ${cmdName} --test "<command>"\` or Test command under Gate checks on the repo page.`
     : /switched off/.test(why)
       ? " Unset GAFFER_TESTER_REPLAY (or export it as 1) to replay again."
       : "";

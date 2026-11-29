@@ -558,7 +558,7 @@ gaffer_sandbox_probe() {
 # has no OS sandbox: the host's situation, the fix for it, then the opt-out (the
 # environment only: settings.json cannot loosen it). Shown by `gaffer run`, the loop,
 # a refused tick (the setup error the dashboard shows), the parked ticket's reason on
-# the Team sheet (with "ticket", which adds the last step) and the Node launchers.
+# the needs-you rail (with "ticket", which adds the last step) and the Node launchers.
 #   gaffer_sandbox_unavailable_hint [ticket] → the line (never empty)
 gaffer_sandbox_unavailable_hint() {
   gaffer_sandbox_probe

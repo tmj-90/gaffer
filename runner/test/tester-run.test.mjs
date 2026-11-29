@@ -810,7 +810,7 @@ console.log(
     ? ok("the reason starts 'unverified: no test command registered for repo live'")
     : fail(`reason: ${JSON.stringify(out && out.reason)}`);
   /wg repo set-commands live --test/.test((out && out.reason) || "") &&
-  /Referee's checks/.test((out && out.reason) || "") &&
+  /Gate checks/.test((out && out.reason) || "") &&
   /GAFFER_PRINCIPAL_TOKEN=<token> gaffer wg ticket tester-pass \d+/.test(
     (out && out.reason) || "",
   ) &&

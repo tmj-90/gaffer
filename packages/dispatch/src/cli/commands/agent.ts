@@ -35,12 +35,12 @@ export function registerAgent(program: Command): void {
       wg.db.close();
     });
 
-  // SQUAD: presentation-only names + shirt numbers. The agent id (what claims,
+  // The crew: presentation-only names + clock numbers. The agent id (what claims,
   // events and the audit log record) never changes.
   agent
     .command("list")
     .description(
-      "List agents with their display name, shirt number, role and registered name (registration order)",
+      "List agents with their display name, clock number, role and registered name (registration order)",
     )
     .action((_opts, cmd) => {
       const wg = open(cmd.optsWithGlobals());
@@ -63,11 +63,11 @@ export function registerAgent(program: Command): void {
   });
   rename
     .description(
-      'Give an agent a display name (≤ 40 chars; "" clears) and/or a shirt number (1–99, unique). Presentation only — the id never changes.',
+      'Give an agent a display name (≤ 40 chars; "" clears) and/or a clock number (1–99, unique). Presentation only — the id never changes.',
     )
     .option("-n, --name <name>", 'display name ("" clears back to the derived default)')
-    .option("--number <n>", "shirt number 1–99")
-    .option("--no-number", "clear the shirt number")
+    .option("--number <n>", "clock number 1–99")
+    .option("--no-number", "clear the clock number")
     .action((ref: string, opts: { name?: string; number?: string | boolean }, cmd) => {
       const both = shirtFlags.set && shirtFlags.clear;
       shirtFlags.set = false;

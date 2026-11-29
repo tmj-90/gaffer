@@ -279,9 +279,10 @@ export const TOOL_DESCRIPTIONS: Record<keyof typeof toolSchemas, string> = {
     "IMMUTABLE — freezing or editing a spec that is already frozen or superseded is " +
     "rejected. Freezing is a person's act: an agent's call is always refused " +
     "(ACTOR_NOT_PERMITTED); a person freezes the spec from the dashboard or CLI.",
+  // The tool keeps its contract name, get_squad; it reads the crew.
   get_squad:
-    "**Read the squad: the club name and each registered agent's display name, " +
-    "shirt number and role.** Read-only and presentation only — every other tool " +
+    "**Read the crew: the factory's name and each registered agent's display name, " +
+    "clock number and role.** Read-only and presentation only — every other tool " +
     "takes the agent ID, never a display name. Names are set by the operator; there " +
     "is no tool to rename yourself or anyone else.",
   list_scopes:

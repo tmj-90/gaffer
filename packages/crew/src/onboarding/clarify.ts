@@ -197,7 +197,7 @@ export function requestOnboardingClarifications(
  *
  * IDEMPOTENT: a re-onboard of a repo whose intake decision is still OPEN reuses that
  * decision (the same single review item) instead of filing another; a duplicate per
- * onboard used to pile up on the Team Sheet (exploratory findings cli-runner/F-14,
+ * onboard used to pile up on the needs-you rail (exploratory findings cli-runner/F-14,
  * fresh-user/F-05, ui-workflows/F3). Once the intake was answered, a re-onboard asks
  * again with a fresh one.
  */

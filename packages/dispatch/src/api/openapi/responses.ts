@@ -167,7 +167,9 @@ export const AgentDisplayView = z
     shirt_number: int.nullable(),
     role: z.enum(["delivery", "reviewer", "security_reviewer", "tester"]),
   } satisfies Record<keyof AgentDisplay, ZodType>)
-  .describe("How an agent is presented (squad name, shirt number); the agent id never changes.");
+  .describe(
+    "How an agent is presented (display name, clock number as `shirt_number`); the agent id never changes.",
+  );
 
 // Compile-time: each row schema infers EXACTLY its TypeScript row type (keys and
 // value types), so the contract cannot drift from the code in either direction.

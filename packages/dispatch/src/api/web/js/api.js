@@ -15,6 +15,13 @@ import { freshness } from "./freshness.js";
 import { learnCrates } from "./icons.js";
 import { renderLogin } from "./login.js";
 // --- API client ------------------------------------------------------------
+//
+// Contract names. The dashboard says factory, crew, badge, colours and clock number;
+// the REST API keeps the names it was published with, and this client reads them as
+// they are: GET/PATCH /api/club (the factory: its `club` field, `kit_primary`,
+// `kit_secondary`, `short_name`), GET /api/squad and PATCH /api/squad/agents/:id (the
+// crew: `shirt_number` is the clock number), the `club.updated` event, the MCP tool
+// get_squad and the CLI's `club` command with `--kit-primary` / `--kit-secondary`.
 
 // Bearer token (set when the server enforces DISPATCH_API_TOKEN). Stored in
 // localStorage so it survives reloads; sent on every API call. Empty = no auth.

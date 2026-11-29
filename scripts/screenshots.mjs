@@ -691,7 +691,7 @@ async function handWork() {
 }
 
 async function handOnce() {
-  log("lore, digests, the map, the club and the squad");
+  log("lore, digests, the map, the factory and the crew");
   // The harness seeds one draft for its own sample repo; this world never onboards it.
   for (const d of (await api("GET", "/api/memory/lore?status=draft")).json.lore || [])
     if (!REPOS[d.repo])
@@ -789,14 +789,14 @@ async function handOnce() {
     if (n) wgArgs("scope", "repo", "link", n, r);
 
   await must("PATCH", "/api/club", {
-    name: "TaskFlow FC",
-    short_name: "TFC",
+    name: "TaskFlow Works",
+    short_name: "TFW",
     kit_primary: "#1f4e79",
     kit_secondary: "#f2c14e",
   });
 
   // The crew: the runner's own agents get names, and three more agents hold claims.
-  const squadNames = [
+  const crewNames = [
     ["Kev", 9],
     ["Rosie", 4],
     ["Dot", 7],
@@ -809,7 +809,7 @@ async function handOnce() {
     wgArgs("agent", "register", "-n", nm, "--as", "system");
   const list = agents();
   list.forEach((a, i) => {
-    const [n, num] = squadNames[i % squadNames.length];
+    const [n, num] = crewNames[i % crewNames.length];
     wgArgs("agent", "rename", a.agent_id, "--name", n, "--number", String(num));
   });
 }

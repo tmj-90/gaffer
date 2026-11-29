@@ -200,7 +200,7 @@ from the code (`node scripts/mcp-tools-doc.mjs`; a test fails when it drifts):
 | `request_decision` | `title`, `question`, `severity?`, `ticket_id?` | Escalate a real decision to a human — a product, architectural, or security question that is not yours to answer. |
 | `release_claim` | `claim_token?`, `claimToken?` | Voluntarily give a claim back when you can't continue and blocking isn't right |
 | `list_scopes` | — | Read the Factory Map: the product/system scope nodes and which repos sit in each, with the default access (write/read/test/none) that scope grants. |
-| `get_squad` | — | Read the squad: the club name and each registered agent's display name, shirt number and role. |
+| `get_squad` | — | Read the crew: the factory's name and each registered agent's display name, clock number and role. |
 
 <!-- mcp-tools:end -->
 

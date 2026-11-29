@@ -1262,9 +1262,11 @@ export const resignPrincipalsBody = z
   });
 export type ResignPrincipalsBody = z.infer<typeof resignPrincipalsBody>;
 
-// --- Squad (club identity + agent display names; presentation only) --------
+// --- The crew (the factory's identity + agent display names; presentation only).
+// Contract names: the routes /api/club and /api/squad, the fields kit_primary,
+// kit_secondary and shirt_number keep their old words.
 
-/** A kit colour: `#rgb` or `#rrggbb` (stored as lowercase `#rrggbb`); "" clears. */
+/** A colour: `#rgb` or `#rrggbb` (stored as lowercase `#rrggbb`); "" clears. */
 const kitColourField = z
   .string()
   .trim()
@@ -1278,7 +1280,7 @@ const kitColourField = z
  */
 export const updateClubBody = z.object({
   name: z.string().trim().max(60).nullable().optional(),
-  /** The crest short name: 1–4 letters/digits ('&' and '.' allowed). */
+  /** The badge short name: 1–4 letters/digits ('&' and '.' allowed). */
   short_name: z.string().trim().max(4).nullable().optional(),
   kit_primary: kitColourField,
   kit_secondary: kitColourField,
@@ -1287,7 +1289,7 @@ export type UpdateClubBody = z.infer<typeof updateClubBody>;
 
 /**
  * Body for PATCH /api/squad/agents/:id. Partial: omitted ⇒ unchanged; `null`
- * (or "" for the name) clears. A shirt number already worn by another agent is
+ * (or "" for the name) clears. A clock number another agent already has is
  * refused (409 DUPLICATE). Presentation only — the agent id never changes.
  */
 export const updateSquadAgentBody = z.object({

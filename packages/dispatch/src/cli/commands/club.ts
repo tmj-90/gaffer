@@ -5,21 +5,24 @@ import { cliActor, printJson } from "../helpers.js";
 import { open } from "../runtime.js";
 
 /**
- * SQUAD: the operator's club identity for the dashboard's Match Day view.
+ * The factory's identity on the dashboard (its name, badge and colours).
  * `show` prints it (the name falls back to "Gaffer"); `set` updates any of the
- * name, crest short name and kit colours. Pass "" to clear a field. Presentation
+ * name, badge short name and colours. Pass "" to clear a field. Presentation
  * only; every change is recorded as a `club.updated` event.
+ * Contract names: the command is `club`, its flags `--kit-primary` /
+ * `--kit-secondary` and its JSON field `club`, as the REST route `/api/club` is;
+ * the words a person reads say factory, badge and colours.
  */
 export function registerClub(program: Command): void {
   const club = program
     .command("club")
     .description(
-      "The club (team) identity shown on the dashboard: `show` prints it, `set` names it.",
+      "The factory's identity shown on the dashboard: `show` prints it, `set` names it.",
     );
 
   club
     .command("show")
-    .description('Print the club identity (name defaults to "Gaffer")')
+    .description('Print the factory identity (name defaults to "Gaffer")')
     .action((_opts, cmd) => {
       const wg = open(cmd.optsWithGlobals());
       try {
@@ -31,11 +34,11 @@ export function registerClub(program: Command): void {
 
   club
     .command("set")
-    .description('Set the club name, crest short name and/or kit colours ("" clears a field)')
-    .option("--name <name>", "club name (≤ 60 chars)")
-    .option("--short <short>", "crest short name (1–4 letters/digits)")
-    .option("--kit-primary <hex>", "primary kit colour, e.g. #1d4ed8")
-    .option("--kit-secondary <hex>", "secondary kit colour, e.g. #ffffff")
+    .description('Set the factory name, badge short name and/or colours ("" clears a field)')
+    .option("--name <name>", "factory name (≤ 60 chars)")
+    .option("--short <short>", "badge short name (1–4 letters/digits)")
+    .option("--kit-primary <hex>", "first colour, e.g. #1d4ed8")
+    .option("--kit-secondary <hex>", "second colour, e.g. #ffffff")
     .action(
       (
         opts: { name?: string; short?: string; kitPrimary?: string; kitSecondary?: string },

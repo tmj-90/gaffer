@@ -335,9 +335,9 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     method: "GET",
     path: "/api/club",
     tag: T.config,
-    summary: "Read the club identity",
+    summary: "Read the factory identity",
     description:
-      'The operator\'s team for the Match Day dashboard (`ClubView`): `name`, `short_name`, `kit_primary`, `kit_secondary` (null when unset) plus `name_effective` ("Gaffer" when unset) and `short_name_effective`.',
+      'The factory\'s identity on the dashboard (`ClubView`; the route and its field keep the name `club`): `name`, `short_name`, `kit_primary`, `kit_secondary` (null when unset) plus `name_effective` ("Gaffer" when unset) and `short_name_effective`.',
     capability: "read",
     responses: [ok("`{ club: ClubView }`.")],
   },
@@ -345,9 +345,9 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     method: "PATCH",
     path: "/api/club",
     tag: T.config,
-    summary: "Update the club identity",
+    summary: "Update the factory identity",
     description:
-      'Partial: an omitted field is unchanged, `null` or "" clears it. Name ≤ 60 chars; short name 1–4 letters/digits; kit colours `#rgb`/`#rrggbb` (stored lowercase `#rrggbb`). A change is recorded as a `club.updated` event.',
+      'Partial: an omitted field is unchanged, `null` or "" clears it. Name ≤ 60 chars; badge short name 1–4 letters/digits; colours `#rgb`/`#rrggbb` (stored lowercase `#rrggbb`). A change is recorded as a `club.updated` event.',
     capability: "full",
     body: "updateClubBody",
     responses: [ok("`{ club: ClubView, changed: string[] }`."), invalid],
@@ -356,9 +356,9 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     method: "GET",
     path: "/api/squad",
     tag: T.config,
-    summary: "The squad: club + agents with display names",
+    summary: "The crew: the factory and its agents with display names",
     description:
-      'The club plus every registered agent in registration order (`SquadAgentView`): `agent_id`, `display_name` (operator-set or null), `display_name_effective`, `default_display_name` (derived from role + index, e.g. "Delivery 1", "Reviewer"), `shirt_number`, `role`, `registered_name` and registration facts. Presentation only.',
+      'The factory (`club`) plus every registered agent (the crew; the route keeps the name `squad`) in registration order (`SquadAgentView`): `agent_id`, `display_name` (operator-set or null), `display_name_effective`, `default_display_name` (derived from role + index, e.g. "Delivery 1", "Reviewer"), `shirt_number`, `role`, `registered_name` and registration facts. Presentation only.',
     capability: "read",
     responses: [ok("`{ club: ClubView, agents: SquadAgentView[] }`.")],
   },
@@ -366,9 +366,9 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     method: "PATCH",
     path: "/api/squad/agents/:id",
     tag: T.config,
-    summary: "Set an agent's display name / shirt number",
+    summary: "Set an agent's display name / clock number",
     description:
-      'Partial: omitted ⇒ unchanged, `null` (or "" for the name) clears. Display name ≤ 40 chars (trimmed); shirt number 1–99, unique among agents. `:id` is the agent id (or its unique registered name). The agent id itself never changes. Recorded as an `agent.display_updated` event.',
+      'Partial: omitted ⇒ unchanged, `null` (or "" for the name) clears. Display name ≤ 40 chars (trimmed); clock number (`shirt_number`) 1–99, unique among agents. `:id` is the agent id (or its unique registered name). The agent id itself never changes. Recorded as an `agent.display_updated` event.',
     capability: "full",
     body: "updateSquadAgentBody",
     responses: [
@@ -376,7 +376,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
       notFound,
       {
         status: 409,
-        description: "The shirt number is worn by another agent (`DUPLICATE`).",
+        description: "The clock number belongs to another agent (`DUPLICATE`).",
         content: "json",
       },
       invalid,
@@ -1767,7 +1767,7 @@ export const ENDPOINTS: readonly EndpointSpec[] = [
     capability: "read",
     responses: [
       ok(
-        "`{ claims: ActiveClaimView[] }` — each row carries `agent_display` (the claiming agent's display name, shirt number and role).",
+        "`{ claims: ActiveClaimView[] }` — each row carries `agent_display` (the claiming agent's display name, clock number and role).",
       ),
     ],
   },

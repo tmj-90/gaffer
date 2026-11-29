@@ -7,9 +7,11 @@ import type { Clock } from "../util/clock.js";
 import { DispatchError, notFound } from "../util/errors.js";
 
 /**
- * SQUAD — the operator's team identity for the dashboard's Match Day view: the
- * club (name, crest short name, kit colours) and each agent's display name and
- * shirt number.
+ * The factory's identity and its crew, as the dashboard shows them: the factory
+ * (name, badge short name, colours) and each agent's display name and clock
+ * number. Contract names keep the old words: the service, the `club` table and
+ * row, `club.updated`, `shirt_number`, `kit_primary` / `kit_secondary` and the
+ * routes /api/club and /api/squad.
  *
  * PRESENTATION ONLY. Nothing here touches an agent's `id`: claims, events, the
  * audit log and every gate keep recording the id. A name is a label the
@@ -20,7 +22,7 @@ import { DispatchError, notFound } from "../util/errors.js";
  * `agent.display_updated`) with a before/after diff of the changed fields.
  */
 
-/** Shown when the operator has not named the club. */
+/** Shown when the operator has not named the factory. */
 export const DEFAULT_CLUB_NAME = "Gaffer";
 export const CLUB_NAME_MAX = 60;
 export const CLUB_SHORT_NAME_MAX = 4;
@@ -175,7 +177,7 @@ export function validateClubName(raw: string | null | undefined): string | null 
   if (v == null) return v;
   if ([...v].length > CLUB_NAME_MAX || CONTROL_RE.test(v)) {
     throw validationError(
-      `Club name must be at most ${CLUB_NAME_MAX} characters with no control characters.`,
+      `Factory name must be at most ${CLUB_NAME_MAX} characters with no control characters.`,
       { field: "name" },
     );
   }
@@ -187,7 +189,7 @@ export function validateShortName(raw: string | null | undefined): string | null
   if (v == null) return v;
   if (!SHORT_NAME_RE.test(v)) {
     throw validationError(
-      `Club short name must be 1–${CLUB_SHORT_NAME_MAX} letters or digits ('&' and '.' allowed).`,
+      `Factory short name must be 1–${CLUB_SHORT_NAME_MAX} letters or digits ('&' and '.' allowed).`,
       { field: "short_name", value: v },
     );
   }
@@ -229,7 +231,7 @@ export function validateShirtNumber(raw: number | null | undefined): number | nu
   if (raw == null) return raw;
   if (!Number.isInteger(raw) || raw < SHIRT_NUMBER_MIN || raw > SHIRT_NUMBER_MAX) {
     throw validationError(
-      `Shirt number must be a whole number from ${SHIRT_NUMBER_MIN} to ${SHIRT_NUMBER_MAX}.`,
+      `Clock number must be a whole number from ${SHIRT_NUMBER_MIN} to ${SHIRT_NUMBER_MAX}.`,
       { field: "shirt_number", value: raw },
     );
   }
@@ -380,7 +382,7 @@ export class SquadService {
             const who = this.displayMap().get(holder.id)?.display_name_effective ?? holder.id;
             throw new DispatchError(
               "DUPLICATE",
-              `Shirt number ${nextNumber} is already worn by ${who}.`,
+              `Clock number ${nextNumber} already belongs to ${who}.`,
               { shirt_number: nextNumber, agent_id: holder.id },
             );
           }

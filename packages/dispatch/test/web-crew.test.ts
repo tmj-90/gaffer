@@ -352,7 +352,7 @@ describe("web: the factory and the crew", () => {
         body: {
           error: {
             code: "DUPLICATE",
-            message: "Shirt number 9 is already worn by Kev.",
+            message: "Clock number 9 already belongs to Kev.",
             details: { shirt_number: 9, agent_id: "ag-2" },
           },
         },

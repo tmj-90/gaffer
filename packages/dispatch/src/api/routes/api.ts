@@ -248,7 +248,8 @@ export async function routeApi(
     );
     return;
   }
-  // SQUAD — the operator's team identity for the dashboard's Match Day view.
+  // The factory's identity and its crew, as the dashboard shows them. The routes and
+  // fields keep their published names (club, squad, kit_*, shirt_number): contracts.
   //   GET   /api/club                — the club (name / short name / kit; "Gaffer" default).
   //   PATCH /api/club                — partial update; null or "" clears a field.
   //   GET   /api/squad               — the club + every agent's display name, shirt

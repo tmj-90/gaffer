@@ -346,7 +346,7 @@ describe("squad: agent display names + shirt numbers", () => {
       err = e;
     }
     expect(err).toMatchObject({ code: "DUPLICATE", details: { agent_id: delivery.id } });
-    expect((err as Error).message).toMatch(/already worn by Kev/);
+    expect((err as Error).message).toMatch(/already belongs to Kev/);
     // Re-setting your own number is fine (no change).
     expect(wg.updateAgentDisplay(delivery.id, { shirt_number: 9 }, operator).changed).toEqual([]);
     wg.updateAgentDisplay(delivery.id, { shirt_number: null }, operator);
@@ -685,10 +685,10 @@ describe("squad: CLI", () => {
         shirt_number: 9,
       });
       expect(() => runCli(db, "agent", "rename", reviewer.id, "--number", "9")).toThrow(
-        /already worn/,
+        /already belongs to/,
       );
       expect(() => runCli(db, "agent", "rename", reviewer.id, "--number", "x")).toThrow(
-        /Shirt number/,
+        /Clock number/,
       );
       expect(() => runCli(db, "agent", "rename", reviewer.id)).toThrow(/Nothing to change/);
       expect(

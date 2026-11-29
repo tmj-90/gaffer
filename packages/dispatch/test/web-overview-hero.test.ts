@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 //
-// The Overview's hero says each number once (A-13, A-50, F-E4):
-//  - how many need you is the headline's count; no Need-you cell repeats it;
-//  - the sub line keeps only the queue's breakdown: the agents on the pitch and the
-//    wage bill are the scoreboard cells' figures, not said again in words;
+// The home's production board says each number once (A-13, A-50, F-E4), with one
+// exception the owner asked for (backlog 70):
+//  - how many need you is the headline's count in words AND the Needs you counter's
+//    figure, the same number from the same queue; nothing else repeats it;
+//  - the sub line keeps only the queue's breakdown: the agents working and the
+//    running cost are the counters' figures, not said again in words;
 //  - on a phone the count stays and the blocked clauses stop at one, then "and N more
 //    blocked" (a wide screen names two, then the rest as a count);
 //  - "Delivered today" has a reference: "usual N", the median of the days before today

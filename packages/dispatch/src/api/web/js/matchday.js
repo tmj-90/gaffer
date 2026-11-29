@@ -450,10 +450,12 @@ function hlWork(t, fallback = "A ticket") {
  * ("Export to CSV #12 awaits your sign-off."). When nothing needs you, it says what the
  * squad is doing instead.
  *
- * Every number is said once in the hero (A-13): the count is the headline's (there is
- * no Need-you cell beside it), and the sub line keeps only the queue's breakdown; the
- * agents on the pitch and the wage bill are the scoreboard cells' own figures. On a
- * phone the count stays and the blocked clauses stop at one, then "and N more" (A-50).
+ * Every number is said once on the production board (A-13), with one exception the
+ * owner asked for (backlog 70): how many need you is said in the headline's words and
+ * as the Needs you counter's figure, both from the same queue. The sub line keeps only
+ * the queue's breakdown; the agents working and the running cost are the counters' own
+ * figures, not said again in words. On a phone the count stays and the blocked clauses
+ * stop at one, then "and N more" (A-50).
  */
 function matchHeadline(f) {
   const items = f.items;

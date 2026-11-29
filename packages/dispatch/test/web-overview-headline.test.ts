@@ -7,8 +7,9 @@
 //  - The same rule for every headline / scoreboard sentence that named a ticket by
 //    number first: the first thing waiting, an approved-but-unmerged change, the squad's
 //    tickets, the Fitness board's recurring injuries, the Review page's "moved on" card.
-//  - "3 things need you" is said once in the hero: the headline keeps the count on
-//    every width and there is no Need-you cell beside it (A-13, A-50).
+//  - "3 things need you": the headline keeps the count in words on every width, and
+//    the board's Needs you counter is the same figure (A-13's one exception, asked for
+//    by the owner in backlog 70; A-50).
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -214,6 +215,14 @@ describe("web overview: the headline leads with the work", () => {
       "2 tickets on the rail",
     );
     expect(hl().querySelector(".hl-count")?.textContent).toBe("2 things need you.");
+    // A-13's one exception: the Needs you counter is the headline's number, and no other
+    // counter or the sub line says it again.
+    const cells = [...document.querySelectorAll<HTMLElement>(".prod-board .prod-cell")];
+    const needs = cells.find((c) => c.querySelector(".prod-lab")?.textContent === "Needs you");
+    expect(needs?.querySelector(".fx-flip")?.textContent).toBe("2");
+    expect(document.querySelector(".prod-board .hl-sub")?.textContent || "").not.toMatch(
+      /2 things|need you/,
+    );
     const css = readFileSync(path.join(WEB, "css/views/overview.css"), "utf8");
     const phone = css.slice(css.indexOf("@media (max-width: 760px)"));
     // The phone layout no longer hides the count.

@@ -1,7 +1,7 @@
 # Releasing Gaffer
 
-> **The release workflow is not in the repository.** Every GitHub Actions workflow was
-> removed (see [testing.md](testing.md#no-hosted-ci-run-the-checks-yourself)), so
+> **The release workflow is not in the repository.** Only the test workflow is (see
+> [testing.md](testing.md#hosted-ci-and-the-same-checks-by-hand)), so
 > pushing a tag builds and publishes nothing. This page describes the workflow as it
 > was at commit `ed343df`. To release, bring it back first
 > (`git checkout ed343df -- .github/workflows/release.yml`), or run its steps by hand:
@@ -54,7 +54,7 @@ deterministically. Two things they cannot cover, so I check them by hand:
 
 ## Cutting a release
 
-1. Make sure the checks in [testing.md](testing.md#no-hosted-ci-run-the-checks-yourself) and the ones above pass, and the `[Unreleased]` section
+1. Make sure the checks in [testing.md](testing.md#hosted-ci-and-the-same-checks-by-hand) and the ones above pass, and the `[Unreleased]` section
    of `CHANGELOG.md` says what shipped.
 2. Set the version everywhere and cut the changelog:
 

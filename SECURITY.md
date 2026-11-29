@@ -69,7 +69,7 @@ Test files are under `runner/test/` (`.sh`, `.mjs`) or `packages/*/test/` (`.ts`
 | Notifications | SSRF policy, redacted bodies, URLs never returned | `notify.test.ts` | Endpoints you choose |
 | Memory | Agent suggestions are drafts; drafts invisible to agents; restricted records gated | `mcp-redaction.test.ts`, `memory-auto-approve-docs.test.mjs` | `restricted` is not encryption |
 | Onboarding | Reads stay inside the repo; credentials stripped from remote URLs | `onboard-boundary.test.sh` | |
-| Repository checks | Dependency audit, shellcheck, containment gate, browser regression, config drift | run by hand, see `docs/testing.md` | No hosted CI runs them; CodeQL and the gitleaks scan went with the workflows |
+| Repository checks | Dependency audit, shellcheck, containment gate, browser regression, config drift | every push to `main` and every pull request (`ci.yml`), see `docs/testing.md` | CodeQL and the gitleaks scan are not restored |
 
 The crew safety policy (`safety_policy.yaml`) is **not** enforced at runtime. It
 drives crew's advisory classifier only; see [the safety hook](#the-safety-hook).

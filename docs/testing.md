@@ -198,17 +198,26 @@ Vitest's default timeout is 5 s. A test that starts a process or runs real git
 and the failure says nothing about the code. A test that needs a port asks the OS
 for a free one (listen on port 0) rather than using a fixed number.
 
-## No hosted CI: run the checks yourself
+## Hosted CI, and the same checks by hand
 
-This repository has no GitHub Actions workflows: nothing runs on a push, a pull request
-or a schedule, so nothing is billed and nothing tells you a push broke something. The
-workflows (`ci.yml`, `nightly.yml`, `runner-shard.yml`, `codeql.yml`,
-`secret-scan.yml`, `release.yml`, `sandbox-live.yml`) were last present at commit
-`ed343df`; `git checkout ed343df -- .github/workflows .github/scripts` brings them
-back. Where a comment in a test or a script still says "CI" or "nightly", it means
-those workflows.
+One workflow runs on GitHub Actions: `ci.yml` (with `runner-shard.yml`, which it calls),
+on every push to `main` and every pull request against it. Nothing runs on a schedule.
+It runs the checks below on Linux, and the runner suite on macOS too when the push
+touches a path that can behave differently there (`runner/**`, `scripts/**`,
+`.github/**`, the manifests, the lockfile, the Node pin). The one result to read is the
+`CI result` job.
 
-What they ran, as commands, from the repository root:
+Standard hosted runners cost nothing on a public repository. On a private one they use
+the account's Actions minutes, macOS at ten times Linux: to stop every run, delete
+`.github/workflows` (and `.github/scripts/ci-result.sh` and `macos-relevant.sh`, which
+only the workflow uses).
+
+Not restored: `nightly.yml`, `codeql.yml`, `secret-scan.yml`, `release.yml` and
+`sandbox-live.yml`. They were last present at commit `ed343df`;
+`git checkout ed343df -- .github/workflows/<name>` brings one back. Where a comment in a
+test or a script says "nightly", it means that `nightly.yml`.
+
+What `ci.yml` runs, as commands, from the repository root:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -230,12 +239,11 @@ bash .github/scripts/operator-state-guard.sh     # the tests left no state behin
 
 `pnpm check` is the first half in one command (lint, format, build, both typechecks,
 the package tests). The runner suite in parts: `pnpm test:runner -- --shard K/N` runs
-shard K of N, each file in exactly one shard. The workflows also ran the runner suite
-on macOS (bash 3.2, BSD tools, `sandbox-exec`) and on Node 24, with
-`GAFFER_TEST_EXHAUSTIVE=1` at night, and the two Docker tests
+shard K of N, each file in exactly one shard. `ci.yml` also runs the two Docker tests
 (`sandbox-docker-containment.test.sh`, `sandbox-docker-delivery.test.sh`, each with
-`RUN_SANDBOX_DOCKER_TEST=1`) on Linux. Run those by hand before a release, on the
-machines you have.
+`RUN_SANDBOX_DOCKER_TEST=1`) on Linux. The nightly workflow, not restored, ran the
+runner suite on Node 24 and with `GAFFER_TEST_EXHAUSTIVE=1`: run those by hand before a
+release.
 
 ## Browser scenario suites in parallel
 

@@ -19,7 +19,7 @@ Output: `/tmp/gaffer-ui-regression/shots/` (one screenshot per step) and
 `results.json` (every check, console errors, failed requests). Exit code 1 on any
 hard failure. `KEEP_DASHBOARD=1` leaves the dashboard up with its token printed.
 
-No hosted CI runs it. Run it locally
+The hosted CI runs it on every push to `main`. Run it locally
 before a release or after touching the dashboard (`app.js` and its modules under `js/`), the runner's delivery loop, or the review gate.
 
 ## Accessibility audit

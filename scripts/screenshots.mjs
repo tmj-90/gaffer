@@ -1031,7 +1031,7 @@ async function capture() {
   await go("work", ".card");
   await pageShot("board", "Work board", 1500);
   await go(`review/${hero}`, ".diff-line");
-  await pageShot("match-day-review", "Review: the sign-off", 2200);
+  await pageShot("review-signoff", "Review: the sign-off", 2200);
   await elShot("review-packet", "Review: the packet", [".rv-verdict", ".rv-impact"], 16, 1400);
   await elShot("review-backing", "Review: what backs this", ".rv-backing", 16, 1000);
   await go(`review/${byKey["rate-limit"].id}`, ".diff-line");

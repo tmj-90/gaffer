@@ -106,7 +106,7 @@ The screens:
 - **Health**: what the factory cost, what it delivered and where it failed.
 - **Specs**: frozen statements of product intent, each clause traced to acceptance criteria.
 - **Memory**: a repo's digest, feature ledger and lore, and the **Onboard a repo** button.
-- **Squad**: every agent with its shirt number, name and role; **Rename** renames one.
+- **Crew**: every agent with its clock number, name and role; **Rename** renames one (the old `#/squad` link lands here).
 - **Settings**: every operator knob, grouped (autonomy, delivery, execution, idle loops, budget and caps, planning, quality gates, sandbox, notifications), saved to `settings.json`; a real environment variable always wins and shows read-only.
 
 [docs/FEATURES.md](docs/FEATURES.md) walks through each one.
@@ -186,7 +186,7 @@ runner/gaffer approve 1 --reviewer <your-name>   # in_review → ready_for_merge
 runner/gaffer merge 1                            # the same merge the dashboard's Merge button runs
 ```
 
-![The gaffer's sign-off: the runner's verdict strip, Approve and Fix these, the flags, the open review comments and the diff since your review](docs/img/match-day-review.png)
+![The gaffer's sign-off: the runner's verdict strip, Approve and Fix these, the flags, the open review comments and the diff since your review](docs/img/review-signoff.png)
 
 *The Review view for one ticket: what the runner recorded above, Approve beside the
 flags, and the diff the control plane computed from git.*

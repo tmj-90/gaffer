@@ -258,7 +258,7 @@ the root [SECURITY.md](../../SECURITY.md) for the full trust model.
 ## Web dashboard
 
 `dispatch-api` (`pnpm build` then `node dist/api/bin.js`, or `runner/gaffer
-dashboard`) serves the local HTTP control surface: a JSON REST API plus the Match Day
+dashboard`) serves the local HTTP control surface: a JSON REST API plus the factory
 single-page app, over the same facade the CLI and MCP server use. The SPA is a
 framework-free ES-module app (no build step) under a self-only CSP. It binds
 `127.0.0.1` by default. The shared token acts as one operator; named principals
@@ -304,7 +304,7 @@ launcher wrote (`DISPATCH_PID_FILE`, default `$GAFFER_DATA/dashboard.pid`, which
 `runner/gaffer dashboard` records), but only when the file names this process, so
 a newer server's record survives an old one's exit.
 
-The nav has eleven views: Overview, Work, Review, Epics, Map, Specs, Memory, Squad,
+The nav has eleven views: Overview, Work, Review, Epics, Map, Specs, Memory, Crew,
 Floor, Health and Settings, with a Create form and a `Cmd+K` command palette (navigate,
 suggest work, plan a build, onboard a repo). [docs/FEATURES.md](../../docs/FEATURES.md)
 walks through each.
@@ -340,13 +340,13 @@ API reads.
 | Module | What it holds |
 | --- | --- |
 | `js/api.js`, `js/state.js` | the API client and token helpers; the few bindings several modules assign |
-| `js/dom.js`, `js/icons.js`, `js/format.js` | `el`/`field` and mount points; icons, glyphs, shirts, crest; formatting |
-| `js/club.js`, `js/access.js`, `js/kit.js` | club and squad state; read-only and scoped access; kit colours |
+| `js/dom.js`, `js/icons.js`, `js/format.js` | `el`/`field` and mount points; icons, glyphs, flags, crates, clock cards, the works badge; formatting |
+| `js/roster.js`, `js/access.js`, `js/livery.js` | the factory and crew state; read-only and scoped access; the factory's colours and their contrast guards |
 | `js/toast.js`, `js/login.js`, `js/status.js` | toasts and guarded actions; the login gate; status vocabulary and ticket action sets |
 | `js/components.js`, `js/sheet.js`, `js/sheets.js` | view scaffolding; the detail sheet; the action sheets |
 | `js/router.js`, `js/freshness.js`, `js/chrome.js`, `js/live.js`, `js/palette.js` | routing and tab titles; Data as of; header and nav; auto refresh and the live stream; the command palette |
-| `js/matchday.js`, `js/charts.js`, `js/panels.js`, `js/runs.js`, `js/diff.js` | reads shared by the views; SVG charts; shared panels; Running now; the diff |
-| `js/views/*.js` | one module per view or view part: overview, teamsheet, tactics, programme, fitness, work, board, ticket, ticket-cards, acceptance, repo-panel, create, settings, formation, autonomy, health, review, review-comments, review-packet, map, scope-node, repo, epics, plan, spec-build, specs, memory, onboarding, squad, floor |
+| `js/shift.js`, `js/charts.js`, `js/panels.js`, `js/runs.js`, `js/diff.js` | reads shared by the views; SVG charts; shared panels; Running now; the diff |
+| `js/views/*.js` | one module per view or view part: overview, factory, factory-model, needs-you, reference, fitness, work, board, ticket, ticket-cards, acceptance, findings, repo-panel, create, settings, shift-pattern, autonomy, autonomy-ladder, principal-signatures, health, review, review-comments, review-packet, map, scope-node, repo, epics, plan, research, spec-build, specs, memory, onboarding, crew |
 
 The DOM tests boot the SPA afresh per test with `import(app.js?t=<n>)`;
 `test/setup-web-modules.ts` carries that query onto every module the entry imports, so

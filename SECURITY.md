@@ -997,7 +997,7 @@ tickets (a ticket it reaches that links another repository shows that repository
 and access, never its location or gate commands), and repository-level writes need an admin principal (a ticket's own
 runner-executed commands are a ticket write, see "What a ticket writer can make the
 runner run" below). Its own identity
-(`/api/whoami`), the club's name and kit (`/api/club`) and the API description
+(`/api/whoami`), the factory's name and colours (`/api/club`) and the API description
 (`/api/openapi.json`) stay open to it: none carries ticket or repository content. A decision is readable only when every
 ticket it is linked to is (`decisionInScope`), on every surface that carries one: the
 decision routes, a ticket's detail and claimability, the human queue and `wg ticket

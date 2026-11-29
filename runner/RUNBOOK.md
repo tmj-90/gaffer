@@ -74,7 +74,7 @@ After this, `.gaffer/` holds: `dispatch.sqlite`, `memory.sqlite`,
 DISPATCH_DB=.gaffer/dispatch.sqlite \
   node packages/dispatch/dist/api/bin.js --port 8787
 # → http://127.0.0.1:8787
-#   views: Overview · Work · Review · Epics · Map · Specs · Memory · Squad · Floor · Health · Settings
+#   views: Overview · Work · Review · Epics · Map · Specs · Memory · Crew · Floor · Health · Settings
 ```
 
 Prefer `runner/gaffer dashboard`, which wires the action commands and prints the

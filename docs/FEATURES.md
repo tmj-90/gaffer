@@ -6,7 +6,7 @@ gate is enforced and what it does not cover.
 
 > Every screenshot uses a neutral demo dataset: a fake "TaskFlow" task-management
 > product with two repos (`taskflow-mini`, the task-list library, and `taskflow-web`,
-> its web client), a club named Factory Athletic and a squad of named agents. The
+> its web client), a factory named TaskFlow Works and a crew of named agents. The
 > ticket in review was delivered by a stand-in worker through a real runner tick, so
 > its gates, checks and diff are real.
 
@@ -36,10 +36,10 @@ The Plan a build panel runs a multi-turn planner (`POST /plan-build` spawns
 **Build the tickets** forces the best plan from what you have said so far, so you are
 never stuck in the clarify loop.
 
-![Plan a build: the brief, the planner's two questions, your answer, and the proposed draw in rounds with each ticket's repo, priority and dependencies](img/plan-build.png)
+![Plan a build: the brief, the planner's two questions, your answer, and the proposed stages with each ticket's repo, priority and dependencies](img/plan-build.png)
 
-*Plan a build from The season: your brief, the planner's questions and your answer,
-then the proposed draw, numbered T1, T2 and so on until you confirm. Nothing is
+*Plan a build from Epics: your brief, the planner's questions and your answer,
+then the proposed stages, numbered T1, T2 and so on until you confirm. Nothing is
 created until **Create as draft** or **Create & ready**.*
 
 ### From the terminal: `gaffer plan`
@@ -108,10 +108,10 @@ On a greenfield run the factory sets the new repo up itself:
 The epic is the dependency graph the board enforces: a phase can't start until the one
 before it is done.
 
-![The season: five campaigns with their rounds and done counts, and the Board polish campaign expanded into one card per ticket with its state](img/epics.png)
+![Epics: five epics with their stages and done counts, and the Board polish epic expanded into one card per ticket with its state](img/epics.png)
 
-*The season (`#/epics`): each campaign's rounds, how many of its tickets are done and
-where it stands, with one campaign opened below.*
+*Epics (`#/epics`): each epic's stages, how many of its tickets are done and where it
+stands, with one epic opened below.*
 
 ## Research: look at the idea on the web before the spec
 
@@ -211,21 +211,21 @@ typecheck gate runs the repo's package.json typecheck script, read from the base
 branch; `GAFFER_DOD_TYPECHECK_CMD` overrides it. The coverage command on the same page
 is not a gate; it feeds the idle coverage scan.
 
-![The work board: lanes from Draft to Done with whole-board counts, claimed cards wearing their agent's shirt, a blocked card in red, a paused one, and the review, testing and ready-for-merge lanes](img/board.png)
+![The work board: lanes from Draft to Done with whole-board counts, claimed cards carrying their agent's clock card, a blocked card in red, a paused one, and the review, testing and ready-for-merge lanes](img/board.png)
 
 *The work board: drafts being shaped, ready work, three tickets claimed by agents,
 a blocked and a paused ticket, three in review, one in testing, one approved and
 waiting for Merge now, and the done lane.*
 
-### The club, the squad and access
+### The factory, the crew and access
 
-- **The club and the squad.** The header crest carries the club's name and short name
-  (`/api/club`); with the full token it opens *Name your club* (name, crest letters,
-  two kit colours, with a contrast guard; a colour too close to a referee's card keeps
-  to the shirts and crest while blocks and hoops use the house kit, and the sheet says
-  so). Every agent is shown by its display name and
-  shirt number. The **Squad** page (`#/squad`) renames an agent in place; a taken shirt
-  number is refused with the holder's name.
+- **The factory and the crew.** The header badge carries the factory's name and short
+  name (`/api/club`); with the full token it opens *Name your factory* (name, badge
+  letters, two colours, with a contrast guard; a colour too close to a status flag keeps
+  to the clock cards and the badge while blocks and stripes use the house colours, and
+  the sheet says so). Every agent is shown by its display name and clock number. The
+  **Crew** page (`#/crew`; the old `#/squad` link lands there) renames an agent in
+  place; a taken clock number is refused with the holder's name.
 - **Read-only access.** A read-scoped token (Settings → Access,
   `wg principal create <name> --read`, or `print-read-token` with the dashboard's
   `GAFFER_DATA`) sees a "Read-only access" strip and every control that would change
@@ -295,10 +295,10 @@ tickets, a delivery paused at a cap (Continue offers Continue and Stop) and one 
 the lore drafts awaiting approval. *Despatched today* on the board links to the
 Despatch station's tickets. **Clocked in** beside it has a card per agent: what it
 holds and where that ticket is, the run's turns and spend, a rework round, or that it
-is idle and when it was last seen, and its recent form. **The shift log** under it is
+is idle and when it was last seen, and its record (the tickets it claimed recently). **The shift log** under it is
 the latest real events from the activity feed, with every event a click away. The
-reference pages follow: Cup runs, the Injury list, the League table, the Wage bill,
-Full time and Fixtures.
+reference panels follow: Production runs, Breakdowns, Output by repo, Running costs,
+Despatched and the Order book.
 
 ![Needs you and Clocked in: job tickets hanging from the rail with their actions, the agents' clock cards and the shift log](img/factory-needs-you.png)
 
@@ -325,10 +325,10 @@ the usage ledger and the transition log, and says only what those can show:
   (`GET /api/health?window_days=N`), and then all four use it. Each also serves the same figures over the equal window before
   and twelve weeks of history (the escaped-defect rate six monthly cohorts, the recent
   ones marked as still maturing); an empty week is shown as empty, never as zero.
-- **On the page, the four measures are the scoreboard**: one tile each with its count
+- **On the page, the four measures are the board**: one tile each with its count
   (a rate under 10 greys and shows no change), its window, the change against the window
   before, a sparkline of its weeks (UTC weeks; months for escaped defects) and its 95%
-  interval. The Referee's record window select sets the window for all four. Under them,
+  interval. The Inspection record window select sets the window for all four. Under them,
   *Behind the four measures* shows who approved, review time split into waiting to be
   opened and deciding, spend by how each ticket ended (with the accepted tickets' own
   price for reference) and the monthly cohorts, each history also as a table.
@@ -565,10 +565,10 @@ access is a boundary the runner enforces: the agent writes only to the `write` r
 and reads the `read` ones. Repos with no mapping behave as standalone single-repo
 scopes, so nothing has to be mapped to start.
 
-![The scouting map: campaigns, a domain, two products and two services, each with its repos and the live tickets on it, and the Who plays where table below](img/factory-map.png)
+![The site plan: epics, a domain, two products and two services, each with its repos and the live tickets on it, and the Who works where table below](img/factory-map.png)
 
-*The scouting map (`#/map`): each ground with the repos mapped to it and its tickets
-in play, blocked or waiting on you, and which repo plays where.*
+*The site plan (`#/map`): each area with the repos mapped to it and its tickets on the
+floor, blocked or waiting on you, and which repo works where.*
 
 ## Durable repo memory
 
@@ -604,9 +604,9 @@ human-gated knowledge the factory works from:
   can't run these. Lore is never silently rewritten: every edit snapshots the previous
   version (`memory history <id>`).
 
-![Club history for one repo: the lore on the record and a draft awaiting signature, the repo digest, and the feature ledger as shipped, building and backlog](img/memory.png)
+![Factory history for one repo: the lore on the record and a draft awaiting signature, the repo digest, and the feature ledger as shipped, building and backlog](img/memory.png)
 
-*Club history (`#/memory`) for one repo: its digest, the feature ledger, and the lore
+*Factory history (`#/memory`) for one repo: its digest, the feature ledger, and the lore
 delivery agents read, with a draft waiting for your signature.*
 
 Memory is also usable standalone; see
@@ -737,7 +737,7 @@ homes); `GAFFER_DOD_ENV_PASS`, exported before starting the runner (it is derive
 `GAFFER_GATES`, not a setting), names any other variable your tests need, and
 credential-shaped names are never passed.
 
-The Settings page (the boot room) carries the fourteen settings and nothing else. The
+The Settings page (the control room) carries the fourteen settings and nothing else. The
 Autonomy mode is the dial, the one control that grants autonomy; the others are
 segmented choices with a line each, the two dollar caps with the spend so far, the three
 model slots or a preset, the notify channels (saved URLs are never shown again) and the
@@ -751,9 +751,9 @@ reading is in force (the stricter one), with one action that removes them after 
 exactly what goes; nothing is removed without it. A run the dashboard starts gets
 exactly what a run started from the command line gets from the same settings.json.
 
-![The boot room: the Autonomy mode dial on Supervised, who plays each position, and the autonomy ladder below it](img/settings.png)
+![The control room: the Autonomy mode dial on Supervised, the standing orders with who works each gate on the line, and the autonomy ladder below it](img/settings.png)
 
-*The boot room (`#/settings`): the Autonomy mode (`GAFFER_MODE`) as the dial on
+*The control room (`#/settings`): the Autonomy mode (`GAFFER_MODE`) as the dial on
 Supervised, with what it sets folded under it, and the autonomy ladder below. The
 other thirteen settings follow, each with where its value came from and what it sets.*
 
@@ -945,7 +945,7 @@ API. What a profile does and does not prove is in
 acceptance profile, the runner's runtime acceptance result on each tested commit,
 and the tester's passes.*
 
-![A ticket page in review: Your move, each attempt with its model, the delivery's files, the campaign it belongs to, the brief, both criteria satisfied by the runner's checks, the Escaped defects card and the match report](img/ticket.png)
+![A ticket page in review: Your move, each attempt with its model, the delivery's files, the epic it belongs to, the brief, both criteria satisfied by the runner's checks, the Escaped defects card and the shift log](img/ticket.png)
 
 ### Budget, polling and usage limits
 

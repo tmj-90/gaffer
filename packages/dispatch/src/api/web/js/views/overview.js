@@ -146,7 +146,7 @@ function productionBoard(f, m) {
       counter({
         label: "Agents working",
         value: onClaim,
-        flip: "pitch",
+        flip: "agents",
         href: "#clocked-in",
         sub: f.slots ? `of ${plural(f.slots, "slot")}` : "on a live claim",
         title: f.slots

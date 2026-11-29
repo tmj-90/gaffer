@@ -277,7 +277,7 @@ blocked and a held ticket, and an escaped-defect link.
 The run takes minutes, so the script then moves every timestamp it wrote (both
 databases, the usage ledger, the replay manifests) onto a timeline of a few weeks that
 ends now, and recomputes the event log's hash chain over the moved rows. What a person
-adds by hand comes last: approved lore, digests, the Factory Map, the club and squad
+adds by hand comes last: approved lore, digests, the Factory Map, the factory and crew
 names, open decisions, agents holding claims, and enough usage-ledger rows for call
 kinds the run made too few of (onboarding, the tester) that the routing scorecard has
 numbers to show.

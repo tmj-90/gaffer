@@ -101,7 +101,7 @@ records every model call the runner makes, against the ticket outcomes in dispat
   reviews, their mean, and the review time on done tickets per accepted change.
 
 `gaffer eval` prints the headline line, `gaffer wg stats` (and `--json`,
-`acceptedChange`) the detail, and the Health view's wage bill shows it as
+`acceptedChange`) the detail, and the Health view's running costs show it as
 *Per accepted change*.
 
 Its limits, also listed in the report's `limits` field:
@@ -353,7 +353,7 @@ judge_hidden: true`), and that one request records the reveal and then returns t
 grade. If the request fails, or the reveal cannot be recorded (the page is from an
 earlier review round), the page says so, shows no grade and lets you try again, so
 you can never see the grade and still be counted blind. Until then the grade is kept
-out of the other places a reviewer could read it too: the ticket page's match report
+out of the other places a reviewer could read it too: the ticket page's shift log
 says "Eval judge: hidden until you decide", the eval judge's events in
 `GET /tickets/:id`, `GET /tickets/:id/events` and the batched details carry
 `{ "hidden": true }` in place of the grade, and `wg ticket show` prints `evalJudgment:
@@ -394,7 +394,7 @@ reasons (that decision then counts as revealed). If it
 does not, read the misses, then try a different judge model
 (`GAFFER_ROLE_MODELS` `judge=`) or turn it off. What a change costs once every attempt is
 counted, the judge's own spend included, is the *cost per accepted change* metric above (`gaffer wg stats`, the Health view's
-wage bill); the judge does not duplicate it.
+running costs); the judge does not duplicate it.
 
 ## Gate replay: the offline, deterministic half
 

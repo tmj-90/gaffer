@@ -1376,7 +1376,11 @@ async function renderTicket(id) {
             ]),
           ),
         ),
-        el("a", { class: "panel-link", href: "#/overview" }, "Answer them under Needs you on the Floor"),
+        el(
+          "a",
+          { class: "panel-link", href: "#/overview" },
+          "Answer them under Needs you on the Floor",
+        ),
       ])
     : null;
 

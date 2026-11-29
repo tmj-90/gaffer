@@ -76,7 +76,7 @@
     background: var(--deck-2);
   }
   .pl-node:focus-visible {
-    outline: 3px solid var(--yellow);
+    outline: 3px solid var(--focus-on-board);
     outline-offset: -3px;
   }
   .pl-disc {

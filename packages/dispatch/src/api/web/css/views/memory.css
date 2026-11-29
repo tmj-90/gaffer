@@ -165,7 +165,7 @@
     text-decoration-color: var(--yellow);
   }
   .mem-stats :focus-visible {
-    outline-color: var(--yellow);
+    outline-color: var(--focus-on-board);
     box-shadow: none;
   }
   /* The lore block is the board's own black: on the night area it carries

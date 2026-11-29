@@ -219,7 +219,10 @@
     /* --- action + focus ---------------------------------------------------- */
     --action: var(--ink); /* the one sign-off button per view */
     --action-ink: light-dark(#ffffff, #111318);
-    --focus: light-dark(#0e1726, #ffcc1f);
+    /* Focus is ink on the day theme and light steel at night: never yellow, which
+       means "needs you" only. On the always-dark board surfaces, the steel value. */
+    --focus: light-dark(#0e1726, #c9d4de);
+    --focus-on-board: #c9d4de;
     --focus-gap: light-dark(#ffffff, #161a22);
     --glyph-knock: var(--paper); /* the cut-out inside filled glyphs */
     --card-edge: light-dark(#3e0a19, #2a0610);

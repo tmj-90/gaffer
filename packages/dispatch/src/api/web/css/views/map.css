@@ -153,7 +153,7 @@
     z-index: 2;
   }
   .scope-gnode:focus-within {
-    outline: 3px solid var(--yellow);
+    outline: 3px solid var(--focus-on-board);
     outline-offset: 2px;
   }
   .scope-gnode.is-dim {

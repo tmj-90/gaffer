@@ -639,7 +639,7 @@
   }
   .diff-file-summary :focus-visible,
   .diff-file-summary:focus-visible {
-    outline-color: var(--yellow);
+    outline-color: var(--focus-on-board);
     outline-offset: -3px;
   }
   .diff-file-path {

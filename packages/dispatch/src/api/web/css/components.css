@@ -769,7 +769,7 @@
     color: var(--board-red-2);
   }
   .scoreboard :focus-visible {
-    outline-color: var(--yellow);
+    outline-color: var(--focus-on-board);
     box-shadow: none;
   }
   /* Stat cells: label (condensed caps), a big numeral the server gave us, unit.

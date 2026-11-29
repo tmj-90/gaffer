@@ -284,6 +284,34 @@ describe("web: status yellow is only status", () => {
     expect(strip(read("views/settings.css"))).not.toMatch(/\.ctl-n\.is-dirty/);
   });
 
+  it("focus is ink by day and light steel at night, never yellow, and it shows on every ground", () => {
+    const YELLOW = token("--yellow");
+    const [day, night] = pair("--focus");
+    const board = token("--focus-on-board");
+    for (const c of [day, night, board])
+      expect(dE(c, YELLOW), `${c} is a focus colour`).toBeGreaterThanOrEqual(15);
+    for (const g of ["--ground", "--paper"]) {
+      const [gd, gn] = pair(g);
+      expect(contrast(day, gd), `day focus on ${g}`).toBeGreaterThanOrEqual(3);
+      expect(contrast(night, gn), `night focus on ${g}`).toBeGreaterThanOrEqual(3);
+    }
+    for (const b of pair("--board"))
+      expect(contrast(board, b), "focus on the board").toBeGreaterThanOrEqual(3);
+  });
+
+  it("no focus ring and no active tab wears yellow, the phone nav's underline included", () => {
+    for (const f of ALL_FILES) {
+      const css = strip(read(f));
+      for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+        if (!/:focus/.test(m[1]!)) continue;
+        expect(m[2], `${f} ${m[1]!.trim()}`).not.toMatch(/--yellow/);
+      }
+    }
+    const active = decls("shell.css", ".bottomnav-item.active");
+    expect(active).toMatch(/var\(--focus-on-board\)/);
+    expect(active).not.toMatch(/--yellow/);
+  });
+
   it("the no-go row and the review strip's warn cell do not wear yellow", () => {
     expect(decls("views/settings.css", ".gng-list .is-nogo .vmark")).not.toMatch(/--yellow/);
     expect(decls("views/review.css", ".vd-cell.vd-warn")).not.toMatch(/--yellow/);

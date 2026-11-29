@@ -26,7 +26,7 @@
     --viz-track: var(--viz-board-track);
   }
   .prod-board :focus-visible {
-    outline-color: var(--yellow);
+    outline-color: var(--focus-on-board);
     box-shadow: none;
   }
   .prod-head {
@@ -688,7 +688,7 @@
     stroke: var(--focus);
     stroke-width: 4;
   }
-  /* Hover is not focus: in the night colours --focus is yellow, and yellow is "needs you". */
+  /* Hover is not focus: a hover only thickens the outline, it never wears the focus colour. */
   .fx-parcel:hover .fx-box,
   .fx-crate:hover .fx-crate-box {
     stroke-width: 4;

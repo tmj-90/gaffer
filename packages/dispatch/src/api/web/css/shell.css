@@ -447,7 +447,7 @@
     }
     .bottomnav-item.active {
       color: var(--board-ink);
-      box-shadow: inset 0 -4px 0 var(--yellow);
+      box-shadow: inset 0 -4px 0 var(--focus-on-board);
     }
     .bottomnav-item .nav-count {
       background: rgb(255 255 255 / 0.16);
@@ -457,7 +457,7 @@
       color: var(--on-yellow);
     }
     .bottomnav :focus-visible {
-      outline-color: var(--yellow);
+      outline-color: var(--focus-on-board);
       box-shadow: none;
     }
   }

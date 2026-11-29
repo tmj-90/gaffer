@@ -169,7 +169,7 @@ describe("web: the factory and the crew", () => {
     expect(sheet.querySelector("#sheet-title")?.textContent).toBe("Name your factory");
     const name = sheet.querySelector<HTMLInputElement>("input.factory-name-in")!;
     const short = sheet.querySelector<HTMLInputElement>("input.factory-short-in")!;
-    const prim = sheet.querySelectorAll<HTMLInputElement>("input.factory-kit-in")[0]!;
+    const prim = sheet.querySelectorAll<HTMLInputElement>("input.factory-colour-in")[0]!;
     expect(name.value).toBe("Factory FC");
     name.value = "Real Factory FC";
     name.dispatchEvent(new Event("input"));
@@ -243,7 +243,7 @@ describe("web: the factory and the crew", () => {
     const clash = sheet.querySelector<HTMLElement>(".factory-clash")!;
     expect(clash.textContent).toBe("");
     // The docs factory's gold: 4.6 from the yellow flag ("needs you").
-    const sec = sheet.querySelectorAll<HTMLInputElement>("input.factory-kit-in")[1]!;
+    const sec = sheet.querySelectorAll<HTMLInputElement>("input.factory-colour-in")[1]!;
     sec.value = "#f2c14e";
     sec.dispatchEvent(new Event("input"));
     const preview = sheet.querySelector<HTMLElement>(".factory-preview")!;

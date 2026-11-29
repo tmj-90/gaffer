@@ -1465,7 +1465,7 @@ async function renderHealth() {
       "section",
       {
         class: `scoreboard bleed maint-board${ledgerBroken ? " is-broken" : ""}`,
-        "aria-label": "Fitness",
+        "aria-label": "The maintenance board",
       },
       [
         el("div", { class: "scoreboard-in" }, [

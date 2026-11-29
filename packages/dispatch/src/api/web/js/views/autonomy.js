@@ -275,7 +275,7 @@ function accessPanel(whoami, principals) {
         ? "the shared token"
         : "unknown";
   const card = el("div", { class: "card panel access-panel" }, [
-    panelHead("Access", "the keys to the ground", null, { level: 2 }),
+    panelHead("Access", "the keys to the factory", null, { level: 2 }),
     el(
       "p",
       { class: "section-note" },

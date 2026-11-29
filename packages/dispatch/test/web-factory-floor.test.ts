@@ -1036,8 +1036,10 @@ describe("web: the factory scene, model in, DOM out", () => {
     const { sc } = make(world(tickets, { items }));
     const one = sc.nodes.get("tk-1")!;
     expect(one.classList.contains("is-needs")).toBe(true);
-    const xy = (a: SVGAElement) =>
-      /translate\((\S+)px, (\S+)px\)/.exec(a.style.transform)!.slice(1).map(Number);
+    const xy = (a: SVGAElement): [number, number] => {
+      const m = /translate\((\S+)px, (\S+)px\)/.exec(a.style.transform)!;
+      return [Number(m[1]), Number(m[2])];
+    };
     const [x1, y1] = xy(one);
     const above = [...sc.nodes.values()].find((a) => {
       const [x, y] = xy(a);

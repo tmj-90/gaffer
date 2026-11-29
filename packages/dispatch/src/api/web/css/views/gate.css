@@ -165,7 +165,7 @@
     padding: var(--s6) 0;
     max-width: 1040px;
   }
-  /* The inline padding keeps the tilted board's corners inside the page gutter. */
+  /* The fault board: a steel panel bolted to the wall, a hazard stripe along its top. */
   .err-board {
     display: grid;
     justify-items: center;
@@ -179,10 +179,19 @@
     padding: 18px 28px 16px;
     background: var(--board);
     color: var(--board-ink);
-    border: 4px solid var(--board-rule);
-    border-radius: 6px;
+    border: 4px solid var(--fx-steel);
+    border-top: 0;
+    border-radius: 0 0 4px 4px;
     box-shadow: var(--counter-shadow);
-    transform: rotate(-3deg);
+    background-image: repeating-linear-gradient(
+      -45deg,
+      var(--fx-line) 0 10px,
+      var(--fx-stripe) 10px 20px
+    );
+    background-size: 100% 12px;
+    background-repeat: no-repeat;
+    background-color: var(--board);
+    padding-top: 30px;
   }
   .err-code {
     font: 800 var(--t88) / 0.9 var(--f-display);
@@ -194,17 +203,14 @@
     letter-spacing: 0.08em;
     color: var(--sky);
   }
+  /* The wall bracket the board hangs from. */
   .err-handle {
-    width: 26px;
-    height: 64px;
-    margin-top: -6px;
-    background: var(--board-2);
-    border: 2px solid var(--board-rule);
+    width: 120px;
+    height: 14px;
+    margin-top: 0;
+    background: var(--fx-steel-dark);
+    border: 2px solid var(--fx-line);
     border-radius: 0 0 var(--r) var(--r);
-    transform: rotate(-3deg);
-  }
-  .err-board.is-card .ref-card {
-    transform: rotate(-6deg);
   }
   .err-body {
     display: grid;

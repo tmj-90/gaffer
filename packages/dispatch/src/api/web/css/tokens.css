@@ -105,12 +105,12 @@
     --board-frame: light-dark(var(--board), #687185);
 
     /* --- pitch (drawings only) -------------------------------------------- */
-    --pitch: light-dark(#2c7a43, #1f5a32);
-    --pitch-2: light-dark(#276f3d, #236137);
-    --chalk: #f2f7ef;
+    --pitch: light-dark(#5d6b78, #2b3644);
+    --pitch-2: light-dark(#56636f, #283240);
+    --chalk: #eef3f6;
     --ink-on-pitch: light-dark(#0e1726, #111318);
-    --lane-a: light-dark(#ddebda, #1c2e22); /* board lanes as mown stripes */
-    --lane-b: light-dark(#d1e3ce, #203527);
+    --lane-a: light-dark(#e4e8eb, #1c2530); /* board lanes as mown stripes */
+    --lane-b: light-dark(#dadfe3, #202a36);
 
     /* --- the factory floor (the home's scene, drawings only) ----------------
        The stations keep their own hues (lifecycle stage, never status): blue

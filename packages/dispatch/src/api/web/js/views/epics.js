@@ -7,7 +7,7 @@ import { ensureSquad } from "../club.js";
 import { button, dataTable, emptyState, meter, panelHead, viewHead } from "../components.js";
 import { el, svgEl } from "../dom.js";
 import { plural } from "../format.js";
-import { agentShirt, glyph, icon, kitShirt, ycard } from "../icons.js";
+import { agentShirt, flagSvg, glyph, icon, kitShirt, ycard } from "../icons.js";
 import {
   DETAIL_FULL,
   OFF_PITCH,
@@ -103,27 +103,7 @@ function heldReason(t, detail) {
 
 /** A small red card (held) for a block heading or a table cell: always next to words. */
 function redCard(size = 16) {
-  return svgEl(
-    "svg",
-    {
-      viewBox: "0 0 12 16",
-      width: (size * 0.75).toFixed(1),
-      height: size,
-      class: "rcard",
-      "aria-hidden": "true",
-      focusable: "false",
-    },
-    svgEl("rect", {
-      x: 1,
-      y: 1,
-      width: 10,
-      height: 14,
-      rx: 1.4,
-      fill: "var(--red)",
-      stroke: "var(--ycard-edge)",
-      "stroke-width": 1.2,
-    }),
-  );
+  return flagSvg(size, "rcard", "var(--red)");
 }
 
 const NEEDS_SIGN_OFF = new Set(["in_review", "ready_for_merge"]);

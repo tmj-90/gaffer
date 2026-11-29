@@ -107,6 +107,9 @@ function parseFailure(text) {
 
 /** The referee's card at the head of a ticket that is out: red (blocked/failed) or yellow (needs you). */
 function refCard(kind, status) {
+  // A big status flag on its pole: the pennant carries the status glyph's shape
+  // (blocked is a square, failed a triangle).
+  const pen = "M22 10 H108 L90 44 L108 78 H22 Z";
   return svgEl(
     "svg",
     {
@@ -118,13 +121,13 @@ function refCard(kind, status) {
       focusable: "false",
     },
     [
-      svgEl("rect", { x: 10, y: 8, width: 100, height: 134, rx: 6, class: "ref-card-shadow" }),
-      svgEl("rect", { x: 4, y: 2, width: 100, height: 134, rx: 6, class: "ref-card-face" }),
-      // The card carries the status glyph's shape: blocked is a square, failed a triangle.
+      svgEl("path", { d: pen, transform: "translate(6 6)", class: "ref-card-shadow" }),
+      svgEl("rect", { x: 12, y: 4, width: 8, height: 142, rx: 2, class: "ref-card-pole" }),
+      svgEl("path", { d: pen, class: "ref-card-face" }),
       kind === "red" && status === "failed"
-        ? svgEl("path", { d: "M54 50 L72 84 H36 Z", class: "ref-card-glyph" })
+        ? svgEl("path", { d: "M60 26 L76 58 H44 Z", class: "ref-card-glyph" })
         : kind === "red"
-          ? svgEl("rect", { x: 40, y: 55, width: 28, height: 28, rx: 2, class: "ref-card-glyph" })
+          ? svgEl("rect", { x: 47, y: 31, width: 26, height: 26, rx: 2, class: "ref-card-glyph" })
           : null,
     ],
   );
@@ -462,6 +465,7 @@ function renderFailureHistory(trail, runs = []) {
       [
         svgEl("rect", { x: 0, y: 0, width: 180, height: 100, class: "shoot-grass" }),
         svgEl("path", { d: "M20 100 V20 H160 V100", class: "shoot-post" }),
+        svgEl("rect", { x: 70, y: 20, width: 40, height: 18, class: "shoot-head" }),
         ...Array.from({ length: 7 }, (_, k) =>
           svgEl("line", { x1: 20 + k * 20, y1: 20, x2: 20 + k * 20, y2: 100, class: "shoot-net" }),
         ),
@@ -469,17 +473,31 @@ function renderFailureHistory(trail, runs = []) {
           svgEl("line", { x1: 20, y1: 36 + k * 16, x2: 160, y2: 36 + k * 16, class: "shoot-net" }),
         ),
         taken
-          ? // A miss: the ball off the frame, a cross beside it (position varies by attempt).
+          ? // A reject: the part thrown off the rig, a cross on it (position varies by attempt).
             svgEl(
               "g",
               { transform: `translate(${[150, 30, 160][i % 3]} ${[16, 14, 70][i % 3]})` },
               [
-                svgEl("circle", { r: 11, class: "shoot-ball" }),
+                svgEl("rect", {
+                  x: -11,
+                  y: -11,
+                  width: 22,
+                  height: 22,
+                  rx: 2,
+                  class: "shoot-ball",
+                }),
                 svgEl("path", { d: "M-9 -9 L9 9 M9 -9 L-9 9", class: "shoot-x" }),
               ],
             )
-          : // Not taken: the ball still on the spot.
-            svgEl("circle", { cx: 90, cy: 86, r: 9, class: "shoot-ball is-spot" }),
+          : // Not taken: the part still waiting under the press.
+            svgEl("rect", {
+              x: 81,
+              y: 78,
+              width: 18,
+              height: 18,
+              rx: 2,
+              class: "shoot-ball is-spot",
+            }),
       ],
     );
   return el("section", { class: "card failure-history" }, [

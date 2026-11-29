@@ -240,7 +240,7 @@ describe("web: Map view (the scouting map)", () => {
       stubFetch([REPOS[1]]);
       await loadApp();
       expect(ground("repo:loose-repo")).toBeUndefined();
-      expect(document.body.textContent).not.toContain("Outside the ground");
+      expect(document.body.textContent).not.toContain("Outside the factory");
       expect(document.querySelector(".view-head .view-sub")?.textContent).toMatch(/^3 areas/);
       const free = document.querySelector("[data-section='unmapped']");
       expect(free!.querySelector('[data-repo-id="r-free"]')).not.toBeNull();

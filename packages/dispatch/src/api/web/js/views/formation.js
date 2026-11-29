@@ -307,15 +307,28 @@ function teamInstructions(all, editors, policies, derived, isolation) {
           focusable: "false",
         },
         [
+          // The shop floor: concrete bays, a walkway painted along each edge, the
+          // belt a delivery rides to main, and a steel post at every gate.
           svgEl("rect", { x: 0, y: 0, width: W, height: H, class: "fp-grass" }),
           ...Array.from({ length: 6 }, (_, i) =>
             svgEl("rect", { x: (i * W) / 6, y: 0, width: W / 12, height: H, class: "fp-mow" }),
           ),
-          svgEl("rect", { x: 10, y: 10, width: W - 20, height: H - 20, class: "fp-line" }),
-          svgEl("line", { x1: W / 2, y1: 10, x2: W / 2, y2: H - 10, class: "fp-line" }),
-          svgEl("circle", { cx: W / 2, cy: H / 2, r: 46, class: "fp-line" }),
-          svgEl("rect", { x: 10, y: H / 2 - 56, width: 70, height: 112, class: "fp-line" }),
-          svgEl("rect", { x: W - 80, y: H / 2 - 56, width: 70, height: 112, class: "fp-line" }),
+          svgEl("line", { x1: 0, y1: 16, x2: W, y2: 16, class: "fp-line" }),
+          svgEl("line", { x1: 0, y1: H - 16, x2: W, y2: H - 16, class: "fp-line" }),
+          svgEl("rect", { x: 0, y: H / 2 - 14, width: W, height: 28, class: "fp-belt" }),
+          ...Array.from({ length: 25 }, (_, i) =>
+            svgEl("line", {
+              x1: 20 + i * 40,
+              y1: H / 2 - 14,
+              x2: 20 + i * 40,
+              y2: H / 2 + 14,
+              class: "fp-roller",
+            }),
+          ),
+          ...FORMATION_GATES.map((_, i) => {
+            const x = (W * (10 + (80 / (FORMATION_GATES.length - 1)) * i)) / 100;
+            return svgEl("rect", { x: x - 5, y: 16, width: 10, height: H - 32, class: "fp-post" });
+          }),
         ],
       ),
     );

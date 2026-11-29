@@ -38,9 +38,6 @@
     gap: 4px;
     font: 800 var(--t16) / 1 var(--f-display);
   }
-  .mem-repo-n .ycard {
-    transform: rotate(8deg);
-  }
   /* One repo control per width: the kits on a desk, the dropdown on a phone. */
   .mem-pick.is-solo {
     display: none;

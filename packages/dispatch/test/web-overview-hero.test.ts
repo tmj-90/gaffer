@@ -163,8 +163,8 @@ describe("web overview: the production board's sentence and counters", () => {
     expect(cell("Needs you")?.querySelector(".fx-flip.is-needs")).not.toBeNull();
     const sub = document.querySelector(".prod-board .hl-sub")?.textContent || "";
     expect(sub).toContain("1 diff awaits review");
-    expect(sub).not.toMatch(/on the pitch/i);
-    expect(sub).not.toMatch(/wage bill/i);
+    expect(sub).not.toMatch(/on the floor/i);
+    expect(sub).not.toMatch(/running costs?/i);
     expect(sub).not.toContain("$");
     // The figures the sub line dropped are the cells'.
     expect(cell("Agents working")?.querySelector(".fx-flip")?.textContent).toBe("1");
@@ -203,7 +203,7 @@ describe("web overview: the production board's sentence and counters", () => {
     await boot();
     const sub = document.querySelector(".prod-board .hl-sub")?.textContent || "";
     expect(sub).toContain("Crew on Webhook delivery #3; 3 slots free");
-    expect(sub).not.toMatch(/agents? on the pitch/);
+    expect(sub).not.toMatch(/agents? on the floor/);
   });
 
   it("Delivered today carries a usual day: the median of the days before today", async () => {

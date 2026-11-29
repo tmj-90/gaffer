@@ -34,7 +34,7 @@ const ICONS = table({
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/>',
   link: '<path d="M9 17H7a5 5 0 0 1 0-10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/>',
   squad:
-    '<path d="M8.5 3 4 5 1.8 9.6l3.2 1.8L6 10.4V21h12V10.4l1 1 3.2-1.8L20 5l-4.5-2a3.6 3.6 0 0 1-7 0Z"/>',
+    '<rect x="6" y="2.5" width="12" height="19" rx="1.5"/><path d="M6 7.5h12M10.5 5h3M9 11.5h6M9 15h6M9 18.5h3"/>',
   floor: '<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
   memory:
     '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
@@ -139,36 +139,51 @@ function glyph(status, size = 16, label) {
   return svg;
 }
 
-/** The referee's yellow card: needs you. Always paired with words on its row. */
-function ycard(size = 14, cls = "") {
+/** The pennant and pole of a status flag (viewBox 0 0 14 16), shared by the yellow and red flags. */
+const FLAG_POLE = "M2.2 1 V15.2";
+const FLAG_PEN = "M2.8 1.4 H12.6 L10.2 4.9 L12.6 8.4 H2.8 Z";
+/** A small status flag: `fill` is the pennant's colour token; the pole is ink. */
+function flagSvg(size, cls, fill) {
   return svgEl(
     "svg",
     {
-      viewBox: "0 0 12 16",
-      width: (size * 0.75).toFixed(1),
+      viewBox: "0 0 14 16",
+      width: (size * 0.875).toFixed(1),
       height: size,
-      class: `ycard ${cls}`.trim(),
+      class: cls,
       "aria-hidden": "true",
       focusable: "false",
     },
-    svgEl("rect", {
-      x: 1,
-      y: 1,
-      width: 10,
-      height: 14,
-      rx: 1.4,
-      fill: "var(--yellow)",
-      stroke: "var(--ycard-edge)",
-      "stroke-width": 1.2,
-    }),
+    [
+      svgEl("path", {
+        d: FLAG_POLE,
+        class: "flag-pole",
+        fill: "none",
+        stroke: "var(--ycard-edge)",
+        "stroke-width": 1.6,
+        "stroke-linecap": "round",
+      }),
+      svgEl("path", {
+        d: FLAG_PEN,
+        class: "flag-pen",
+        fill,
+        stroke: "var(--ycard-edge)",
+        "stroke-width": 1.2,
+        "stroke-linejoin": "round",
+      }),
+    ],
   );
 }
+/** The yellow flag: needs you. Always paired with words on its row. */
+function ycard(size = 14, cls = "") {
+  return flagSvg(size, `ycard ${cls}`.trim(), "var(--yellow)");
+}
 
-// Kit drawings. A repo is identified by its kit PATTERN (not a hue), which
-// survives greyscale and forced colours; an agent wears the club shirt with its
-// stencil squad number. The shirt outline is shared.
-const SHIRT_PATH =
-  "M13 4 L7 6.5 L1.5 12.5 L6 18 L10 15.5 L10 37 L30 37 L30 15.5 L34 18 L38.5 12.5 L33 6.5 L27 4 Q20 9.5 13 4 Z";
+// Crate and clock-card drawings. A repo is identified by the PATTERN stencilled on
+// its crate (not a hue), which survives greyscale and forced colours; an agent is
+// its clock card in the factory's colours with its stencil clock number.
+const SHIRT_PATH = "M5 11 H35 V37 H5 Z";
+const CRATE_LID = "M3 5 H37 V11 H3 Z";
 const KIT_PATTERNS = ["stripes", "hoops", "halves", "sash", "quarters"];
 // Every repo name the server has shown us. Patterns are assigned over the whole
 // roster so no two repos wear the same kit (while there are patterns to go round).
@@ -215,16 +230,16 @@ function kitShirt(repoName, size = 18) {
   const pat = kitPattern(repoName);
   const fill = svgEl("g", { "clip-path": `url(#${id})`, fill: "currentColor" });
   if (pat === "stripes")
-    for (let x = 8; x < 34; x += 8)
+    for (let x = 9; x < 34; x += 8)
       fill.appendChild(svgEl("rect", { x, y: 0, width: 4, height: 40 }));
   if (pat === "hoops")
-    for (let y = 10; y < 40; y += 8)
+    for (let y = 15; y < 40; y += 8)
       fill.appendChild(svgEl("rect", { x: 0, y, width: 40, height: 4 }));
   if (pat === "halves") fill.appendChild(svgEl("rect", { x: 0, y: 0, width: 20, height: 40 }));
-  if (pat === "sash") fill.appendChild(svgEl("path", { d: "M2 6 L10 2 L40 34 L34 40 Z" }));
+  if (pat === "sash") fill.appendChild(svgEl("path", { d: "M0 14 L6 8 L40 34 L34 40 Z" }));
   if (pat === "quarters") {
-    fill.appendChild(svgEl("rect", { x: 0, y: 0, width: 20, height: 20 }));
-    fill.appendChild(svgEl("rect", { x: 20, y: 20, width: 20, height: 20 }));
+    fill.appendChild(svgEl("rect", { x: 0, y: 0, width: 20, height: 24 }));
+    fill.appendChild(svgEl("rect", { x: 20, y: 24, width: 20, height: 16 }));
   }
   return svgEl(
     "svg",
@@ -247,6 +262,13 @@ function kitShirt(repoName, size = 18) {
         "stroke-width": 2.2,
         "stroke-linejoin": "round",
       }),
+      svgEl("path", {
+        d: CRATE_LID,
+        fill: "currentColor",
+        stroke: "currentColor",
+        "stroke-width": 2.2,
+        "stroke-linejoin": "round",
+      }),
     ],
   );
 }
@@ -265,7 +287,6 @@ function agentNo(name) {
  * it falls back to the trailing digits of `name` (crew-delivery-02 wears 02).
  */
 function agentShirt(name, size = 24, no) {
-  const id = "shirt" + ++appState.svgUid;
   return svgEl(
     "svg",
     {
@@ -277,24 +298,24 @@ function agentShirt(name, size = 24, no) {
       focusable: "false",
     },
     [
-      svgEl("defs", {}, svgEl("clipPath", { id }, svgEl("path", { d: SHIRT_PATH }))),
-      svgEl("path", { d: SHIRT_PATH, fill: "var(--kit-1)" }),
-      svgEl("g", { "clip-path": `url(#${id})`, fill: "var(--kit-2)" }, [
-        svgEl("path", { d: "M13 4 Q20 9.5 27 4 L27 6.4 Q20 12 13 6.4 Z" }),
-        svgEl("path", { d: "M10 9.6 L20 15 L30 9.6 L30 12.6 L20 18 L10 12.6 Z" }),
-        svgEl("rect", { x: 0, y: 15.5, width: 6.5, height: 3 }),
-        svgEl("rect", { x: 33.5, y: 15.5, width: 6.5, height: 3 }),
-      ]),
-      svgEl("path", {
-        d: SHIRT_PATH,
+      // The card in the first colour, a header band in the second, the punch slot.
+      svgEl("rect", { x: 8, y: 1.5, width: 24, height: 37, rx: 2, fill: "var(--kit-1)" }),
+      svgEl("rect", { x: 8, y: 1.5, width: 24, height: 9, fill: "var(--kit-2)" }),
+      svgEl("rect", { x: 15, y: 4.5, width: 10, height: 3, rx: 1.5, fill: "var(--shirt-edge)" }),
+      svgEl("path", { d: "M11 14.5 H29", stroke: "var(--kit-2)", "stroke-width": 1.2 }),
+      svgEl("rect", {
+        x: 8,
+        y: 1.5,
+        width: 24,
+        height: 37,
+        rx: 2,
         fill: "none",
         stroke: "var(--shirt-edge)",
         "stroke-width": 1.4,
-        "stroke-linejoin": "round",
       }),
       svgEl(
         "text",
-        { x: 20, y: 34, "text-anchor": "middle", class: "shirt-no" },
+        { x: 20, y: 33, "text-anchor": "middle", class: "shirt-no" },
         no != null ? String(no) : agentNo(name),
       ),
     ],
@@ -313,14 +334,19 @@ function agentChip(id, fallback, size = 22) {
   return agentTag(w.name, size, w.no, agentTitle(w));
 }
 /**
- * The club crest: a shield split claret and sky with a fern frond. It carries the
- * club's short name (GET /api/club short_name_effective): one letter sits on the
- * claret half, two to four run across a claret band.
+ * The works badge: a riveted plate in the factory's two colours, as cast on a machine.
+ * It carries the factory's short name (GET /api/club short_name_effective), one to
+ * four characters across the plate.
  */
 function crest(cls = "crest", w = 34, h = 40, letters = "G") {
   const t = String(letters || "G").slice(0, 4);
-  const band = t.length > 1;
-  const fs = [15, 16, 15, 14, 12][t.length];
+  const fs = [17, 20, 17, 14, 11.5][t.length];
+  const rivets = [
+    [8.5, 10.5],
+    [35.5, 10.5],
+    [8.5, 41.5],
+    [35.5, 41.5],
+  ];
   return svgEl(
     "svg",
     {
@@ -332,46 +358,25 @@ function crest(cls = "crest", w = 34, h = 40, letters = "G") {
       focusable: "false",
     },
     [
-      svgEl("path", {
-        d: "M22 2 L41 8 V26 C41 38 32 46 22 50 C12 46 3 38 3 26 V8 Z",
+      svgEl("rect", {
+        x: 2.5,
+        y: 4.5,
+        width: 39,
+        height: 43,
+        rx: 5,
         fill: "var(--kit-2)",
         stroke: "var(--crest-edge)",
         "stroke-width": 2.4,
       }),
-      svgEl("path", { d: "M22 2 L41 8 V26 C41 38 32 46 22 50 Z", fill: "var(--kit-1)" }),
-      svgEl("path", {
-        d: "M14 40 C15 30 18 22 26 13",
-        fill: "none",
-        stroke: "var(--kit-1)",
-        "stroke-width": 2,
-        "stroke-linecap": "round",
-      }),
-      ...[0, 1, 2, 3, 4].map((i) =>
-        svgEl("path", {
-          d: `M${15.2 + i * 2.2} ${35 - i * 5} q-6 -1 -8 -5`,
-          fill: "none",
-          stroke: "var(--kit-1)",
-          "stroke-width": 1.8,
-          "stroke-linecap": "round",
-        }),
+      svgEl("rect", { x: 6, y: 15, width: 32, height: 22, rx: 1.5, fill: "var(--kit-1)" }),
+      ...rivets.map(([cx, cy]) =>
+        svgEl("circle", { cx, cy, r: 1.9, fill: "var(--kit-1)", class: "crest-rivet" }),
       ),
-      band
-        ? svgEl("rect", {
-            x: 4.2,
-            y: 21,
-            width: 35.6,
-            height: 13,
-            fill: "var(--kit-1)",
-            stroke: "var(--kit-2)",
-            "stroke-width": 1.2,
-            class: "crest-band",
-          })
-        : null,
       svgEl(
         "text",
         {
-          x: band ? 22 : 31.5,
-          y: band ? 27.5 + fs * 0.36 : 31,
+          x: 22,
+          y: 26 + fs * 0.36,
           "text-anchor": "middle",
           class: "crest-t",
           style: `font-size:${fs}px`,
@@ -390,6 +395,7 @@ function badge(text, kind) {
 export {
   icon,
   glyph,
+  flagSvg,
   ycard,
   SHIRT_PATH,
   learnKits,

@@ -251,7 +251,7 @@
     }
   }
 
-  /* The formation: each gate on a delivery's way to main is a position. */
+  /* The shift pattern: each gate on a delivery's way to main is a post on the line. */
   .formation-board {
     position: relative;
     border-radius: var(--r);
@@ -272,8 +272,26 @@
   .fp-line {
     fill: none;
     stroke: var(--chalk);
-    stroke-width: 2;
+    stroke-width: 3;
+    stroke-dasharray: 18 10;
     opacity: 0.85;
+    vector-effect: non-scaling-stroke;
+  }
+  .fp-belt {
+    fill: var(--fx-steel-dark);
+    stroke: var(--fx-line);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .fp-roller {
+    stroke: var(--fx-steel-light);
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+  }
+  .fp-post {
+    fill: var(--fx-steel-light);
+    stroke: var(--fx-line);
+    stroke-width: 2;
     vector-effect: non-scaling-stroke;
   }
   .formation-pos {
@@ -321,9 +339,6 @@
     display: inline-flex;
     align-items: center;
     gap: 2px;
-  }
-  .fp-card {
-    transform: rotate(8deg);
   }
   .fp-empty {
     width: 40px;

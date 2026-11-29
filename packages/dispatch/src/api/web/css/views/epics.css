@@ -80,7 +80,6 @@
   }
   .rcard {
     flex: none;
-    transform: rotate(8deg);
   }
   .ep-stands {
     display: grid;

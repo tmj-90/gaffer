@@ -14,7 +14,6 @@
   .tk-card {
     display: block;
     margin-top: 2px;
-    transform: rotate(-8deg);
   }
   .ref-yellow .ref-card-face {
     fill: var(--yellow);
@@ -22,8 +21,12 @@
     stroke-width: 2;
   }
   .ref-card {
-    transform: rotate(-6deg);
     margin-top: 6px;
+  }
+  .ref-card-pole {
+    fill: var(--fx-steel-dark);
+    stroke: var(--ycard-edge);
+    stroke-width: 2;
   }
   .ref-card-shadow {
     fill: rgb(0 0 0 / 0.22);
@@ -454,6 +457,11 @@
     stroke: var(--chalk);
     stroke-width: 5;
     stroke-linejoin: round;
+  }
+  .shoot-head {
+    fill: var(--fx-steel);
+    stroke: var(--chalk);
+    stroke-width: 2;
   }
   .shoot-net {
     stroke: var(--chalk);

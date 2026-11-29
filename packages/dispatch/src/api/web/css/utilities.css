@@ -68,8 +68,11 @@
     .btn.ok {
       border-color: ButtonText;
     }
-    .ycard rect {
+    .ycard .flag-pen {
       fill: Mark;
+      stroke: CanvasText;
+    }
+    .ycard .flag-pole {
       stroke: CanvasText;
     }
     .nav-link.active::after,

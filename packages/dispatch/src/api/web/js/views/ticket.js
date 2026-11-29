@@ -447,13 +447,16 @@ function renderFailureHistory(trail, runs = []) {
   // Oldest first (runs is sorted): the runs no failure accounts for.
   const unpaired = runs.filter((r) => !paired.has(r));
   // An Unblock gives a fresh set of attempts, and the runner numbers the next run 1
-  // again: the header and the kicks count the CURRENT set, from the same agent-run rows
+  // again: the header and the rig count the CURRENT set, from the same agent-run rows
   // the run list labels its attempts by, and the earlier sets stay listed, marked.
   const since = currentRoundStart(runs);
   const current = (x) => !since || String(x.created_at || "") >= since;
   const used = trail.filter(current).length + unpaired.filter(current).length;
   const earlier = trail.length + unpaired.length - used;
-  const goal = (i, taken = true) =>
+  // One go on the test rig: a press frame over the belt. A failed go is a rejected part
+  // in the bin beside the rig, a red cross on it; a go not taken yet is the part
+  // still waiting on the belt under the press.
+  const rig = (i, taken = true) =>
     svgEl(
       "svg",
       {
@@ -464,35 +467,19 @@ function renderFailureHistory(trail, runs = []) {
       },
       [
         svgEl("rect", { x: 0, y: 0, width: 180, height: 100, class: "rig-floor" }),
-        svgEl("path", { d: "M20 100 V20 H160 V100", class: "rig-frame" }),
-        svgEl("rect", { x: 70, y: 20, width: 40, height: 18, class: "rig-head" }),
-        ...Array.from({ length: 7 }, (_, k) =>
-          svgEl("line", { x1: 20 + k * 20, y1: 20, x2: 20 + k * 20, y2: 100, class: "rig-mesh" }),
-        ),
-        ...Array.from({ length: 4 }, (_, k) =>
-          svgEl("line", { x1: 20, y1: 36 + k * 16, x2: 160, y2: 36 + k * 16, class: "rig-mesh" }),
-        ),
+        svgEl("path", { d: "M8 84 H130 M8 92 H130", class: "rig-belt" }),
+        svgEl("path", { d: "M30 84 V12 H112 V84", class: "rig-frame" }),
+        svgEl("rect", { x: 67, y: 12, width: 8, height: 22, class: "rig-head" }),
+        svgEl("rect", { x: 55, y: 34, width: 32, height: 12, class: "rig-head" }),
+        svgEl("path", { d: "M140 62 V92 H174 V62", class: "rig-frame" }),
         taken
-          ? // A reject: the part thrown off the rig, a cross on it (position varies by attempt).
-            svgEl(
-              "g",
-              { transform: `translate(${[150, 30, 160][i % 3]} ${[16, 14, 70][i % 3]})` },
-              [
-                svgEl("rect", {
-                  x: -11,
-                  y: -11,
-                  width: 22,
-                  height: 22,
-                  rx: 2,
-                  class: "rig-part",
-                }),
-                svgEl("path", { d: "M-9 -9 L9 9 M9 -9 L-9 9", class: "rig-x" }),
-              ],
-            )
-          : // Not taken: the part still waiting under the press.
-            svgEl("rect", {
-              x: 81,
-              y: 78,
+          ? svgEl("g", { transform: `translate(${[152, 162, 157][i % 3]} 79)` }, [
+              svgEl("rect", { x: -9, y: -9, width: 18, height: 18, rx: 2, class: "rig-part" }),
+              svgEl("path", { d: "M-7 -7 L7 7 M7 -7 L-7 7", class: "rig-x" }),
+            ])
+          : svgEl("rect", {
+              x: 62,
+              y: 66,
               width: 18,
               height: 18,
               rx: 2,
@@ -524,7 +511,7 @@ function renderFailureHistory(trail, runs = []) {
       "ol",
       { class: "failure-trail" },
       // ONE children array: el() takes a single children argument, so rows passed as
-      // further arguments were dropped (the "not taken" kicks never showed).
+      // further arguments were dropped (the "not taken" goes never showed).
       [
         ...trail.map((a, i) => {
           const mx =
@@ -533,7 +520,7 @@ function renderFailureHistory(trail, runs = []) {
           // number matches its run's and the rows below it.
           const n = failedAttempt(a) ?? a.attempt;
           return el("li", { class: `failure-attempt${current(a) ? "" : " is-earlier"}` }, [
-            goal(i),
+            rig(i),
             el("div", { class: "failure-attempt-head" }, [
               el("span", { class: "failure-attempt-num" }, `Attempt ${n}${mx}`),
               a.gate ? el("span", { class: "failure-gate" }, `${a.gate} failed`) : null,
@@ -579,10 +566,10 @@ function renderFailureHistory(trail, runs = []) {
             el("p", { class: "dim failure-run-note" }, "No failure recorded for this run."),
           ]),
         ),
-        // The kicks still to come (or never taken, once the runner parked it).
+        // The goes still to come (or never taken, once the runner parked it).
         ...Array.from({ length: Math.max(0, (Number(max) || 0) - used) }, (_, k) =>
-          el("li", { class: "failure-kick-none" }, [
-            goal(used + k, false),
+          el("li", { class: "failure-untaken" }, [
+            rig(used + k, false),
             el("div", { class: "failure-attempt-head" }, [
               el("span", { class: "failure-attempt-num" }, `Attempt ${used + k + 1}/${max}`),
               el("span", { class: "failure-attempt-time" }, "not taken"),

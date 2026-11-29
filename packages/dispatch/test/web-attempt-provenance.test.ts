@@ -167,7 +167,7 @@ describe("web: the attempt history names the model and the CLI", () => {
     expect(later[0]!.querySelector(".attempt-run")?.textContent).toBe(
       "Model stub-served-3 · CLI 4.3.0 (Claude Code)",
     );
-    expect(document.querySelectorAll(".failure-history .failure-kick-none")).toHaveLength(0);
+    expect(document.querySelectorAll(".failure-history .failure-untaken")).toHaveLength(0);
   });
 
   it("shows the model of the attempt that passed after a failed one", async () => {
@@ -195,7 +195,7 @@ describe("web: the attempt history names the model and the CLI", () => {
     expect(card.querySelector(".failure-run")?.textContent).toContain("Attempt 2/2");
     expect(card.querySelector("h2")?.textContent).toContain("2 of 2 used");
     // Both goes were taken: no "not taken" kick is left on the sheet.
-    expect(card.querySelectorAll(".failure-kick-none")).toHaveLength(0);
+    expect(card.querySelectorAll(".failure-untaken")).toHaveLength(0);
   });
 
   it("labels each failure with the attempt that failed, the number its run carries", async () => {
@@ -264,7 +264,7 @@ describe("web: the attempt history names the model and the CLI", () => {
       "Model strong-m-served · CLI 4.3.0 (Claude Code)",
     );
     // Every go is accounted for by a failure: no "not taken" kick, no orphan run row.
-    expect(card.querySelectorAll(".failure-kick-none")).toHaveLength(0);
+    expect(card.querySelectorAll(".failure-untaken")).toHaveLength(0);
     expect(card.querySelectorAll(".failure-run")).toHaveLength(0);
     expect(card.textContent).not.toContain("No failure recorded");
     expect(card.textContent).not.toContain("not taken");
@@ -342,7 +342,7 @@ describe("web: the attempt history names the model and the CLI", () => {
       (n) => n.textContent,
     );
     expect(latest).toEqual(["Attempt 1/3"]);
-    const kicks = [...card.querySelectorAll(".failure-kick-none .failure-attempt-num")].map(
+    const kicks = [...card.querySelectorAll(".failure-untaken .failure-attempt-num")].map(
       (n) => n.textContent,
     );
     expect(kicks).toEqual(["Attempt 2/3", "Attempt 3/3"]);

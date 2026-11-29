@@ -463,10 +463,11 @@
     stroke: var(--paint);
     stroke-width: 2;
   }
-  .rig-mesh {
+  .rig-belt {
+    fill: none;
     stroke: var(--paint);
-    stroke-width: 1;
-    opacity: 0.4;
+    stroke-width: 2;
+    opacity: 0.7;
   }
   .rig-part {
     fill: var(--paint);
@@ -538,7 +539,7 @@
     margin: 0;
     font-size: var(--t12);
   }
-  .failure-kick-none {
+  .failure-untaken {
     display: grid;
     gap: 6px;
     align-content: start;

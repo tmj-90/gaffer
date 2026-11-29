@@ -244,8 +244,9 @@
       gap: var(--s4);
       padding: var(--s4) 0;
     }
+    /* The board sits at the start of the column; the bracket stays centred under it. */
     .err-board {
-      justify-items: start;
+      justify-self: start;
     }
     .err-face {
       min-width: 180px;
@@ -253,10 +254,6 @@
     }
     .err-code {
       font-size: var(--t52);
-    }
-    .err-handle {
-      height: 36px;
-      margin-left: 76px;
     }
     .err-lede {
       font-size: var(--t16);

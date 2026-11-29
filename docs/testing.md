@@ -205,7 +205,8 @@ on every push to `main` and every pull request against it. Nothing runs on a sch
 It runs the checks below on Linux, and the runner suite on macOS too when the push
 touches a path that can behave differently there (`runner/**`, `scripts/**`,
 `.github/**`, the manifests, the lockfile, the Node pin). The one result to read is the
-`CI result` job.
+`CI result` job. "Run workflow" on the Actions tab runs everything by hand, macOS
+included.
 
 Standard hosted runners cost nothing on a public repository. On a private one they use
 the account's Actions minutes, macOS at ten times Linux: to stop every run, delete

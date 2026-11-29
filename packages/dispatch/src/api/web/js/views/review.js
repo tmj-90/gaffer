@@ -137,7 +137,7 @@ async function renderClearDesk(wrap) {
         )
       : "no one on the pitch",
     others.length
-      ? el("a", { href: "#/overview" }, `${others.join(" and ")} on your team sheet`)
+      ? el("a", { href: "#/overview" }, `${others.join(" and ")} under Needs you on the Floor`)
       : null,
     delivered != null ? `${plural(delivered, "ticket")} landed today` : null,
   ].filter(Boolean);

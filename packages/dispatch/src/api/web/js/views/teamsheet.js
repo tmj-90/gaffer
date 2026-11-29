@@ -19,7 +19,7 @@ import { reasonTag, reasonText, ticketRef } from "../status.js";
 import { deliveredBy } from "./review-comments.js";
 import { integrityFlagOf } from "./review-packet.js";
 
-// --- The Team Sheet: what needs you, ranked, each with one real action -------
+// --- Needs you: what waits for a person, ranked, each with one real action ---
 
 /** The verb on each row. Every one is a real button or link (never a decoration). */
 const OWN_VERB = table({
@@ -183,7 +183,7 @@ function decisionTitle(it, f) {
   return (d && d.title) || it.title || it.reason || "Decision";
 }
 
-/** A Team Sheet body longer than this is clamped to four lines behind a More toggle. */
+/** A Needs you card body longer than this is clamped to four lines behind a More toggle. */
 const OWN_CLAMP_CHARS = 220;
 /** The rows the operator opened, by kind and ticket/decision, so a refresh keeps them open. */
 const ownExpanded = new Set();
@@ -270,7 +270,7 @@ function renderOwnedItem(it, i = 0, f = null) {
       title ? el("p", { class: "own-title" }, href ? el("a", { href }, title) : title) : null,
       // A decision's reason IS its question text; the title above is its headline.
       // A long one (an onboarding intake's eight questions) is clamped to four
-      // lines with a More toggle, so the Tactics Board is not pushed down the page.
+      // lines with a More toggle, so one card does not stretch the rail.
       ...ownReason(it, i, reason),
       el("p", { class: "own-meta" }, [
         // Memory records no time a draft started waiting, so its row says none.

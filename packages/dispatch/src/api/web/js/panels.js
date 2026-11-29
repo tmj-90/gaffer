@@ -191,7 +191,7 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
         ? `“${pendingDecisions[0].title}”`
         : "a question is waiting on you",
     action: "Answer",
-    // The team sheet on the Overview is where a decision is answered.
+    // The home's Needs you rail is where a decision is answered.
     href: "#/overview",
   });
   // Stale claims: a lease past expiry is a fault in the squad, not a wait on you.

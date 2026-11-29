@@ -906,10 +906,6 @@
   .sk-hl2 {
     width: 72%;
   }
-  .sk-hl3 {
-    width: 58%;
-    height: 22px !important;
-  }
   .sk-digits {
     color: var(--board-ink-2);
   }

@@ -443,7 +443,7 @@ function hlWork(t, fallback = "A ticket") {
 }
 
 /**
- * The scoreboard's headline: one specific sentence from the queue, every clause a
+ * The production board's headline: one specific sentence from the queue, every clause a
  * link to its object, and the WORK leads, never a ticket number: "5 things need you.
  * ■ Webhook delivery for task events #10 is blocked by a failing test." (the number is the muted
  * reference after the title). With nothing parked the first thing waiting leads
@@ -603,7 +603,7 @@ function matchHeadline(f) {
   } else {
     lead = [el("span", { class: "hl-count hl-calm" }, "Nothing needs you.")];
     // What the squad is on, by the work (the number after it): at most two named. How
-    // many are on the pitch is the scoreboard cell's figure, not repeated here.
+    // many are working is the Agents working counter's figure, not repeated here.
     const on = f.claims
       .filter((c) => c.ticket_number != null)
       .sort((a, b) => a.ticket_number - b.ticket_number);

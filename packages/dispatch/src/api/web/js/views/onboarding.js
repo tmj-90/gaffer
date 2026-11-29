@@ -87,7 +87,7 @@ function openOnboardPicker(repos, presetRepo, opts = {}) {
             intro:
               `${name} is ${has ? "already onboarded: Memory holds its digest and feature inventory" : "already registered, and Memory may already hold its digest"}, ` +
               "and refreshes them itself as agents deliver. Onboarding it again cards the whole repo once more: " +
-              "several minutes and model calls for a larger repo, and a fresh onboarding intake decision on the Team Sheet.",
+              "several minutes and model calls for a larger repo, and a fresh onboarding intake decision under Needs you on the Floor.",
             confirm: `Re-onboard ${name}`,
             onConfirm: go,
           });

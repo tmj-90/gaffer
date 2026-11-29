@@ -47,7 +47,7 @@ Every view is loaded at 375, 390, 768, 1024, 1280, 1440 and 1920px (and the Over
 Review and Floor at 360 and 320px). Each must be no wider than the viewport, keep the header's Search,
 New and Logout controls on screen, render no 24-grid icon wider than 48px, keep the
 Overview's development-flow strip a scrolling flex row, and show the first board
-card / the team sheet above the fold. The Review step also checks that a live
+card / the home's Needs you counter above the fold. The Review step also checks that a live
 refresh never moves the reader's scroll position.
 
 ## Scenario suites

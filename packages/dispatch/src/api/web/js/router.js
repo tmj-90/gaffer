@@ -132,7 +132,7 @@ function mountView(content) {
   for (const child of [...app.children]) disposeView(child);
   clear(app);
   app.appendChild(content);
-  // A view that measures itself (the tactics board, the wage chart) draws once it is in the DOM.
+  // A view that measures itself (the factory scene, the wage chart) draws once it is in the DOM.
   if (typeof content._mounted === "function") {
     try {
       content._mounted();
@@ -304,7 +304,7 @@ async function router() {
       if (!isCurrent()) return; // a stale failure never paints over the new view
       // A 401 is already handled inside api() (the login screen is shown).
       if (e && (e.code === "UNAUTHORIZED" || e.code === "ABORTED")) return;
-      // A view may draw its own failure in its own language (the Overview's dark scoreboard).
+      // A view may draw its own failure in its own language (the home's dark production board).
       if (VIEW_ERROR_PAGES[view]) {
         mountView(VIEW_ERROR_PAGES[view](e));
         return;
@@ -407,7 +407,7 @@ function setDocTitle(view, detail, param) {
 // --- Wiring -----------------------------------------------------------------
 
 /**
- * In-page jumps ("#what-i-own", "#tactics"): scroll to and focus the section
+ * In-page jumps ("#what-i-own", "#fx-stations"): scroll to and focus the section
  * instead of letting the hash router read the fragment as an unknown view (which
  * re-rendered the Overview at the top, so the jump never arrived).
  */

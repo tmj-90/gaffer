@@ -158,7 +158,8 @@ function flagSvg(size, cls, fill) {
         d: FLAG_POLE,
         class: "flag-pole",
         fill: "none",
-        stroke: "var(--flag-edge)",
+        // The pole is the text colour around it, so it shows on paper and on the board.
+        stroke: "currentColor",
         "stroke-width": 1.6,
         "stroke-linecap": "round",
       }),

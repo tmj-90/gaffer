@@ -80,8 +80,8 @@
     --trim-block: light-dark(#95cdeb, #1f4f6b);
     --on-trim-block: light-dark(#0e1726, #eef1f4);
     --on-trim-block-2: light-dark(#1d3a52, #b9d5e7); /* 6.9:1 light, 5.7:1 night */
-    /* The factory's colours as worn on clock cards, the badge and the robots: always the
-       factory's own, even when a role token above falls back to the house value. */
+    /* The factory's colours as worn on clock cards and the badge. A factory colour too
+       close to a status flag falls back to the house value here too (liveryTokens). */
     --livery-1: var(--brand);
     --on-livery-1: var(--on-brand); /* the badge's letters */
     --livery-2: var(--trim);
@@ -117,7 +117,7 @@
        drafts, ochre stores, orange assembly, violet-magenta inspection and
        loading, teal test rig, green despatch, kraft parcels. Status stays with
        the status flags (yellow needs you, red blocked/failed); robots wear the
-       factory's own colours (--livery-1, --livery-2), as clock cards do. Yellow is never a
+       factory's colours through the guarded role tokens. Yellow is never a
        decoration here: the roof sign, the hazard stripes and the lamps are ink,
        steel and neutral, so a yellow mark on the floor always means "needs you".
        The six stage hues are validated in drawing order (drawing, stores,

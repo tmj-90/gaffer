@@ -4,10 +4,10 @@
 // Referee yellow means "needs you", red means blocked or failed, the green means a
 // passed check. A factory colour closer than OKLab 15 (x100, the dataviz palette
 // validator's measure) to any of them, in either colours, would turn identity into
-// status wherever it paints a block, a stripe or a chart. liveryTokens keeps such a
-// colour on the identity tokens (--livery-1, --livery-2: clock cards and the badge) and
-// leaves the role tokens (brand colour and sky: header, blocks, stripe, washes) on the
-// house values; the factory editor says so in one line.
+// status wherever it paints a block, a stripe, a glyph or a chart. liveryTokens leaves
+// both the role tokens (brand colour and trim: header, blocks, stripe, washes) and the
+// identity tokens (--livery-1, --livery-2: clock cards and the badge) on the house
+// values for such a colour; the factory editor says so in one line.
 
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -32,7 +32,7 @@ let kit: Kit;
 
 const HOUSE_CLARET = "#7a1631";
 const HOUSE_SKY = "#95cdeb";
-const DOCS_GOLD = "#f2c14e"; // the docs factory's second colour: 4.6 from the yellow flag
+const DOCS_GOLD = "#f2c14e"; // a gold: 4.6 from the yellow flag
 const RED_KIT = "#d00027";
 const GREEN_KIT = "#00843d";
 const SAFE_BLUE = "#1d4ed8";
@@ -61,33 +61,37 @@ describe("web: factory colours and the status flags", () => {
     expect(kit.okDistance([0, 0, 0], [0, 0, 0])).toBe(0);
   });
 
-  it("the docs factory's gold is the yellow flag: blocks and stripes keep the house trim, clock cards keep the gold", () => {
+  it("a gold second colour is the yellow flag: blocks, stripes, clock cards and the badge keep the house trim", () => {
     const c = kit.flagClash(DOCS_GOLD);
     expect(c?.card).toBe("yellow");
     expect(c?.distance).toBeLessThan(15);
     const t = kit.liveryTokens(HOUSE_CLARET, DOCS_GOLD);
     for (const k of ROLE_SKY) expect(t[k], k).toBeNull();
-    expect(t["--livery-2"]).toBe(DOCS_GOLD);
-    // The clock card's stencil number is still cut in the factory's own second colour.
+    // The clock card band and the badge field are not gold either: no yellow that does
+    // not mean "needs you" (the identity token falls back to the house trim).
+    expect(t["--livery-2"]).toBeNull();
+    // The stencil number is cut in the second colour, now the house trim.
     expect(t["--card-no"]).toBe("var(--livery-2)");
-    // The first colour is fine and still dresses the header.
+    // The first colour is fine and still dresses the header, the clock cards and the badge.
     expect(t["--brand"]).toBe(HOUSE_CLARET);
+    expect(t["--livery-1"]).toBe(HOUSE_CLARET);
     expect(kit.liveryClashNote(HOUSE_CLARET, DOCS_GOLD)).toBe(
-      "Your second colour is close to the yellow flag (needs you), so blocks and stripes use the house second colour; clock cards and the badge keep it.",
+      "Your second colour is close to the yellow flag (needs you), so blocks, stripes, clock cards and the badge use the house second colour.",
     );
   });
 
-  it("a red livery is the red flag: the header and blocks keep the house brand colour, the badge keeps the red", () => {
+  it("a red livery is the red flag: the header, blocks, clock cards and the badge keep the house brand colour", () => {
     expect(kit.flagClash(RED_KIT)?.card).toBe("red");
     const t = kit.liveryTokens(RED_KIT, "#ffffff");
     for (const k of ROLE_CLARET) expect(t[k], k).toBeNull();
-    expect(t["--livery-1"]).toBe(RED_KIT);
-    expect(t["--on-livery-1"]).toBe("#ffffff");
-    expect(t["--card-edge"]).toMatch(/^rgb\(/);
+    // No red badge or red clock card: the identity tokens fall back too.
+    expect(t["--livery-1"]).toBeNull();
+    expect(t["--on-livery-1"]).toBeNull();
+    expect(t["--card-edge"]).toBeNull();
     // White is not a card colour: it still dresses the sky role.
     expect(t["--trim"]).toBe("#ffffff");
     expect(kit.liveryClashNote(RED_KIT, "#ffffff")).toMatch(
-      /^Your first colour is close to the red flag \(blocked or failed\), so the header and blocks use the house first colour/,
+      /^Your first colour is close to the red flag \(blocked or failed\), so the header, blocks, clock cards and the badge use the house first colour\.$/,
     );
   });
 
@@ -95,11 +99,11 @@ describe("web: factory colours and the status flags", () => {
     expect(kit.flagClash(GREEN_KIT)?.card).toBe("ok");
     const asFirst = kit.liveryTokens(GREEN_KIT, null);
     expect(asFirst["--brand"]).toBeNull();
-    expect(asFirst["--livery-1"]).toBe(GREEN_KIT);
+    expect(asFirst["--livery-1"]).toBeNull();
     const asSecond = kit.liveryTokens(null, GREEN_KIT);
     expect(asSecond["--trim"]).toBeNull();
     expect(asSecond["--trim-block"]).toBeNull();
-    expect(asSecond["--livery-2"]).toBe(GREEN_KIT);
+    expect(asSecond["--livery-2"]).toBeNull();
     expect(kit.liveryClashes(GREEN_KIT, GREEN_KIT).map((c) => c.which)).toEqual([
       "primary",
       "secondary",
@@ -284,8 +288,10 @@ describe("web: livery text colours (P1 review follow-ups)", () => {
       "#1d4ed8",
       "#f4f4f4",
     ]) {
-      const on = kit.liveryTokens(first, null)["--on-livery-1"]!;
+      const on = kit.badgeInk(hx(first));
       expect(ratio(parse(on), hx(first)), `${first}: ${on}`).toBeGreaterThanOrEqual(4.5);
+      // The badge wears it wherever the colour is worn (a colour near a flag is not).
+      if (!kit.flagClash(first)) expect(kit.liveryTokens(first, null)["--on-livery-1"]).toBe(on);
     }
   });
 

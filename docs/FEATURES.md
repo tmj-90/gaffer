@@ -221,9 +221,9 @@ waiting for Merge now, and the done lane.*
 
 - **The factory and the crew.** The header badge carries the factory's name and short
   name (`/api/club`); with the full token it opens *Name your factory* (name, badge
-  letters, two colours, with a contrast guard; a colour too close to a status flag keeps
-  to the clock cards and the badge while blocks and stripes use the house colours, and
-  the sheet says so). Every agent is shown by its display name and clock number. The
+  letters, two colours, with a contrast guard; a colour too close to a status flag is not
+  worn: the header, blocks, stripes, clock cards and the badge use the house colour
+  instead, and the sheet says so). Every agent is shown by its display name and clock number. The
   **Crew** page (`#/crew`; the old `#/squad` link lands there) renames an agent in
   place; a taken clock number is refused with the holder's name.
 - **Read-only access.** A read-scoped token (Settings → Access,

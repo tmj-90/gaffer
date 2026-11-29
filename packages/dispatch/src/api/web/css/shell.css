@@ -15,7 +15,7 @@
   /* --- the header: a steel girder with rivets along both flanges ----------
      The header's parts were drawn on the factory block; inside the girder the
      block's role tokens point at the steel, so every part keeps its contrast.
-     The badge keeps the factory's own colours (--livery-1 is resolved on :root). */
+     The badge wears the factory's guarded colours (--livery-1 is resolved on :root). */
   .appbar {
     position: relative;
     z-index: 40;

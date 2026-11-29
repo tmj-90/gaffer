@@ -136,15 +136,15 @@ function liveryClashNote(primary, secondary) {
   if (!clashes.length) return "";
   const ord = { primary: "first", secondary: "second" };
   const house = {
-    primary: "the header and blocks use the house first colour",
-    secondary: "blocks and stripes use the house second colour",
+    primary: "the header, blocks, clock cards and the badge use the house first colour",
+    secondary: "blocks, stripes, clock cards and the badge use the house second colour",
   };
   if (clashes.length === 2) {
     const cards = [...new Set(clashes.map((c) => c.words))].join(" and ");
-    return `Both colours are close to ${cards}, so the header, blocks and stripes use the house colours; clock cards and the badge keep yours.`;
+    return `Both colours are close to ${cards}, so the header, blocks, stripes, clock cards and the badge use the house colours.`;
   }
   const c = clashes[0];
-  return `Your ${ord[c.which]} colour is close to ${c.words}, so ${house[c.which]}; clock cards and the badge keep it.`;
+  return `Your ${ord[c.which]} colour is close to ${c.words}, so ${house[c.which]}.`;
 }
 /** The house brand colour as text, day and night (tokens.css --brand-ink). */
 const HOUSE_INK_DAY = [122, 22, 49];
@@ -183,11 +183,11 @@ function blockGround(bg) {
 /**
  * The colours tokens for a factory's colours: { token: value } (null = the house value).
  * Applied to :root for the whole app, or to one element for a live preview.
- * The role tokens (brand colour and trim: the header, blocks, stripe, washes) take a factory
- * colour only when it is at least LIVERY_CLASH from every status flag; a colour
- * that is too close stays on the identity tokens (--livery-1, --livery-2: clock cards, the
- * badge) and the roles keep the house values. Charts never read the colours
- * (--viz-* in tokens.css).
+ * Every token (the roles: brand colour and trim for the header, blocks, stripe, washes;
+ * and the identity tokens --livery-1, --livery-2 for clock cards and the badge) takes a
+ * factory colour only when it is at least LIVERY_CLASH from every status flag; a colour
+ * that is too close is not worn anywhere and the house values stand, so yellow and red
+ * keep their meaning on every glyph. Charts never read the colours (--viz-* in tokens.css).
  */
 function liveryTokens(primary, secondary) {
   const P0 = hexRgb(primary);
@@ -213,12 +213,12 @@ function liveryTokens(primary, secondary) {
     "--on-trim-block": null,
     "--on-trim-block-2": null,
   };
-  if (P0) {
+  if (P) {
     out["--livery-1"] = primary;
-    out["--on-livery-1"] = badgeInk(P0);
-    out["--card-edge"] = rgbCss(mixRgb(P0, [0, 0, 0], 0.55));
+    out["--on-livery-1"] = badgeInk(P);
+    out["--card-edge"] = rgbCss(mixRgb(P, [0, 0, 0], 0.55));
   }
-  if (S0) out["--livery-2"] = secondary;
+  if (S) out["--livery-2"] = secondary;
   if (P) {
     const t = inkOn(P);
     out["--brand"] = primary;
@@ -259,11 +259,11 @@ function liveryTokens(primary, secondary) {
     out["--on-trim-block"] = `light-dark(${rgbCss(b.on)}, ${rgbCss(d.on)})`;
     out["--on-trim-block-2"] = `light-dark(${rgbCss(b.quiet)}, ${rgbCss(d.quiet)})`;
   }
-  if (P0 || S0) {
+  if (P || S) {
     // The stencil number is cut in the second colour: on a clock card of a close colour it
-    // takes the clock card's text colour instead. Clock cards always wear the factory's colours.
-    const p = P0 || RGB_HOUSE_BRAND;
-    const s2 = S0 || RGB_HOUSE_TRIM;
+    // takes the clock card's text colour instead. A colour that falls back is the house one.
+    const p = P || RGB_HOUSE_BRAND;
+    const s2 = S || RGB_HOUSE_TRIM;
     out["--card-no"] =
       contrastRatio(p, s2) < 3
         ? inkOn(p).light

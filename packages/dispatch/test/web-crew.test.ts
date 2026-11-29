@@ -233,7 +233,7 @@ describe("web: the factory and the crew", () => {
     expect(root.getPropertyValue("--on-brand")).toBe("var(--counter-ink)");
   });
 
-  it("a colour too close to a status flag keeps to clock cards and the badge, and the editor says why", async () => {
+  it("a colour too close to a status flag is worn nowhere, clock cards and the badge included, and the editor says why", async () => {
     stubFetch("full");
     await mountShell("#/crew");
     await boot();
@@ -242,13 +242,13 @@ describe("web: the factory and the crew", () => {
     const sheet = await until(() => document.querySelector(".sheet.open"));
     const clash = sheet.querySelector<HTMLElement>(".factory-clash")!;
     expect(clash.textContent).toBe("");
-    // The docs factory's gold: 4.6 from the yellow flag ("needs you").
+    // A gold: 4.6 from the yellow flag ("needs you").
     const sec = sheet.querySelectorAll<HTMLInputElement>("input.factory-colour-in")[1]!;
     sec.value = "#f2c14e";
     sec.dispatchEvent(new Event("input"));
     const preview = sheet.querySelector<HTMLElement>(".factory-preview")!;
-    // The badge and clock cards wear the gold; the header stripe and sky blocks keep the house sky.
-    expect(preview.style.getPropertyValue("--livery-2")).toBe("#f2c14e");
+    // Neither the badge and clock cards nor the header stripe and blocks wear the gold.
+    expect(preview.style.getPropertyValue("--livery-2")).not.toBe("#f2c14e");
     expect(preview.style.getPropertyValue("--trim")).not.toBe("#f2c14e");
     expect(preview.style.getPropertyValue("--trim-block")).not.toContain("#f2c14e");
     expect(clash.textContent).toMatch(/second colour is close to the yellow flag/);
@@ -257,6 +257,7 @@ describe("web: the factory and the crew", () => {
     sec.value = "#ffffff";
     sec.dispatchEvent(new Event("input"));
     expect(preview.style.getPropertyValue("--trim")).toBe("#ffffff");
+    expect(preview.style.getPropertyValue("--livery-2")).toBe("#ffffff");
     expect(clash.textContent).toBe("");
   });
 

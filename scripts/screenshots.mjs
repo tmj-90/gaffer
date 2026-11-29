@@ -792,7 +792,9 @@ async function handOnce() {
     name: "TaskFlow Works",
     short_name: "TFW",
     kit_primary: "#1f4e79",
-    kit_secondary: "#f2c14e",
+    // A light steel, not gold: the pictures spend yellow only on "needs you". The
+    // clash guard for a gold or red colour is pinned in web-livery-colours.test.ts.
+    kit_secondary: "#e8eef3",
   });
 
   // The crew: the runner's own agents get names, and three more agents hold claims.

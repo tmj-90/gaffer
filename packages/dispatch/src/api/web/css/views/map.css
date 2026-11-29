@@ -268,7 +268,7 @@
     color: var(--on-brand);
     border-color: var(--on-brand-2);
   }
-  /* an epic: a sky title block */
+  /* an epic: a trim title block */
   .scope-gnode.type-epic .sg-top {
     margin: -10px -12px 0;
     padding: 8px 12px 6px;

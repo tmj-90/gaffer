@@ -4,7 +4,7 @@
 import { paintBrand } from "./chrome.js";
 import { crew } from "./roster.js";
 
-// The colours: the factory's colours drive the brand colour/sky tokens. Contrast is guarded:
+// The colours: the factory's colours drive the brand colour/trim tokens. Contrast is guarded:
 // a colours too light for white text flips the text on it to ink, the clock card number
 // stays readable on the clock card, and brand colour-as-text is darkened (or lightened on
 // the night colours) until it reads on paper.
@@ -99,7 +99,7 @@ const FLAGS = [
 ];
 /**
  * The card a colour is too close to ({ card, words, distance }), or null. The house
- * colours' own two colours are the fallback and never flagged (the house sky sits 12.7
+ * colours' own two colours are the fallback and never flagged (the house trim sits 12.7
  * from the night pass green, where it is only a stripe and a collar; its night
  * block is the deep --trim-block).
  */
@@ -183,7 +183,7 @@ function blockGround(bg) {
 /**
  * The colours tokens for a factory's colours: { token: value } (null = the house value).
  * Applied to :root for the whole app, or to one element for a live preview.
- * The role tokens (brand colour and sky: the header, blocks, stripe, washes) take a factory
+ * The role tokens (brand colour and trim: the header, blocks, stripe, washes) take a factory
  * colour only when it is at least LIVERY_CLASH from every status flag; a colour
  * that is too close stays on the identity tokens (--livery-1, --livery-2: clock cards, the
  * badge) and the roles keep the house values. Charts never read the colours
@@ -225,7 +225,7 @@ function liveryTokens(primary, secondary) {
     out["--on-brand"] = t.light ? null : "var(--counter-ink)";
     out["--on-brand-2"] = rgbCss(t.quiet);
     // Brand colour as text (ticket numbers, ranks) sits on paper, the zebra paper-2 and the
-    // selected-row sky wash: it reads at 4.5:1 on every one of them, in each theme.
+    // selected-row trim wash: it reads at 4.5:1 on every one of them, in each theme.
     const wash = S ? mixRgb(RGB_WHITE, S, 0.2) : RGB_HOUSE_WASH;
     const washDark = S ? mixRgb(RGB_PAPER_DARK, S, 0.1) : RGB_HOUSE_WASH_DARK;
     // A stepped ink can land near a status flag although the factory colour does not
@@ -247,8 +247,8 @@ function liveryTokens(primary, secondary) {
     out["--trim-on-board"] = RGB_BOARDS.every((g) => contrastRatio(S, g) >= 4.5)
       ? "var(--trim)"
       : "var(--board-ink-2)";
-    // A sky block is chosen for each theme: the factory colour on the day theme, a deep
-    // step of it under floodlights (as the house sky's block is), each with its text
+    // A trim block is chosen for each theme: the factory colour on the day theme, a deep
+    // step of it at night (as the house trim's block is), each with its text
     // at 4.5:1 or better.
     const day = blockGround(S);
     const dark = blockGround(mixRgb(S, RGB_PAPER_DARK, 0.62));

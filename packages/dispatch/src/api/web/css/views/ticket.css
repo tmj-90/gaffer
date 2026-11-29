@@ -37,7 +37,7 @@
     stroke-width: 2;
   }
   /* the glyph is knocked out of the card: paper-white in the day theme, the
-     board's dark under floodlights (the comp's --glyph-knock) */
+     board's dark at night (the comp's --glyph-knock) */
   .flag-card-glyph {
     fill: var(--glyph-knock);
   }

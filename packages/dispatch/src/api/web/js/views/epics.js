@@ -407,7 +407,7 @@ function epicTable(epicRows) {
 }
 
 /**
- * One epic: a reference panel. The sky block carries its name and how far it
+ * One epic: a reference panel. The trim block carries its name and how far it
  * has got (a red flag when a ticket holds it); then what holds it and the one
  * thing to do about it, the brief, the spec it is played to, the stages (every
  * ticket, round by round, joined by bracket lines), and the next up.

@@ -281,7 +281,7 @@ function clockNo(name) {
   return m ? m[1].slice(-2).padStart(2, "0") : "";
 }
 /**
- * An agent: the factory clock card (brand colour, sky chevron + collar) with its stencil number.
+ * An agent: its clock card (the first colour, a band in the second, the punch slot) with its stencil number.
  * `no` is the number it wears (its crew shirt_number, see agentWho); without one
  * it falls back to the trailing digits of `name` (crew-delivery-02 wears 02).
  */

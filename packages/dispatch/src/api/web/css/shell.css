@@ -121,7 +121,7 @@
     flex: 1 1 auto;
     min-width: 0;
     /* Clip sideways only: the active tab's bar hangs 6px below the rail, over the
-       sky stripe, and must not be cut off (overflow: hidden clipped it away). */
+       trim stripe, and must not be cut off (overflow: hidden clipped it away). */
     overflow-x: clip;
     overflow-y: visible;
   }

@@ -1,12 +1,12 @@
 /* ===========================================================================
-   Gaffer · the shift — design tokens (one set, both themes)
-   The gaffer is the manager; the factory is the factory on the shift.
+   Gaffer · the factory — design tokens (one set, both themes)
+   The gaffer is the foreman; the dashboard is the factory on its shift.
    Colour vocabularies never overlap:
-     factory colours (brand colour + sky) ........ identity only: header, badge, clock cards, blocks
+     factory colours (brand + trim) ........ identity only: header, badge, clock cards, blocks
                                        (a factory colour within OKLab 15 of a inspection
                                        card never reaches a block, a stripe or a chart:
                                        see liveryTokens in js/livery.js)
-     chart marks (--viz-*) .......... data only, never the colours, never a card colour
+     chart marks (--viz-*) .......... data only, never the colours, never a flag colour
      status flags (yellow, red) .. status only: needs-you / blocked-or-failed,
                                        always paired with a glyph shape and a word
      deck greys ................... the ground of drawings only, never text/state
@@ -69,14 +69,14 @@
     --brand-ink: light-dark(#7a1631, #e8b4c4); /* brand colour used AS text */
     --on-brand: #ffffff;
     --on-brand-2: #f3d9e1; /* secondary text on brand colour (≥ 7:1) */
-    --trim: #95cdeb; /* chevron, collar, the stripe under the header */
+    --trim: #95cdeb; /* the stripe under the header, the clock card band */
     --on-trim: #0e1726;
-    --on-trim-2: #1d3a52; /* secondary text on sky (6.9:1) */
+    --on-trim-2: #1d3a52; /* secondary text on trim (6.9:1) */
     --trim-wash: light-dark(#ddeff9, #1e3442); /* selected / hover wash */
     --card-no: var(--livery-2); /* the stencil number on a clock card */
     --trim-on-board: var(--trim); /* the second colour as text on the scoreboard */
-    /* A sky block's area: chosen for each theme, not the light sky flipped. The
-       night block is a deep sky so it does not glare on the dark page. */
+    /* A trim block's area: chosen for each theme, not the light trim flipped. The
+       night block is a deep step of the trim so it does not glare on the dark page. */
     --trim-block: light-dark(#95cdeb, #1f4f6b);
     --on-trim-block: light-dark(#0e1726, #eef1f4);
     --on-trim-block-2: light-dark(#1d3a52, #b9d5e7); /* 6.9:1 light, 5.7:1 night */
@@ -86,8 +86,8 @@
     --on-livery-1: var(--on-brand); /* the badge's letters */
     --livery-2: var(--trim);
     /* The factory's own colours (GET /api/club kit_primary / kit_secondary) overrides the
-       brand colour and sky tokens on :root from app.js (liveryTokens), contrast-guarded and
-       kept off blocks, stripe and charts when it is too close to a card colour. */
+       brand colour and trim tokens on :root from app.js (liveryTokens), contrast-guarded and
+       kept off blocks, stripes and charts when it is too close to a flag colour. */
 
     /* --- the scoreboard: always dark, both themes --------------------------- */
     --board: light-dark(#111318, #0e1015);
@@ -257,7 +257,7 @@
     --r: 2px; /* rows, cards, buttons: printed matter */
     --r-round: 999px; /* counter and glyphs only */
     --counter-shadow: 0 2px 0 rgb(14 23 38 / 0.18); /* a physical counter; nothing else */
-    /* The reference panels-page frame: ink on the day theme; a mid grey under floodlights,
+    /* The reference-panel frame: ink on the day theme; a mid grey at night,
        where an ink frame would be a near-white 2px line round every card. */
     --frame-ink: light-dark(var(--ink), #687185);
     --frame: 2px solid var(--frame-ink);

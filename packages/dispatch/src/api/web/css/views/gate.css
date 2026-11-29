@@ -15,7 +15,7 @@
     background: var(--brand);
   }
   .login-shell::before {
-    /* The sky stripe the factory header wears. */
+    /* The trim stripe the factory header wears. */
     content: "";
     position: absolute;
     inset: 0 0 auto;

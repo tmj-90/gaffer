@@ -477,7 +477,7 @@ function wontDoReopen(card) {
 
 /**
  * Make a column a HTML5 drop target. While a movable card is dragging, columns
- * that can legally accept it light up (sky edge); columns that can't show a
+ * that can legally accept it light up (trim edge); columns that can't show a
  * not-allowed cursor and never accept the drop.
  */
 function wireColumnDropZone(section, column) {

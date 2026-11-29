@@ -151,7 +151,7 @@
   .board-col-count {
     font: 800 var(--t34) / 1 var(--f-display);
   }
-  /* The two lanes that call for the gaffer carry their card colour under the head. */
+  /* The two lanes that call for the gaffer carry their flag colour under the head. */
   .col-blocked .board-col-head {
     box-shadow: inset 0 -4px 0 var(--red);
   }

@@ -192,7 +192,7 @@
   .review-card-actions .btn.danger {
     margin-left: auto;
   }
-  /* After Approve: a sky-wash band across the foot of the block says where the
+  /* After Approve: a trim-wash band across the foot of the block says where the
      change went; the next change is its own link, never an automatic move. */
   .rv-done:not([hidden]) {
     display: flex;

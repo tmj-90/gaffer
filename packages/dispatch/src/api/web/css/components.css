@@ -312,7 +312,7 @@
   .badge.st.status-draft {
     color: var(--ink-2);
   }
-  /* Risk: outlined condensed caps; high/critical carry weight, never a card colour. */
+  /* Risk: outlined condensed caps; high/critical carry weight, never a flag colour. */
   .risk,
   .badge.risk-low,
   .badge.risk-medium,
@@ -360,7 +360,7 @@
   .yflag {
     flex: none;
   }
-  /* Repo colours clock card (pattern = identity) and agent clock card (brand colour + sky). */
+  /* Repo crate (its pattern is its identity) and agent clock card (brand + trim). */
   .crate {
     flex: none;
     color: var(--ink);
@@ -492,7 +492,7 @@
     box-shadow: 0 0 0 4px var(--yellow);
   }
   /* Section header: Big Shoulders caps + a condensed count. In a .card it
-     can carry a livery-colour block (brand colour / sky / ink / red) via panelHead's colours. */
+     can carry a livery-colour block (brand colour / trim / ink / red) via panelHead's colours. */
   .panel-head {
     display: flex;
     align-items: baseline;
@@ -563,7 +563,7 @@
     color: inherit;
   }
   /* Secondary ink on a colours block comes from that colours' own token (never --ink-2,
-     which is tuned for paper and vanishes on sky or the board). */
+     which is tuned for paper and vanishes on trim or the board). */
   .panel-head.block .panel-aux,
   .panel-head.block .panel-link,
   .panel-head.block .panel-title > .count {
@@ -1391,7 +1391,7 @@
     display: none;
   }
   /* The sheet's head is a colours block, like the panels' and the factory header: brand colour
-     with the sky stripe under it, so an overlay speaks the same the shift voice. */
+     with the trim stripe under it, so an overlay speaks the same voice. */
   .sheet-head {
     display: flex;
     justify-content: space-between;

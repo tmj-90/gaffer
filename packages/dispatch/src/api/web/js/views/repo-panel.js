@@ -5,7 +5,7 @@ import { api } from "../api.js";
 import { emptyState, meter, panelHead } from "../components.js";
 import { clear, el, field } from "../dom.js";
 import { pct } from "../format.js";
-import { badge, kitShirt } from "../icons.js";
+import { badge, repoCrate } from "../icons.js";
 import { closeSheet } from "../sheet.js";
 import { actionSheet, reasonSheet } from "../sheets.js";
 import { accessBadge, repoLink } from "../status.js";
@@ -28,7 +28,7 @@ const REPO_GROUPS = [
 ];
 
 /**
- * The boundary editor: the grounds this ticket may play on — which repos it may
+ * The boundary editor: the areas this ticket may play on — which repos it may
  * write, read or test. Suggestions are not a boundary until confirmed. Once the
  * ticket is merged the boundary is its record and reads only (no controls).
  */
@@ -223,7 +223,7 @@ function renderRepoGroup(
       el("div", { class: "repo-row" }, [
         el("div", { class: "repo-row-main" }, [
           el("div", { class: "repo-row-head" }, [
-            kitShirt(r.name || r.id, 22),
+            repoCrate(r.name || r.id, 22),
             repoLink(r, { className: "assoc-name" }),
             isSuggested
               ? badge("suggested", "relation-suggested")
@@ -266,7 +266,7 @@ function renderSuggestionGroup(ticketId, suggestions, reload) {
       el("div", { class: "repo-row" }, [
         el("div", { class: "repo-row-main" }, [
           el("div", { class: "repo-row-head" }, [
-            kitShirt(name, 22),
+            repoCrate(name, 22),
             el("span", { class: "assoc-name plain" }, name),
             badge("suggested", "relation-suggested"),
             accessBadge(access),

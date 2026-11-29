@@ -218,7 +218,7 @@ function makeContext(name, repo) {
       (res) => res.url().endsWith("/api/settings") && res.request().method() === "POST",
       { timeout: 15000 },
     );
-    await pg.locator('.boot-save button[type="submit"]').click();
+    await pg.locator('.ctl-save button[type="submit"]').click();
     const res = await resP;
     let body = {};
     try {

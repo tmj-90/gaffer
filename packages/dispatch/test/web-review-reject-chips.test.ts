@@ -100,7 +100,7 @@ function buttonByText(text: string): HTMLButtonElement | undefined {
 function rejectDialog(): HTMLElement | null {
   return document.querySelector(".reject-dialog");
 }
-// The reason form now lives in the shared sheet (Match Day review): Send back confirms
+// The reason form now lives in the shared sheet (the shift review): Send back confirms
 // with a primary "Send back", Won't do with a danger "Won't do", so the hook is the
 // submit's own class rather than `.btn.danger`.
 function submitButton(): HTMLButtonElement | null {

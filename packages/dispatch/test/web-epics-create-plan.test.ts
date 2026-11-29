@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 //
-// Match Day: the season (Epics) and the Plan-a-build page (#/create).
+// the shift: the epics (Epics) and the Plan-a-build page (#/create).
 //  - The acceptance ticket is always the Final, even when its dependency depth
-//    would put it in an earlier round; a held campaign says so with the one action.
+//    would put it in an earlier round; a held epic says so with the one action.
 //  - #/create hosts the same Plan-a-build panel inline (not a modal), beside the
 //    one-ticket form, and gives it back to its sheet when the operator leaves.
 
@@ -114,7 +114,7 @@ describe("web: Match Day season and Plan-a-build page", () => {
     expect(final).not.toBeNull();
     expect(final!.querySelector(".ep-round-name")?.textContent).toBe("Final stage");
     expect(final!.querySelector(".dag-node")?.textContent).toContain("#3");
-    // #2 holds the campaign: a red card in the block, and Unblock on the page.
+    // #2 holds the epic: a red flag in the block, and Unblock on the page.
     expect(document.querySelector(".epic-card .ep-flag")?.textContent).toContain("Held");
     const unblock = Array.from(document.querySelectorAll("button")).find(
       (b) => b.textContent === "Unblock #2…",
@@ -124,7 +124,7 @@ describe("web: Match Day season and Plan-a-build page", () => {
     expect(document.querySelector(".dag-node .dn-num .tref")?.className).toBe("tref tref-s");
     // One ticket card per ticket (the phone layout no longer duplicates them).
     expect(document.querySelectorAll(".dag-node").length).toBe(5);
-    // Next fixture: only a ready ticket whose dependencies are all done. #4 is
+    // Next up: only a ready ticket whose dependencies are all done. #4 is
     // ready but waits on the held #2, so naming it would contradict its own card.
     const next = document.querySelector(".epic-next")?.textContent || "";
     expect(next).toContain("#5 Remind the shopper");
@@ -176,7 +176,7 @@ describe("web: Match Day season and Plan-a-build page", () => {
     expect(back.getAttribute("role")).toBe("dialog");
     expect(back.classList.contains("pb-inline")).toBe(false);
 
-    // And the season's Plan a build opens it as the sheet again.
+    // And the epics's Plan a build opens it as the sheet again.
     const trigger = Array.from(document.querySelectorAll(".view-head button")).find((b) =>
       (b.textContent || "").includes("Plan a build"),
     ) as HTMLButtonElement;
@@ -190,7 +190,7 @@ describe("web: Match Day season and Plan-a-build page", () => {
     const mod = await import(
       `${pathToFileURL(path.join(path.dirname(APP_JS), "js/views/epics.js")).href}?t=${Date.now()}`
     );
-    const season = (id: string, name: string, done: number, n: number) => ({
+    const epic = (id: string, name: string, done: number, n: number) => ({
       epic: { id, name },
       members: Array.from({ length: n }, (_, i) => ({ id: `${id}-${i}`, number: i + 1 })),
       byPhase: new Map(),
@@ -205,12 +205,12 @@ describe("web: Match Day season and Plan-a-build page", () => {
       won: false,
     });
     const long = "Due dates and reminders for every shared list in the household";
-    const card = mod.seasonTable([season("e1", long, 3, 6), season("e2", "Labels", 0, 0)]);
+    const card = mod.epicTable([epic("e1", long, 3, 6), epic("e2", "Labels", 0, 0)]);
     const table = card.querySelector("table.data-table")!;
     expect(table).not.toBeNull();
     expect(table.querySelector("caption")?.textContent).toMatch(/epic/i);
     const nums = [...table.querySelectorAll("tbody td.dt-num")].map((n) => n.textContent);
-    // "3 of 6" with its count; a campaign with no tickets is a dash with the reason.
+    // "3 of 6" with its count; an epic with no tickets is a dash with the reason.
     expect(nums[0]).toBe("3 of 6");
     expect(table.querySelectorAll("tbody td.dt-num .dt-missing")).toHaveLength(1);
     // The whole name is the row head's text: nothing cuts it.
@@ -220,9 +220,9 @@ describe("web: Match Day season and Plan-a-build page", () => {
       "utf8",
     );
     expect(css).not.toMatch(/ep-t-name[^{]*\{[^}]*text-overflow: ellipsis/);
-    // The shared table's row head is nowrap; the campaign name opts back into wrapping,
+    // The shared table's row head is nowrap; the epic name opts back into wrapping,
     // or a long name ran past a phone's stacked card and was cut by its scroll box.
-    const nameRule = /\.ep-season \.ep-t-name \{([^}]*)\}/.exec(css)![1]!;
+    const nameRule = /\.ep-all \.ep-t-name \{([^}]*)\}/.exec(css)![1]!;
     expect(nameRule).toMatch(/white-space:\s*normal/);
     // On a phone a draw card's long status wraps under its number, inside its lane.
     const phone = css.slice(css.indexOf("@media (max-width: 760px)"));

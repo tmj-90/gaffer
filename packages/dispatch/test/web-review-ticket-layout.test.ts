@@ -7,12 +7,12 @@
 //    the real top). At most two block heads, one primary button, sections on level 2.
 //  - the verdict row: each cell a label, a verdictMark with one word and the detail
 //    behind a disclosure; a fixed column count; no side stripes in review.css.
-//  - one ticket head on both pages (title first, meta under it), the yellow card only
+//  - one ticket head on both pages (title first, meta under it), the yellow flag only
 //    when the ticket waits on you.
 //  - the numbers carry their reference: "typical $X" beside the packet's cost, the queue
 //    wait before a person opens a change, the factory median beside a done ticket's time.
 //  - Must fix wears the needs treatment, the anchor tag is a neutral chip, a known agent
-//    wears its shirt, a rework reason code reads in words.
+//    wears its clock card, a rework reason code reads in words.
 //  - on a phone the three sign-off actions ride in a fixed bar above the tab bar.
 
 import { readFileSync } from "node:fs";
@@ -425,7 +425,7 @@ describe("web: Review leads with the decision", () => {
     expect(head.firstElementChild?.textContent).toBe("Clear done tasks");
     expect(head.querySelector(".th-meta .tref")?.textContent).toBe("#9");
     expect(head.querySelector(".th-meta .badge.st")?.textContent).toContain("In review");
-    expect(head.querySelector(".th-mark .ycard")).toBeTruthy();
+    expect(head.querySelector(".th-mark .yflag")).toBeTruthy();
     // What was asked is a plain quote block, inside the head.
     expect(head.querySelector(".rv-intent blockquote .rv-intent-t")?.textContent).toBe(
       "Users can clear every done task in one click.",
@@ -438,7 +438,7 @@ describe("web: Review leads with the decision", () => {
     const must = app().querySelector('.rc-item[data-comment-id="c1"]')!;
     const sev = must.querySelector(".rc-sev-must")!;
     expect(sev.classList.contains("needs")).toBe(true);
-    expect(sev.querySelector(".ycard")).toBeTruthy();
+    expect(sev.querySelector(".yflag")).toBeTruthy();
     expect(sev.textContent).toBe("Must fix");
     const anchor = must.querySelector(".rc-anchor")!;
     expect(anchor.classList.contains("info")).toBe(true);
@@ -495,8 +495,8 @@ describe("web: the ticket page's head and numbers", () => {
     expect(head.firstElementChild?.textContent).toBe("Clear done tasks");
     expect(head.querySelector(".th-meta .tref")?.textContent).toBe("#9");
     expect(head.querySelector(".th-meta .prio")?.textContent).toBe("P1");
-    expect(head.querySelector(".th-mark .ycard")).toBeTruthy();
-    expect(app().querySelector(".ref-card")).toBeNull();
+    expect(head.querySelector(".th-mark .yflag")).toBeTruthy();
+    expect(app().querySelector(".flag-card")).toBeNull();
 
     vi.resetModules();
     await open({ status: "in_progress" });

@@ -121,7 +121,7 @@ describe("web: Review refresh only re-reads a changed queue", () => {
   it("skips the per-ticket reads and keeps the DOM when nothing changed", async () => {
     await import(`${pathToFileURL(APP_JS).href}?t=${Date.now()}-${Math.random()}`);
     await settle();
-    // Match Day: Review shows ONE change per page (#/review opens the first in the
+    // the shift: Review shows ONE change per page (#/review opens the first in the
     // queue), so a first paint reads one ticket's detail and one diff, not N.
     // Count distinct tickets, not requests: on a slow runner the boot's route
     // render and the first live refresh can both read the SAME ticket once.

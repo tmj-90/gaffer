@@ -1,10 +1,10 @@
-/* Health — the physio's room: the fitness numbers on one strip (degraded
-   first), then each source as a league table of bars. All-OK reads quietly. */
+/* Health — the maintenance room: the fitness numbers on one strip (degraded
+   first), then each source as an output table of bars. All-OK reads quietly. */
 
 @layer views {
-  /* The physio board: the verdict sentence, then the four measures as its strip, four
+  /* The maintenance board: the verdict sentence, then the four measures as its strip, four
      tiles of one size, and the event log as small print. */
-  .physio-board .scoreboard-in {
+  .maint-board .scoreboard-in {
     grid-template-columns: minmax(0, 1fr);
   }
   .measures-board {
@@ -34,18 +34,18 @@
   .measure-strip .mt-note {
     max-width: none;
   }
-  .physio-small {
+  .maint-small {
     display: flex;
     justify-content: flex-end;
   }
-  .physio-small .view-hero-status {
+  .maint-small .view-hero-status {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     margin: 0;
     font: 600 var(--t14) / 1.3 var(--f-text);
   }
-  .physio-board.is-broken .physio-small .view-hero-status {
+  .maint-board.is-broken .maint-small .view-hero-status {
     font-weight: 800;
   }
   @media (760px < width <= 1180px) {
@@ -70,37 +70,37 @@
     .measure-strip > .measure-tile + .measure-tile {
       border-top: 2px solid var(--board-rule);
     }
-    .physio-small {
+    .maint-small {
       justify-content: flex-start;
     }
   }
   /* what is on the table, each clause a link to where it is treated */
-  .physio-board .hl-clauses {
+  .maint-board .hl-clauses {
     margin-top: 14px;
     font: 700 var(--t26) / 1.25 var(--f-display);
     color: var(--board-ink-2);
     max-width: 60ch;
   }
-  .physio-board .hl-clauses a {
+  .maint-board .hl-clauses a {
     color: var(--board-ink);
     text-decoration-color: var(--yellow);
     text-decoration-thickness: 2px;
     text-underline-offset: 4px;
   }
-  .physio-board .hl-clauses a[href*="blocked"] {
+  .maint-board .hl-clauses a[href*="blocked"] {
     text-decoration-color: var(--red);
   }
-  .physio-board .hl-clauses a.is-critical,
-  .physio-board .hl-clauses a.is-fault,
-  .physio-board .hl-clauses a.is-injury {
+  .maint-board .hl-clauses a.is-critical,
+  .maint-board .hl-clauses a.is-fault,
+  .maint-board .hl-clauses a.is-breakdown {
     text-decoration-color: var(--red);
   }
-  .physio-board .hl-clauses a.is-held {
+  .maint-board .hl-clauses a.is-held {
     text-decoration-color: var(--board-ink-2);
     text-decoration-style: dotted;
   }
-  /* Programme pages in rows: a row's pages share one height, and in a stacked
-     column the last page (the phases of play, or the wage bill) takes the slack,
+  /* Reference panels pages in rows: a row's pages share one height, and in a stacked
+     column the last page (the phases of play, or the running costs) takes the slack,
      so no column ends in a hole. */
   .hx-grid {
     display: grid;
@@ -135,7 +135,7 @@
   .pipeline-panel .pl-node {
     align-content: center;
   }
-  /* the flow note: what has waited past the limit (a queue, not an injury) */
+  /* the flow note: what has waited past the limit (a queue, not an breakdown) */
   .pl-wait {
     display: flex;
     gap: 10px;
@@ -156,7 +156,7 @@
     flex: none;
     margin-top: 1px;
   }
-  /* the fitness test spreads its three rows over its page's height */
+  /* the plant check spreads its three rows over its page's height */
   .hx-span > .fitness-test {
     display: flex;
     flex-direction: column;
@@ -166,7 +166,7 @@
     grid-auto-rows: 1fr;
   }
 
-  /* --- the treatment table: one line per complaint, its tickets under it --- */
+  /* --- the maintenance list: one line per complaint, its tickets under it --- */
   .needs-item {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -209,7 +209,7 @@
     box-shadow: var(--counter-shadow);
   }
   .ni-tk:hover {
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
   .needs-item[data-sev="critical"] .ni-tk,
   .needs-item[data-sev="fault"] .ni-tk {
@@ -227,7 +227,7 @@
     text-underline-offset: 3px;
   }
 
-  /* --- the form guide's results by day --------------------------------------- */
+  /* --- the flow panel's results by day --------------------------------------- */
   .fg-detail {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -297,8 +297,8 @@
     align-self: start;
   }
 
-  /* --- where the wages go ------------------------------------------------------ */
-  .wages-panel {
+  /* --- where the running costs go ------------------------------------------------------ */
+  .costs-panel {
     display: grid;
     gap: var(--s4);
     align-content: start;
@@ -309,10 +309,10 @@
     gap: var(--s5);
     align-items: start;
   }
-  .wg-earners {
+  .wg-costliest {
     display: grid;
   }
-  .wg-earners li {
+  .wg-costliest li {
     display: grid;
     grid-template-columns: 48px minmax(0, 1fr) auto auto;
     gap: 4px 12px;
@@ -320,12 +320,12 @@
     padding: 8px 0;
     border-top: var(--hair);
   }
-  .wg-earners li:first-child {
+  .wg-costliest li:first-child {
     border-top: 0;
   }
   .wg-num {
     font: 800 var(--t20) / 1 var(--f-display);
-    color: var(--claret-ink);
+    color: var(--brand-ink);
   }
   .wg-title {
     min-width: 0;
@@ -558,7 +558,7 @@
     gap: var(--s5);
   }
 
-  /* --- the fitness test: load, queue, faults for each of the factory's limits --- */
+  /* --- the plant check: load, queue, faults for each of the factory's limits --- */
   .fitness-test.card {
     padding: 0;
   }
@@ -636,10 +636,10 @@
     }
   }
   @media (max-width: 760px) {
-    .physio-board .hl {
+    .maint-board .hl {
       font-size: var(--t34);
     }
-    .physio-board .hl-clauses {
+    .maint-board .hl-clauses {
       font-size: var(--t20);
     }
     .ft-row {
@@ -695,7 +695,7 @@
       min-width: 44px;
       min-height: 44px;
     }
-    .wg-earners li {
+    .wg-costliest li {
       grid-template-columns: 44px minmax(0, 1fr) auto;
     }
     .wg-turns {

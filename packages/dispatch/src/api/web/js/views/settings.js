@@ -20,9 +20,9 @@ import {
 import {
   autonomyPoliciesInert,
   inertPoliciesNote,
-  teamInstructions,
+  standingOrders,
   whatThisSets,
-} from "./formation.js";
+} from "./shift-pattern.js";
 import { principalSignaturesCallout } from "./principal-signatures.js";
 
 // --- Settings -----------------------------------------------------------------
@@ -137,7 +137,7 @@ async function renderSettings() {
   const isolation = report.isolation;
   const idleLoops = idleLoopsRes && idleLoopsRes.idle_loops ? idleLoopsRes.idle_loops : null;
   const repos = reposRes.repositories || [];
-  // The formation and Go/No-Go read whether any repository has a test command (the `auto`
+  // The shift pattern and Go/No-Go read whether any repository has a test command (the `auto`
   // tester lane runs only there); unknown when the list could not be read.
   formationLaneRepos =
     reposRes.unread || !Array.isArray(reposRes.repositories)
@@ -187,9 +187,9 @@ async function renderSettings() {
     return wrap;
   }
 
-  const main = el("div", { class: "boot-main" });
-  const index = el("nav", { class: "boot-index", "aria-label": "Control room sections" });
-  wrap.appendChild(el("div", { class: "boot-room" }, [index, main]));
+  const main = el("div", { class: "ctl-main" });
+  const index = el("nav", { class: "ctl-index", "aria-label": "Control room sections" });
+  wrap.appendChild(el("div", { class: "control-room" }, [index, main]));
   main.appendChild(note);
 
   // The runner refuses to load this settings.json: say so first, in its own words.
@@ -211,7 +211,7 @@ async function renderSettings() {
   const form = el("form", { class: "settings-form", id: "settings-form", novalidate: "" });
 
   // The headline: the Autonomy mode (GAFFER_MODE) as the five-detent dial.
-  const instructions = teamInstructions(all, editors, autonomyPolicies, derived, isolation);
+  const instructions = standingOrders(all, editors, autonomyPolicies, derived, isolation);
   main.appendChild(instructions.node);
 
   main.appendChild(autonomyLadderPanel()); // THE AUTONOMY LADDER (js/views/autonomy-ladder.js)
@@ -259,9 +259,9 @@ async function renderSettings() {
   if (idleLoops) {
     const loops = renderIdleLoopsPanel(idleLoops, repos, nodes, views);
     main.appendChild(
-      el("details", { class: "boot-fold", id: "idle-loops" }, [
+      el("details", { class: "ctl-fold", id: "idle-loops" }, [
         el("summary", {}, [
-          el("span", { class: "boot-fold-t" }, "Idle loops"),
+          el("span", { class: "ctl-fold-t" }, "Idle loops"),
           el(
             "span",
             { class: "panel-aux" },
@@ -292,14 +292,14 @@ async function renderSettings() {
     { class: "btn quiet", type: "button", disabled: "", onclick: () => router() },
     "Discard",
   );
-  const dirtyNote = el("span", { class: "boot-dirty", role: "status" }, "No unsaved changes.");
+  const dirtyNote = el("span", { class: "ctl-dirty", role: "status" }, "No unsaved changes.");
   const saveBar = el(
     "div",
-    { class: "boot-save settings-actions is-clean", role: "group", "aria-label": "Save settings" },
+    { class: "ctl-save settings-actions is-clean", role: "group", "aria-label": "Save settings" },
     [dirtyNote, discardBtn, saveBtn],
   );
   main.appendChild(saveBar);
-  const idxDirty = el("span", { class: "boot-n" }, "none");
+  const idxDirty = el("span", { class: "ctl-n" }, "none");
   const labelOf = new Map(all.map((s) => [s.key, s.label || s.key]));
   const dirtyKeys = () => {
     const out = [];
@@ -331,8 +331,8 @@ async function renderSettings() {
     saveBtn.disabled = n === 0;
     saveBar.classList.toggle("is-clean", n === 0);
     idxDirty.textContent = n ? String(n) : "none";
-    // Unsaved is not a needs-you count: the ink outline badge, never the yellow card.
-    idxDirty.className = n ? "unsaved-tag" : "boot-n";
+    // Unsaved is not a needs-you count: the ink outline badge, never the yellow flag.
+    idxDirty.className = n ? "unsaved-tag" : "ctl-n";
     const dirty = new Set(keys);
     for (const [key, ed] of editors)
       if (ed.row) ed.row.classList.toggle("is-dirty", dirty.has(key));
@@ -406,12 +406,12 @@ async function renderSettings() {
   });
 
   // The index: find a setting by name, key or description; jump to any section.
-  const findCount = el("span", { class: "boot-find-n", role: "status" });
-  const noMatch = el("p", { class: "boot-nomatch", hidden: true });
+  const findCount = el("span", { class: "ctl-find-n", role: "status" });
+  const noMatch = el("p", { class: "ctl-nomatch", hidden: true });
   form.appendChild(noMatch);
   const find = el("input", {
     type: "search",
-    class: "boot-find",
+    class: "ctl-find",
     placeholder: "Find a setting…",
     "aria-label": "Find a setting",
     oninput: (e) => {
@@ -433,17 +433,17 @@ async function renderSettings() {
   const link = (id, label, n) =>
     el("a", { href: `#${id}` }, [
       el("span", {}, label),
-      n != null ? el("span", { class: "boot-n" }, String(n)) : null,
+      n != null ? el("span", { class: "ctl-n" }, String(n)) : null,
     ]);
   const phone =
     typeof window.matchMedia === "function" && window.matchMedia("(max-width: 760px)").matches;
   const extra = [migrationNode, polPanel, recPanel, idleLoops, overrides.length ? 1 : null];
-  const sections = el("details", { class: "boot-sections", open: phone ? null : "" }, [
+  const sections = el("details", { class: "ctl-sections", open: phone ? null : "" }, [
     el("summary", {}, [
       "Jump to a section",
-      el("span", { class: "boot-n" }, String(groupsUsed.length + 2 + extra.filter(Boolean).length)),
+      el("span", { class: "ctl-n" }, String(groupsUsed.length + 2 + extra.filter(Boolean).length)),
     ]),
-    el("ul", { class: "boot-links" }, [
+    el("ul", { class: "ctl-links" }, [
       migrationNode ? el("li", {}, link("settings-migration", "Old settings")) : null,
       el("li", {}, link("instructions", "Autonomy mode")),
       polPanel ? el("li", {}, link(polPanel.id, "Active autonomy")) : null,
@@ -462,10 +462,10 @@ async function renderSettings() {
     if (e.target.closest("a") && phone) sections.open = false;
   });
   index.append(
-    field("Find a setting", find, { class: "boot-find-f" }),
+    field("Find a setting", find, { class: "ctl-find-f" }),
     findCount,
     sections,
-    el("p", { class: "boot-unsaved" }, ["Unsaved changes: ", idxDirty]),
+    el("p", { class: "ctl-unsaved" }, ["Unsaved changes: ", idxDirty]),
   );
   instructions.sync();
   // A read token sees the room, not its switches: every editor and button in it is

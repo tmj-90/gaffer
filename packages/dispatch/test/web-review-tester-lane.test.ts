@@ -15,7 +15,7 @@
 //    cost and turns, the attempt and its rework history, risk with its reasons
 //    (recorded, then the diff's own), and the reviewed-commit pin;
 //  - the acceptance-criteria table: a runner check with its exit code, or "no
-//    machine evidence" on a yellow card when only the agent's word backs it;
+//    machine evidence" on a yellow flag when only the agent's word backs it;
 //  - "the summary says N, the runner saw M" when the agent's count disagrees.
 //  - an agent-recorded row that looks like a DoD report is never read as the gates.
 //  - gate integrity: an integrity FLAG row reads flagged in the strip (not one of the

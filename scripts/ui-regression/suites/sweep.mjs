@@ -4,7 +4,7 @@
 // #/specs/:id and #/node/:id — rendered at every width the golden layout sweep uses
 // (320, 360, 390, 768, 1024, 1280, 1440): each must fit the viewport (no sideways
 // scroll, header controls on screen, icons sized), log no console error and pass the
-// WCAG 2.1 A/AA gate at that width. The epic, spec and ground are seeded over REST.
+// WCAG 2.1 A/AA gate at that width. The epic, spec and area are seeded over REST.
 export default async function sweep(t, L) {
   const tagged = L.tag("sw");
   const epic = (

@@ -14,7 +14,7 @@
 import { el, prefersReducedMotion, SVGNS } from "../dom.js";
 import { fmtTime, money, moneyW, plural } from "../format.js";
 import { clockTime } from "../freshness.js";
-import { clubName } from "../kit.js";
+import { factoryName } from "../livery.js";
 import { FLOOR_ORDER, FLOOR_STATIONS, floorSentence } from "./factory-model.js";
 
 /**
@@ -229,7 +229,7 @@ function drawSign(refs) {
   ]);
 }
 function paintSign(refs, name) {
-  const n = String(name || clubName() || "Gaffer").toUpperCase();
+  const n = String(name || factoryName() || "Gaffer").toUpperCase();
   if (refs.sign.textContent === n) return;
   refs.sign.textContent = n;
   // A long name is fitted to the plate, never cut.

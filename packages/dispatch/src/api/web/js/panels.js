@@ -2,12 +2,12 @@
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { table } from "./lookup.js";
-import { actorName } from "./club.js";
+import { actorName } from "./roster.js";
 import { panelHead } from "./components.js";
 import { el } from "./dom.js";
 import { fmtDuration, fmtTime, plural } from "./format.js";
 import { clockTime } from "./freshness.js";
-import { glyph, icon, ycard } from "./icons.js";
+import { glyph, icon, yflag } from "./icons.js";
 import { statusLabel } from "./status.js";
 
 /**
@@ -113,7 +113,7 @@ function devFlowPanel(_tickets, byStatus, _now) {
 }
 
 /**
- * The treatment table: what is wrong with the factory right now, one line per
+ * The maintenance list: what is wrong with the factory right now, one line per
  * complaint, worst first. Each line is a link to where it is treated, with its
  * tickets as numbered links under it.
  */
@@ -194,7 +194,7 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
     // The home's Needs you rail is where a decision is answered.
     href: "#/overview",
   });
-  // Stale claims: a lease past expiry is a fault in the squad, not a wait on you.
+  // Stale claims: a lease past expiry is a fault in the crew, not a wait on you.
   const staleIds = staleClaims ? new Set(staleClaims.map((c) => c.ticket_id)) : null;
   const stale = staleIds && have ? take(tickets.filter((t) => staleIds.has(t.id))) : null;
   add({
@@ -208,7 +208,7 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
   });
   // Held too long: in flight (an agent has it, or it is paused), past the stuck
   // threshold, and not already counted above. A draft or a ready ticket that has
-  // waited a day is a queue, not an injury: it goes to the phases of play as a
+  // waited a day is a queue, not an breakdown: it goes to the phases of play as a
   // flow note (card._waiting), so a normal backlog never keeps Health in alarm.
   const stuckAll = (summary.stuckTickets || []).map((s) => ({ ...s, updated_at: s.since }));
   const waiting = stuckAll.filter((s) => HELD_WAITING.has(s.status));
@@ -228,7 +228,7 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
       tickets: stuck,
     });
 
-  // Referee's marks: red for blocked or failed, a yellow card for what waits on
+  // Inspection marks: red for blocked or failed, a yellow flag for what waits on
   // you, a stopwatch for what is held, the red triangle for a fault.
   const sevIcon = (severity) =>
     severity === "critical"
@@ -237,7 +237,7 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
         ? glyph("failed", 18)
         : severity === "held"
           ? icon("clock", "ni-clock", 20)
-          : ycard(20);
+          : yflag(20);
   const total = items.reduce((a, n) => a + n.count, 0);
   const chips = (list, href) => {
     if (!list || !list.length) return null;
@@ -304,12 +304,12 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
   return card;
 }
 
-/** Statuses where a ticket waits its turn: held long there is a queue, not an injury. */
+/** Statuses where a ticket waits its turn: held long there is a queue, not an breakdown. */
 const HELD_WAITING = new Set(["draft", "refining", "ready"]);
 
 /**
  * The flow note under the phases of play: what has waited past the stuck limit on
- * the bench or in its box, oldest first, each a link. Null when nothing has.
+ * standing by or in its box, oldest first, each a link. Null when nothing has.
  */
 function waitingNote(w) {
   if (!w || !w.list || !w.list.length) return null;

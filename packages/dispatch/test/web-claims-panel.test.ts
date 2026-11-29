@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// On the pitch (the Work board's claims panel) on the shared parts: each row's ticket
+// On the floor (the Work board's claims panel) on the shared parts: each row's ticket
 // number is ticketRef at row size, an empty panel is one quiet emptyState line, and
 // Revoke's two-press confirmation still names the ticket it stops.
 

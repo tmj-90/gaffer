@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 52" width="44" height="52">
-  <!-- The Gaffer club crest: a shield split claret and sky with a fern frond. -->
-  <path d="M22 2 L41 8 V26 C41 38 32 46 22 50 C12 46 3 38 3 26 V8 Z" fill="#95cdeb" stroke="#ffffff" stroke-width="2.4"/>
-  <path d="M22 2 L41 8 V26 C41 38 32 46 22 50 Z" fill="#7a1631"/>
-  <path d="M14 40 C15 30 18 22 26 13" fill="none" stroke="#7a1631" stroke-width="2.4" stroke-linecap="round"/>
-  <path d="M15.2 35 q-6 -1 -8 -5 M17.4 30 q-6 -1 -8 -5 M19.6 25 q-6 -1 -8 -5 M21.8 20 q-6 -1 -8 -5" fill="none" stroke="#7a1631" stroke-width="2" stroke-linecap="round"/>
+  <!-- The Gaffer works badge: a riveted plate in the house colours, as the header draws it. -->
+  <rect x="2.5" y="4.5" width="39" height="43" rx="5" fill="#95cdeb" stroke="#ffffff" stroke-width="2.4"/>
+  <rect x="6" y="15" width="32" height="22" rx="1.5" fill="#7a1631"/>
+  <circle cx="8.5" cy="10.5" r="1.9" fill="#7a1631"/>
+  <circle cx="35.5" cy="10.5" r="1.9" fill="#7a1631"/>
+  <circle cx="8.5" cy="41.5" r="1.9" fill="#7a1631"/>
+  <circle cx="35.5" cy="41.5" r="1.9" fill="#7a1631"/>
+  <path d="M27 21.5 H19.5 Q16 21.5 16 25 V27 Q16 30.5 19.5 30.5 H27 V26.5 H22.5" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
 </svg>

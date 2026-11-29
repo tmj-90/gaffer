@@ -1,6 +1,6 @@
 // The factory's data: which ticket is a parcel at which station, which agents are on a
 // live claim, which machines have real work, and whether the line is running. Read
-// from loadMatchDay() (the home's own reads), so the scene, the production board and
+// from loadShift() (the home's own reads), so the scene, the production board and
 // the lists below it can never disagree. Nothing here draws.
 
 import { table } from "../lookup.js";
@@ -174,7 +174,7 @@ function factoryModel(f) {
     r.title = t ? t.title || "" : "";
     r.status = t ? t.status : null;
   }
-  // Working robots first, then by shirt number, then by name: the order arms are drawn in.
+  // Working robots first, then by clock card number, then by name: the order arms are drawn in.
   robots.sort(
     (x, y) =>
       Boolean(y.ticketId) - Boolean(x.ticketId) ||
@@ -194,7 +194,7 @@ function factoryModel(f) {
     pressing: byStation.testrig.length > 0,
     cost,
     line,
-    name: f.clubName || null,
+    name: f.factoryName || null,
   };
 }
 

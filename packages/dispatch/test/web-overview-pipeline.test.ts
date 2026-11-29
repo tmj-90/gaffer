@@ -67,8 +67,8 @@ function mountShell(): void {
       <main id="app" class="app"><p class="loading">Loading…</p></main>
       <nav id="bottomnav" class="bottomnav" hidden></nav>
     </div>`;
-  // Match Day: the development-flow strip and the treatment table (needs your
-  // attention) moved to the Health view; the Overview carries the tactics board.
+  // the shift: the development-flow strip and the maintenance list (needs your
+  // attention) moved to the Health view; the Overview carries the board.
   location.hash = "#/health";
 }
 

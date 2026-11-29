@@ -9,10 +9,10 @@ import {
   scopeTitle,
   scoped,
 } from "./access.js";
-import { learnDisplaysFrom, squad } from "./club.js";
+import { learnDisplaysFrom, crew } from "./roster.js";
 import { el } from "./dom.js";
 import { freshness } from "./freshness.js";
-import { learnKits } from "./icons.js";
+import { learnCrates } from "./icons.js";
 import { renderLogin } from "./login.js";
 // --- API client ------------------------------------------------------------
 
@@ -142,7 +142,7 @@ async function api(method, path, body, opts = {}) {
   // gets this refusal at once, and the console no 403). A write sent before the
   // capability is known waits for whoami first.
   if (method !== "GET" && method !== "HEAD") {
-    if (!squad.capability && squad.loaded) await squad.loaded.catch(() => null);
+    if (!crew.capability && crew.loaded) await crew.loaded.catch(() => null);
     if (readOnly()) {
       const e = new Error(READ_ONLY_TITLE);
       e.code = "READ_ONLY_TOKEN";
@@ -228,8 +228,8 @@ async function api(method, path, body, opts = {}) {
     throw e;
   }
   if (data && Array.isArray(data.repositories))
-    learnKits(data.repositories.map((r) => r && r.name));
-  // Any payload that carries the server's agent_display refreshes the squad map.
+    learnCrates(data.repositories.map((r) => r && r.name));
+  // Any payload that carries the server's agent_display refreshes the crew map.
   if (data && typeof data === "object") learnDisplaysFrom(data);
   return data;
 }

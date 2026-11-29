@@ -6,7 +6,7 @@
 import { clockTime } from "./freshness.js";
 
 /**
- * Compact, human-friendly duration from milliseconds (e.g. "2d 3h", "45m"). Anything
+ * Compact, human-one-off duration from milliseconds (e.g. "2d 3h", "45m"). Anything
  * under half a second reads "<1s": a measured "0s" reads as nothing measured.
  */
 function fmtDuration(ms) {
@@ -23,7 +23,7 @@ function fmtDuration(ms) {
 }
 
 /**
- * @deprecated the Team sheet's old "9 h 16 min" wait. An alias of fmtDuration (one
+ * @deprecated the needs-you rail's old "9 h 16 min" wait. An alias of fmtDuration (one
  * duration format everywhere) until its last caller moves to fmtDuration.
  */
 const fmtWait = fmtDuration;
@@ -38,7 +38,7 @@ function fmtRelative(iso) {
   return `${fmtDuration(ms)} ago`;
 }
 
-/** Short, human-friendly timestamp. Falls back to the raw string. */
+/** Short, human-one-off timestamp. Falls back to the raw string. */
 function fmtTime(iso) {
   if (!iso) return "—";
   const d = new Date(iso);

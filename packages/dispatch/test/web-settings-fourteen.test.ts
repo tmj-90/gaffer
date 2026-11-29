@@ -419,7 +419,7 @@ describe("web: routing and layout", () => {
       path.resolve(process.cwd(), "src/api/web/css/views/settings.css"),
       "utf8",
     );
-    const rule = /\.boot-main \{([^}]*)\}/.exec(css)![1]!;
+    const rule = /\.ctl-main \{([^}]*)\}/.exec(css)![1]!;
     expect(rule).toMatch(/grid-template-columns:\s*minmax\(0, 1fr\)/);
     // The new controls wrap rather than push the page wide.
     expect(css).toMatch(/\.seg-choice \{[^}]*flex-wrap:\s*wrap/);

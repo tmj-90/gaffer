@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 //
-// The Match Day Work view:
+// The the shift Work view:
 //   - a board card is an <article>: its title is the one link and Move / the repo /
 //     the by-hand action are buttons beside it, never inside a link (BRIEF §4);
-//   - the yellow card follows the server's human queue (the Overview's team sheet),
+//   - the yellow flag follows the server's human queue (the Overview's needs-you rail),
 //     not a guess from the status;
 //   - the number-or-title filter narrows the board in place, with true lane counts;
-//   - the list is a league table, most urgent first, then by number.
+//   - the list is an output table, most urgent first, then by number.
 
 import path from "node:path";
 import { pathToFileURL } from "node:url";

@@ -1,9 +1,9 @@
-// Ticket detail cards: regression, evidence, full time, match report, runs, memory primed, testing.
+// Ticket detail cards: regression, evidence, despatched, shift log, runs, memory primed, testing.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { readOnly } from "../access.js";
 import { api } from "../api.js";
-import { actorName } from "../club.js";
+import { actorName } from "../roster.js";
 import { callout, dataTable, panelHead, statCell } from "../components.js";
 import { safeHttpUrl } from "../diff.js";
 import { clear, el } from "../dom.js";
@@ -258,7 +258,7 @@ function deliveryCount(t, trail) {
   return trail.length + (PAST_THE_PITCH.has(t.status) ? 1 : 0);
 }
 
-/** Full time: a done ticket's result in place of a next move — when, how many goes, the criteria. */
+/** Despatched: a done ticket's result in place of a next move — when, how many goes, the criteria. */
 function fullTimeCard(t, { trail, events, acList, doneAt }) {
   const claimAt = (events || []).find((e) => e.event_type === "claim.created")?.created_at;
   const sat = acList.filter((a) => a.status === "satisfied").length;
@@ -406,12 +406,12 @@ function eventSentence(ev, repos) {
 }
 
 /**
- * The match report: every event, minute by minute, grouped by day — a sentence,
+ * The shift log: every event, minute by minute, grouped by day — a sentence,
  * who did it, and the tick it was written in. The raw payload is one switch away.
  */
 function ticketMatchReport(events, repos) {
   // Creating a ticket writes its criteria and repo links in the same instant, some a
-  // few ms before the ticket.created row itself; the report opens on the kick-off.
+  // few ms before the ticket.created row itself; the report opens on the the start.
   const created = events.findIndex((e) => e.event_type === "ticket.created");
   if (
     created > 0 &&

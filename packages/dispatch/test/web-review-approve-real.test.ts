@@ -309,7 +309,7 @@ describe(
       await approve();
       const page = await ticketPage(id);
       expect(page.ticket.landing_state?.label).toBe("Approved · lands next tick");
-      // The human queue the Team Sheet reads, from the real API.
+      // The human queue the needs-you rail reads, from the real API.
       const q = (await (await realFetch(`${base}/api/human-queue`)).json()) as {
         items: Array<{ kind: string; ticket: { id: string } | null }>;
       };
@@ -317,7 +317,7 @@ describe(
         { kind: string; ticket: { landing_state?: { label: string } } } | undefined;
       expect(item?.kind).toBe("awaiting_merge");
       expect(item?.ticket.landing_state?.label).toBe("Approved · lands next tick");
-      // The Overview's Team Sheet row.
+      // The Overview's needs-you rail row.
       location.hash = "#/";
       await waitUntil(
         () => document.querySelector("#what-i-own .own-row--awaiting_merge") !== null,

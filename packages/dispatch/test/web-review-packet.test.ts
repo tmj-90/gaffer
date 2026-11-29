@@ -8,7 +8,7 @@
 //    cost and turns, the attempt and its rework history, risk with its reasons
 //    (recorded, then the diff's own), and the reviewed-commit pin;
 //  - the acceptance-criteria table: a runner check with its exit code, or "no
-//    machine evidence" on a yellow card when only the agent's word backs it;
+//    machine evidence" on a yellow flag when only the agent's word backs it;
 //  - "the summary says N, the runner saw M" when the agent's count disagrees.
 //  - an agent-recorded row that looks like a DoD report is never read as the gates.
 //  - gate integrity: an integrity FLAG row reads flagged in the strip (not one of the
@@ -488,7 +488,7 @@ describe("web: the review packet on The Gaffer's Sign-off", () => {
     expect(runner!.textContent).toContain("npm test -- clearDone");
     expect(runner!.textContent).toContain("Runner · exit 0");
     expect(runner!.textContent).toContain("verified by runner:check");
-    expect(runner!.querySelector(".ycard")).toBeNull();
+    expect(runner!.querySelector(".yflag")).toBeNull();
     expect(runner!.querySelector(".ac-ev-in .vmark.vm-pass")).not.toBeNull();
     expect(runner!.getAttribute("aria-label")).toBe(
       "clearDone removes completed tasks: satisfied. The runner ran the check: exit 0.",
@@ -499,7 +499,7 @@ describe("web: the review packet on The Gaffer's Sign-off", () => {
     for (const r of [agent!, none!]) {
       expect(r.className).toContain("ac-ev-none");
       expect(r.querySelector(".ac-ev-in .vmark.vm-flag")).not.toBeNull();
-      expect(r.querySelector(".ycard")).toBeNull();
+      expect(r.querySelector(".yflag")).toBeNull();
       expect(r.textContent).toContain("No machine evidence");
       expect(r.textContent).not.toContain("exit");
     }

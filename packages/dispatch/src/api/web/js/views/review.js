@@ -3,14 +3,14 @@
 
 import { lockReason, readOnly, roLock } from "../access.js";
 import { api } from "../api.js";
-import { ensureAgents } from "../club.js";
+import { ensureAgents } from "../roster.js";
 import { callout, panelHead, statCell } from "../components.js";
 import { renderTicketDiff, repoDiffSection, safeHttpUrl } from "../diff.js";
 import { app, clear, el, prefersReducedMotion } from "../dom.js";
 import { fmtDuration, fmtRelative, fmtTime, plural } from "../format.js";
-import { agentChip, glyph, icon, repoTag, ycard } from "../icons.js";
+import { agentChip, glyph, icon, repoTag, yflag } from "../icons.js";
 import { clearDeskSignature, reviewSignature, updateNavBadges } from "../live.js";
-import { allTickets, hlWork } from "../matchday.js";
+import { allTickets, hlWork } from "../shift.js";
 import { navigate, routeSignal, router } from "../router.js";
 import { confirmSheet, reasonSheet } from "../sheets.js";
 import { hasTicketAction, riskBadge, statusBadge, statusLabel, ticketHead } from "../status.js";
@@ -91,9 +91,9 @@ function isStaleRevision(e) {
 }
 
 /**
- * The Review page with nothing waiting: the desk is clear, said on the stadium
- * board, with where the signed work is now (testing, to merge, full time) and
- * who is still on the pitch, so the next stop is one click away.
+ * The Review page with nothing waiting: the desk is clear, said on the factory
+ * board, with where the signed work is now (testing, to merge, despatched) and
+ * who is still on the floor, so the next stop is one click away.
  */
 async function renderClearDesk(wrap) {
   const signal = routeSignal();
@@ -195,7 +195,7 @@ async function renderClearDesk(wrap) {
               label: "On the floor",
               value: String(playing.length),
               href: "#/work",
-              flip: "rv-pitch",
+              flip: "rv-floor",
               title: `${playing.length} being delivered`,
             }),
           ],
@@ -204,7 +204,7 @@ async function renderClearDesk(wrap) {
     ]),
   );
 
-  // Since the whistle: the latest changes past the sign-off, newest first.
+  // Since the sign-off: the latest changes past the sign-off, newest first.
   const past = all
     .filter((t) => ["in_testing", "ready_for_merge", "done", "cancelled"].includes(t.status))
     .sort((a, b) => Date.parse(b.updated_at || 0) - Date.parse(a.updated_at || 0))
@@ -227,7 +227,7 @@ async function renderClearDesk(wrap) {
     "section",
     { class: "card panel rv-results", "aria-label": "Latest results" },
     [
-      panelHead("Latest results", null, { href: "#/work", text: "The board" }, { kit: "ink" }),
+      panelHead("Latest results", null, { href: "#/work", text: "The board" }, { block: "ink" }),
       past.length
         ? el("ol", { class: "rv-res-list" }, past.map(resultRow))
         : el("p", { class: "dim" }, "Nothing has come through the sign-off yet."),
@@ -258,7 +258,7 @@ async function renderClearDesk(wrap) {
     { class: "card panel rv-coming", "aria-label": "Coming off the line" },
     [
       panelHead("Coming your way", playing.length ? String(playing.length) : null, null, {
-        kit: "claret",
+        block: "brand",
       }),
       playing.length
         ? el("ol", { class: "rv-res-list" }, playing.map(playRow))
@@ -277,7 +277,7 @@ async function renderClearDesk(wrap) {
  * Review: the gaffer's sign-off, one change per page. The queue runs across the
  * top as tabs (#/review/<id>; #/review opens the first). The sign-off block —
  * Approve, Send back, Won't do — sits above the fold beside the diff, with the
- * flags (yellow cards) under it and a goal-difference file list over the diff.
+ * flags (yellow flags) under it and a goal-difference file list over the diff.
  * Keys: j / k next / previous change, a arm → a approve, r send back.
  */
 async function renderReview(param) {
@@ -464,7 +464,7 @@ async function renderReview(param) {
       }
       paintBarNote();
       nextLine.hidden = true;
-      // The yellow card is withdrawn from the title; the queue tab shows the move.
+      // The yellow flag is withdrawn from the title; the queue tab shows the move.
       const card = wrap.querySelector(".rv-head .rv-card");
       if (card && !prefersReducedMotion() && typeof card.animate === "function")
         card
@@ -586,7 +586,7 @@ async function renderReview(param) {
     : null;
   roLock(approveBtn, "ticket");
   const restLabel = () => (outcome ? outcome.label : "Approve");
-  // One arm for both paths: the first `a` or click raises the yellow card on the
+  // One arm for both paths: the first `a` or click raises the yellow flag on the
   // button (the outcome's confirm label: "Confirm: send to tester", "Confirm and land
   // now"…), rings the sign-off block and shows the 3s window draining under the
   // buttons; a second press inside it approves. Esc, j/k, leaving the button or the
@@ -729,7 +729,7 @@ async function renderReview(param) {
     if (!bits.length) return;
     const text = bits.join(" · ").replace(/^./, (c) => c.toUpperCase());
     barNote.append(
-      needs ? ycard(14) : icon("alert", "", 16),
+      needs ? yflag(14) : icon("alert", "", 16),
       el("span", { class: "rv-bar-t" }, text),
     );
     if (needs)
@@ -1341,7 +1341,7 @@ async function renderReview(param) {
     paintBarNote();
     clear(movedLiveBanner);
     movedLiveBanner.append(
-      ycard(16),
+      yflag(16),
       el("p", { class: "callout-text" }, [
         el("b", {}, "The change moved since you opened it. "),
         `${moved.map((m) => m.repo).join(", ")} has a new commit, so Approve is off until you reload and review the new head. `,
@@ -1376,14 +1376,14 @@ async function renderReview(param) {
 
   // Header (A-22): the shared ticketHead, the title first and the meta under it: the
   // number, the status, then who delivered it and how long it has waited. In review it
-  // waits on you, so the yellow card rides at the end of the title row. What was asked
+  // waits on you, so the yellow flag rides at the end of the title row. What was asked
   // follows as a plain quote, folded after a few lines so the decision stays in view.
   const head = ticketHead(t, {
     level: 1,
     refSize: "m",
     link: false,
     cls: "rv-head",
-    mark: ycard(28, "rv-card"),
+    mark: yflag(28, "rv-card"),
     facts: [
       repo ? repoTag(repo.name, 20) : null,
       riskBadge(t.risk_level, { long: true }),
@@ -1444,7 +1444,7 @@ async function renderReview(param) {
       "aria-label": "The gaffer's sign-off",
     },
     [
-      // The one block head on Review: claret, the one thing this page asks you to do.
+      // The one block head on Review: brand colour, the one thing this page asks you to do.
       panelHead("The gaffer's sign-off", null, null, { tone: "needs", level: 2 }),
       summary,
       // What asks for a person and why Approve is off stay ABOVE the buttons, as before:
@@ -1506,7 +1506,7 @@ async function renderReview(param) {
     if (row && diffRowAnchor(row)) setCursor(row);
   });
 
-  // The referee's checks: the Definition-of-Done gates, then the criteria, in one page.
+  // The inspection checks: the Definition-of-Done gates, then the criteria, in one page.
   const dodBox = dodChecklist(evidence);
   const checks = el("section", { class: "card panel rv-checks", "aria-label": "Gates" }, [
     panelHead(

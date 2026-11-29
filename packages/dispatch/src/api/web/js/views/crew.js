@@ -1,46 +1,39 @@
-// The club and the squad: Name your club (the crest) and #/squad.
+// The factory and the crew: Name your factory (the badge) and #/crew.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { agentWho } from "../access.js";
 import { api } from "../api.js";
 import { paintBrand } from "../chrome.js";
-import {
-  ROLE_LABELS,
-  applySquad,
-  canEditSquad,
-  ensureSquad,
-  learnDisplay,
-  squad,
-} from "../club.js";
+import { ROLE_LABELS, applyCrew, canEditCrew, ensureCrew, learnDisplay, crew } from "../roster.js";
 import { emptyState, viewHead } from "../components.js";
 import { app, el, field } from "../dom.js";
 import { fmtRelative, fmtTime, plural } from "../format.js";
-import { agentShirt, badge, crest } from "../icons.js";
+import { clockCard, badge, badgeMark } from "../icons.js";
 import {
-  RGB_HOUSE_CLARET,
-  RGB_HOUSE_SKY,
-  applyClub,
-  clubLetters,
-  clubName,
-  kitClashNote,
-  kitTokens,
-  readHouseKit,
+  RGB_HOUSE_BRAND,
+  RGB_HOUSE_TRIM,
+  applyFactory,
+  badgeLetters,
+  factoryName,
+  liveryClashNote,
+  liveryTokens,
+  readHouseLivery,
   rgbHex,
-  setKitTokens,
-} from "../kit.js";
+  setLiveryTokens,
+} from "../livery.js";
 import { refreshCurrentView } from "../live.js";
 import { routeSignal } from "../router.js";
 import { closeSheet, openSheet } from "../sheet.js";
 import { appState } from "../state.js";
 import { toast } from "../toast.js";
-import { progPage } from "./programme.js";
+import { refPage } from "./reference.js";
 import { hashText } from "./work.js";
 
 // ===========================================================================
-//  The club and the squad: "Name your club" (the crest) and #/squad
+//  The factory and the crew: "Name your factory" (the badge) and #/crew
 // ===========================================================================
 
-/** The crest letters the server would derive: initials of up to 4 words, or 3 letters. */
+/** The badge letters the server would derive: initials of up to 4 words, or 3 letters. */
 function deriveShortName(name) {
   const words = String(name || "")
     .trim()
@@ -54,10 +47,10 @@ function deriveShortName(name) {
     .join("")
     .toUpperCase();
 }
-/** The house kit's two colours as #rrggbb (the colour pickers' starting point). */
+/** The house colours' two colours as #rrggbb (the colour pickers' starting point). */
 function houseColours() {
   const read = (token, fallback) => {
-    const v = readHouseKit()[token];
+    const v = readHouseLivery()[token];
     if (!v || typeof window.getComputedStyle !== "function") return rgbHex(fallback);
     const probe = el("span", { hidden: "" });
     probe.style.color = v;
@@ -66,87 +59,87 @@ function houseColours() {
     probe.remove();
     return m ? rgbHex([+m[1], +m[2], +m[3]]) : rgbHex(fallback);
   };
-  return { primary: read("--claret", RGB_HOUSE_CLARET), secondary: read("--sky", RGB_HOUSE_SKY) };
+  return { primary: read("--brand", RGB_HOUSE_BRAND), secondary: read("--trim", RGB_HOUSE_TRIM) };
 }
-/** Redraw the view on screen after a name or the club changed (its signature may not have). */
-function redrawForSquad() {
+/** Redraw the view on screen after a name or the factory changed (its signature may not have). */
+function redrawForCrew() {
   const cur = app.firstElementChild;
   if (cur && cur.dataset) delete cur.dataset.sig;
   refreshCurrentView();
 }
 
 /**
- * "Name your club": the club's name, the crest's short name (1–4 characters) and
- * the two kit colours, with a live preview of the header crest and a shirt. Save
+ * "Name your factory": the factory's name, the badge's short name (1–4 characters) and
+ * the two colours, with a live preview of the header badge and a clock card. Save
  * PATCHes /api/club; a refusal (422) is shown under the form, never toasted. Only
- * a full token opens it (the crest is a plain badge for a read token).
+ * a full token opens it (the badge is a plain badge for a read token).
  */
-function openClubSheet() {
-  if (!canEditSquad()) return;
-  const club = squad.club || {};
+function openFactorySheet() {
+  if (!canEditCrew()) return;
+  const view = crew.club || {};
   const house = houseColours();
   const dirty = { primary: false, secondary: false, cleared: false };
-  const hintId = `club-hint-${++appState.fieldSeq}`;
+  const hintId = `factory-hint-${++appState.fieldSeq}`;
   const nameIn = el("input", {
     type: "text",
     name: "club_name",
-    class: "club-name-in",
+    class: "factory-name-in",
     maxlength: "60",
-    value: club.name || "",
+    value: view.name || "",
     placeholder: "Gaffer",
     autocomplete: "off",
   });
   const shortIn = el("input", {
     type: "text",
     name: "short_name",
-    class: "club-short-in",
+    class: "factory-short-in",
     maxlength: "4",
-    value: club.short_name || "",
-    placeholder: deriveShortName(club.name || "Gaffer"),
+    value: view.short_name || "",
+    placeholder: deriveShortName(view.name || "Gaffer"),
     autocomplete: "off",
     "aria-describedby": hintId,
   });
   const primIn = el("input", {
     type: "color",
     name: "kit_primary",
-    class: "club-kit-in",
-    value: club.kit_primary || house.primary,
+    class: "factory-colour-in",
+    value: view.kit_primary || house.primary,
   });
   const secIn = el("input", {
     type: "color",
     name: "kit_secondary",
-    class: "club-kit-in",
-    value: club.kit_secondary || house.secondary,
+    class: "factory-colour-in",
+    value: view.kit_secondary || house.secondary,
   });
-  const err = el("p", { class: "form-error club-err", role: "alert", hidden: "" });
-  const note = el("p", { class: "club-note", "aria-live": "polite" });
-  // A colour too close to a referee's card keeps to shirts and the crest: say so.
-  const clash = el("p", { class: "club-note club-clash", "aria-live": "polite" });
+  const err = el("p", { class: "form-error factory-err", role: "alert", hidden: "" });
+  const note = el("p", { class: "factory-note", "aria-live": "polite" });
+  // A colour too close to a status flag keeps to clock cards and the badge: say so.
+  const clash = el("p", { class: "factory-note factory-clash", "aria-live": "polite" });
   const prevName = el("span", { class: "cp-name" });
-  const prevCrest = el("span", { class: "cp-crest" });
-  const prevShirt = el("span", { class: "cp-shirt" });
-  const preview = el("div", { class: "club-preview", "aria-hidden": "true" }, [
-    el("div", { class: "cp-bar" }, [prevCrest, prevName]),
-    el("div", { class: "cp-pitch" }, [prevShirt, el("span", { class: "cp-cap" }, "Delivery 1")]),
+  const prevBadge = el("span", { class: "cp-badge" });
+  const prevCard = el("span", { class: "cp-card" });
+  const preview = el("div", { class: "factory-preview", "aria-hidden": "true" }, [
+    el("div", { class: "cp-bar" }, [prevBadge, prevName]),
+    el("div", { class: "cp-deck" }, [prevCard, el("span", { class: "cp-cap" }, "Delivery 1")]),
   ]);
-  const kit = () => ({
-    primary: dirty.cleared ? null : dirty.primary || club.kit_primary ? primIn.value : null,
-    secondary: dirty.cleared ? null : dirty.secondary || club.kit_secondary ? secIn.value : null,
+  const picked = () => ({
+    primary: dirty.cleared ? null : dirty.primary || view.kit_primary ? primIn.value : null,
+    secondary: dirty.cleared ? null : dirty.secondary || view.kit_secondary ? secIn.value : null,
   });
   const paint = () => {
     const name = nameIn.value.trim() || "Gaffer";
     const letters = shortIn.value.trim() || deriveShortName(name);
     shortIn.placeholder = deriveShortName(name);
     prevName.textContent = name;
-    prevCrest.replaceChildren(crest("crest", 34, 40, letters));
-    prevShirt.replaceChildren(agentShirt("Delivery 1", 56, "9"));
-    const k = kit();
-    const tokens = kitTokens(k.primary, k.secondary);
-    setKitTokens(preview, tokens);
-    note.textContent = tokens["--on-claret"]
+    prevBadge.replaceChildren(badgeMark("badge-mark", 34, 40, letters));
+    prevCard.replaceChildren(clockCard("Delivery 1", 56, "9"));
+    const k = picked();
+    const tokens = liveryTokens(k.primary, k.secondary);
+    setLiveryTokens(preview, tokens);
+    note.textContent = tokens["--on-brand"]
       ? "Light colours: the words on them turn dark so they stay readable."
       : "";
-    clash.textContent = kitClashNote(k.primary, k.secondary);
+    clash.textContent = liveryClashNote(k.primary, k.secondary);
   };
   nameIn.addEventListener("input", paint);
   shortIn.addEventListener("input", paint);
@@ -163,7 +156,7 @@ function openClubSheet() {
   const houseBtn = el(
     "button",
     {
-      class: "btn club-house",
+      class: "btn factory-house",
       type: "button",
       onclick: () => {
         dirty.cleared = true;
@@ -175,11 +168,11 @@ function openClubSheet() {
     },
     "House colours",
   );
-  const save = el("button", { class: "btn primary club-save", type: "submit" }, "Save");
+  const save = el("button", { class: "btn primary factory-save", type: "submit" }, "Save");
   const form = el(
     "form",
     {
-      class: "act-sheet club-form",
+      class: "act-sheet factory-form",
       novalidate: "",
       onsubmit: async (e) => {
         e.preventDefault();
@@ -205,14 +198,14 @@ function openClubSheet() {
         save.disabled = true;
         try {
           const res = await api("PATCH", "/api/club", body);
-          if (res && res.club) applyClub(res.club);
+          if (res && res.club) applyFactory(res.club);
           closeSheet();
-          toast(`Saved: ${clubName()}`, { ok: true });
-          redrawForSquad();
+          toast(`Saved: ${factoryName()}`, { ok: true });
+          redrawForCrew();
         } catch (x) {
           if (x && x.code === "UNAUTHORIZED") return;
           if (x && (x.status === 403 || x.code === "READ_ONLY_TOKEN")) {
-            squad.capability = "read";
+            crew.capability = "read";
             err.textContent = "This token can only read: naming the factory needs the full token.";
             paintBrand();
           } else err.textContent = (x && x.message) || "The factory could not be saved.";
@@ -233,7 +226,7 @@ function openClubSheet() {
       clash,
       el(
         "p",
-        { class: "act-hint club-hint", id: hintId },
+        { class: "act-hint factory-hint", id: hintId },
         "The short name is 1–4 characters, shown on the badge; leave it blank to use the factory's initials.",
       ),
       el("div", { class: "form-grid cols-2" }, [
@@ -254,9 +247,9 @@ function openClubSheet() {
   openSheet("Name your factory", form, { focus: nameIn });
 }
 
-/** One row of the squad table; with a full token its Rename edits it in place. */
-function squadRow(a, edit) {
-  const tr = el("tr", { class: "sq-row", dataset: { id: a.agent_id } });
+/** One row of the crew table; with a full token its Rename edits it in place. */
+function crewRow(a, edit) {
+  const tr = el("tr", { class: "cw-row", dataset: { id: a.agent_id } });
   const reg = a.registered_name || String(a.agent_id).slice(0, 8);
   let renameBtn = null;
   const view = () => {
@@ -265,7 +258,7 @@ function squadRow(a, edit) {
       ? el(
           "button",
           {
-            class: "btn small sq-rename",
+            class: "btn small cw-rename",
             type: "button",
             "aria-label": `Rename ${w.name} (${reg})`,
             onclick: editRow,
@@ -277,22 +270,22 @@ function squadRow(a, edit) {
     tr.replaceChildren(
       el(
         "td",
-        { class: "c-shirt", "data-label": "No." },
-        el("span", { class: "sq-shirt" }, [
-          agentShirt(w.name, 36, w.no),
+        { class: "c-card", "data-label": "No." },
+        el("span", { class: "cw-card" }, [
+          clockCard(w.name, 36, w.no),
           el(
             "span",
-            { class: "sq-num tabnum" },
+            { class: "cw-num tabnum" },
             a.shirt_number != null ? String(a.shirt_number) : "—",
           ),
         ]),
       ),
       el("th", { scope: "row", class: "c-name", "data-label": "Name" }, [
         a.display_name
-          ? el("span", { class: "sq-dn" }, a.display_name)
+          ? el("span", { class: "cw-dn" }, a.display_name)
           : el(
               "span",
-              { class: "sq-dn is-default", title: "The default name, until you rename it" },
+              { class: "cw-dn is-default", title: "The default name, until you rename it" },
               [a.default_display_name, el("span", { class: "sr-only" }, " (default name)")],
             ),
       ]),
@@ -319,10 +312,10 @@ function squadRow(a, edit) {
   };
   function editRow() {
     const w = agentWho(a.agent_id, a.registered_name);
-    const errId = `sq-err-${++appState.fieldSeq}`;
+    const errId = `cw-err-${++appState.fieldSeq}`;
     const nameIn = el("input", {
       type: "text",
-      class: "sq-name-in",
+      class: "cw-name-in",
       maxlength: "40",
       value: a.display_name || "",
       placeholder: a.default_display_name || "",
@@ -332,7 +325,7 @@ function squadRow(a, edit) {
     });
     const noIn = el("input", {
       type: "number",
-      class: "sq-no-in",
+      class: "cw-no-in",
       min: "1",
       max: "99",
       step: "1",
@@ -342,7 +335,7 @@ function squadRow(a, edit) {
       "aria-label": `Clock number for ${reg} (1–99, or blank)`,
       "aria-describedby": errId,
     });
-    const err = el("p", { class: "form-error sq-err", id: errId, role: "alert", hidden: "" });
+    const err = el("p", { class: "form-error cw-err", id: errId, role: "alert", hidden: "" });
     const fail = (msg, input) => {
       err.textContent = msg;
       err.hidden = false;
@@ -352,7 +345,7 @@ function squadRow(a, edit) {
         input.focus();
       }
     };
-    const save = el("button", { class: "btn small primary sq-save", type: "button" }, "Save");
+    const save = el("button", { class: "btn small primary cw-save", type: "button" }, "Save");
     const cancel = () => {
       view();
       if (renameBtn) renameBtn.focus();
@@ -394,7 +387,7 @@ function squadRow(a, edit) {
           const hn = holder ? agentWho(holder).name : null;
           fail(hn ? `That number is taken by ${hn}.` : x.message || "That number is taken.", noIn);
         } else if (x && (x.status === 403 || x.code === "READ_ONLY_TOKEN")) {
-          squad.capability = "read";
+          crew.capability = "read";
           paintBrand();
           fail("This token can only read: renaming needs the full token.");
         } else fail((x && x.message) || "The name could not be saved.", nameIn);
@@ -419,8 +412,8 @@ function squadRow(a, edit) {
     tr.replaceChildren(
       el(
         "td",
-        { class: "c-shirt", "data-label": "No." },
-        el("span", { class: "sq-shirt" }, [agentShirt(w.name, 36, w.no), noIn]),
+        { class: "c-card", "data-label": "No." },
+        el("span", { class: "cw-card" }, [clockCard(w.name, 36, w.no), noIn]),
       ),
       el("th", { scope: "row", class: "c-name", "data-label": "Name" }, [nameIn, err]),
       el("td", { class: "c-role", "data-label": "Role" }, ROLE_LABELS[a.role] || a.role || "—"),
@@ -437,7 +430,7 @@ function squadRow(a, edit) {
       ),
       el("td", { class: "c-act" }, [
         save,
-        el("button", { class: "btn small sq-cancel", type: "button", onclick: cancel }, "Cancel"),
+        el("button", { class: "btn small cw-cancel", type: "button", onclick: cancel }, "Cancel"),
       ]),
     );
     nameIn.focus();
@@ -447,17 +440,17 @@ function squadRow(a, edit) {
 }
 
 /**
- * #/squad: the club's squad as a team sheet. Shirt number, name (the default
+ * #/crew: the factory's crew as a needs-you rail. Clock card number, name (the default
  * "Delivery 1" until renamed), role, the label it registered with, status and when
  * it was last seen. A full token renames in place; a read token only reads.
  */
-async function renderSquad() {
+async function renderCrew() {
   const signal = routeSignal();
-  const [res] = await Promise.all([api("GET", "/api/squad", undefined, { signal }), ensureSquad()]);
-  applySquad(res);
+  const [res] = await Promise.all([api("GET", "/api/squad", undefined, { signal }), ensureCrew()]);
+  applyCrew(res);
   const agents = (res && res.agents) || [];
-  const edit = canEditSquad();
-  const wrap = el("div", { class: "view view-squad" });
+  const edit = canEditCrew();
+  const wrap = el("div", { class: "view view-crew" });
   wrap.dataset.sig = hashText(
     JSON.stringify([
       edit,
@@ -476,9 +469,9 @@ async function renderSquad() {
       edit
         ? el(
             "button",
-            { class: "btn sq-club-btn", type: "button", onclick: () => openClubSheet() },
+            { class: "btn cw-factory-btn", type: "button", onclick: () => openFactorySheet() },
             [
-              crest("crest sq-club-crest", 20, 24, clubLetters()),
+              badgeMark("badge-mark cw-factory-badge", 20, 24, badgeLetters()),
               el("span", {}, "Name your factory"),
             ],
           )
@@ -489,17 +482,17 @@ async function renderSquad() {
     wrap.appendChild(
       el(
         "p",
-        { class: "section-note sq-readonly" },
+        { class: "section-note cw-readonly" },
         "You are signed in with a read token: you can see the crew, and renaming needs the full token.",
       ),
     );
   const th = (label, cls) => el("th", { scope: "col", class: cls }, label);
   const body = agents.length
-    ? el("div", { class: "sq-table-wrap" }, [
-        el("table", { class: "sq-table", "aria-label": "The crew" }, [
+    ? el("div", { class: "cw-table-wrap" }, [
+        el("table", { class: "cw-table", "aria-label": "The crew" }, [
           el("thead", {}, [
             el("tr", {}, [
-              th("No.", "c-shirt"),
+              th("No.", "c-card"),
               th("Name", "c-name"),
               th("Role", "c-role"),
               th("Registered as", "c-reg"),
@@ -511,7 +504,7 @@ async function renderSquad() {
           el(
             "tbody",
             {},
-            agents.map((a) => squadRow(a, edit)),
+            agents.map((a) => crewRow(a, edit)),
           ),
         ]),
       ])
@@ -519,15 +512,15 @@ async function renderSquad() {
         "No agents in the crew yet.",
         "An agent joins the crew when it registers with the control plane; it gets a default name like “Delivery 1”.",
       );
-  wrap.appendChild(progPage("squad-sheet", null, "The crew", clubName(), body));
+  wrap.appendChild(refPage("crew-sheet", null, "The crew", factoryName(), body));
   wrap.appendChild(
     el(
       "p",
-      { class: "section-note sq-foot" },
+      { class: "section-note cw-foot" },
       "Names and clock numbers are labels: every claim, event and gate still records the agent by its id. A clock number belongs to one agent at a time.",
     ),
   );
   return wrap;
 }
 
-export { openClubSheet, renderSquad };
+export { openFactorySheet, renderCrew };

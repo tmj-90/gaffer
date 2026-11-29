@@ -1,6 +1,6 @@
 /* The gate and the error pages. Login is the members' entrance: a match ticket
-   on the club's claret, the stub carrying the crest, the rest the one field and
-   the one button. The 404 and load-failure pages hold up the fourth official's
+   on the factory's brand colour, the stub carrying the badge, the rest the one field and
+   the one button. The 404 and load-failure pages show the fault
    board with the real code, one plain sentence and the one way on. */
 
 @layer views {
@@ -12,15 +12,15 @@
     min-height: 100vh;
     min-height: 100dvh;
     padding: 48px 16px;
-    background: var(--claret);
+    background: var(--brand);
   }
   .login-shell::before {
-    /* The sky hoop the club header wears. */
+    /* The sky stripe the factory header wears. */
     content: "";
     position: absolute;
     inset: 0 0 auto;
     height: 8px;
-    background: var(--sky);
+    background: var(--trim);
   }
   .gate-ticket {
     position: relative;
@@ -56,7 +56,7 @@
     width: 26px;
     height: 26px;
     border-radius: var(--r-round);
-    background: var(--claret);
+    background: var(--brand);
   }
   .gate-stub::before {
     top: -14px;
@@ -68,13 +68,13 @@
     width: 64px;
     height: 76px;
   }
-  .gate-club {
+  .gate-name {
     font: 900 var(--t52) / 0.9 var(--f-display);
     text-transform: uppercase;
   }
-  .gate-admit {
+  .gate-pass {
     font: 700 var(--t14) / 1.2 var(--f-cond);
-    color: var(--sky);
+    color: var(--trim);
   }
   .gate-main {
     display: grid;
@@ -145,7 +145,7 @@
       width: 52px;
       height: 62px;
     }
-    .gate-club {
+    .gate-name {
       font-size: var(--t34);
     }
     .gate-main {
@@ -201,7 +201,7 @@
     font: 700 var(--t14) / 1 var(--f-cond);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--sky);
+    color: var(--trim);
   }
   /* The wall bracket the board hangs from. */
   .err-handle {

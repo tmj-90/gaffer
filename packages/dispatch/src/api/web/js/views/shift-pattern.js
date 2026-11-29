@@ -1,4 +1,4 @@
-// Settings: the formation, modes, gates, go / no-go and team instructions.
+// Settings: the shift pattern, modes, gates, go / no-go and standing orders.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { table } from "../lookup.js";
@@ -6,7 +6,7 @@ import { api } from "../api.js";
 import { panelHead } from "../components.js";
 import { clear, el, svgEl } from "../dom.js";
 import { moneyW, plural } from "../format.js";
-import { agentShirt, icon, ycard } from "../icons.js";
+import { clockCard, icon, yflag } from "../icons.js";
 import { router } from "../router.js";
 import { verdictMark } from "../status.js";
 import { runAsyncAction, toast } from "../toast.js";
@@ -78,18 +78,18 @@ function postureFor(all, derived, mode) {
 }
 
 /**
- * The gates a delivery passes on its way to main, left to right like the tactics
- * board: who plays each one under a posture. "squad" = an agent does it, "you" =
- * the gaffer makes the call, "both" = the squad reviews and you still sign,
+ * The gates a delivery passes on its way to main, left to right like the stations
+ * on the floor: who plays each one under a posture. "crew" = an agent does it, "you" =
+ * the gaffer makes the call, "both" = the crew reviews and you still sign,
  * "none" = nobody plays it (no independent tester). Every position links to the
  * setting that decides it.
  */
-const FORMATION_GATES = [
+const POST_GATES = [
   {
     id: "testing",
     label: "Testing",
     key: "GAFFER_TESTING",
-    who: (p) => (testingPlaysNowhere(p.GAFFER_TESTING?.value) ? "none" : "squad"),
+    who: (p) => (testingPlaysNowhere(p.GAFFER_TESTING?.value) ? "none" : "crew"),
   },
   {
     id: "review",
@@ -97,45 +97,45 @@ const FORMATION_GATES = [
     key: "GAFFER_MODE",
     who: (p) => {
       const v = String(p.REVIEW_MODE?.value || "human");
-      return v === "agent" ? "squad" : v === "both" ? "both" : "you";
+      return v === "agent" ? "crew" : v === "both" ? "both" : "you";
     },
   },
   {
     id: "approve",
     label: "Approve",
     key: "GAFFER_MODE",
-    who: (p) => (isOnValue(p.DISPATCH_ALLOW_AGENT_APPROVE?.value) ? "squad" : "you"),
+    who: (p) => (isOnValue(p.DISPATCH_ALLOW_AGENT_APPROVE?.value) ? "crew" : "you"),
   },
   {
     id: "merge",
     label: "Merge",
     key: "GAFFER_MODE",
     who: (p) =>
-      isOnValue(p.AUTO_MERGE?.value) || isOnValue(p.MERGE_ON_AGENT_REVIEW?.value) ? "squad" : "you",
+      isOnValue(p.AUTO_MERGE?.value) || isOnValue(p.MERGE_ON_AGENT_REVIEW?.value) ? "crew" : "you",
   },
   {
     id: "push",
     label: "Push",
     key: "GAFFER_MODE",
-    who: (p) => (isOnValue(p.GAFFER_AUTO_PUSH?.value) ? "squad" : "you"),
+    who: (p) => (isOnValue(p.GAFFER_AUTO_PUSH?.value) ? "crew" : "you"),
   },
   {
     id: "lore",
     label: "Lore",
     key: "GAFFER_MODE",
-    who: (p) => (isOnValue(p.MEMORY_AUTO_APPROVE?.value) ? "squad" : "you"),
+    who: (p) => (isOnValue(p.MEMORY_AUTO_APPROVE?.value) ? "crew" : "you"),
   },
 ];
 const WHO_WORDS = table({
-  squad: "the crew",
+  crew: "the crew",
   you: "you",
   both: "crew, then you",
   none: "not played",
 });
-/** The autonomy-policy gate behind a formation position (per-repo × risk grants). */
+/** The autonomy-policy gate behind a shift pattern position (per-repo × risk grants). */
 const FORMATION_POLICY_GATE = table({ approve: "approve", merge: "merge", lore: "memory" });
-/** Enabled auto grants for a formation position (0 when it has none or no policy gate). */
-function formationGrants(policies, gateId, posture) {
+/** Enabled auto grants for a shift pattern position (0 when it has none or no policy gate). */
+function postGrants(policies, gateId, posture) {
   const gate = FORMATION_POLICY_GATE[gateId];
   if (!gate || !Array.isArray(policies)) return 0;
   // Grants are read only by the agent review pass: with review human they are inert.
@@ -198,15 +198,15 @@ function goNoGo(posture, mode, policies, isolation) {
 }
 
 /**
- * Team instructions: the Autonomy mode setting (GAFFER_MODE) as a five-detent dial,
+ * standing orders: the Autonomy mode setting (GAFFER_MODE) as a five-detent dial,
  * the ONE control for it (there are no separate switches: the mode is the one place
- * autonomy is granted), the formation it plays (a pitch where each gate is a position:
- * a claret shirt where the squad plays it, a yellow card where the gaffer makes the
+ * autonomy is granted), the shift pattern it plays (a deck where each gate is a position:
+ * a brand colour clock card where the crew plays it, a yellow flag where the gaffer makes the
  * call), what moving the dial would change, and the Go/No-Go checks before raising it.
  * The dial registers the GAFFER_MODE editor, so it saves (and counts as unsaved) with
  * the rest of the room.
  */
-function teamInstructions(all, editors, policies, derived, isolation) {
+function standingOrders(all, editors, policies, derived, isolation) {
   const modeSetting = all.find((s) => s.key === "GAFFER_MODE");
   const savedMode = String((modeSetting && (modeSetting.effective || modeSetting.value)) || "");
   const current = MODE_NAMES[savedMode] ? savedMode : "supervised";
@@ -257,7 +257,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
       input: radios[0],
     });
   }
-  const board = el("div", { class: "formation-board" });
+  const board = el("div", { class: "shift-board" });
   const changes = el("div", { class: "ti-changes", "aria-live": "polite" });
   const origin = modeSetting
     ? modeSetting.origin === "environment"
@@ -268,7 +268,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
     : "the default";
   const node = el(
     "section",
-    { class: "card boot-page instructions", id: "instructions", "aria-label": "Standing orders" },
+    { class: "card ctl-page instructions", id: "instructions", "aria-label": "Standing orders" },
     [
       panelHead("Standing orders", null, null, { tone: "reference", level: 2 }),
       el("p", { class: "ti-setting" }, [
@@ -292,7 +292,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
   const modeSets = modeSetting ? whatThisSets(modeSetting, derived) : null;
   if (modeSets) node.appendChild(modeSets);
 
-  const drawFormation = (now, next) => {
+  const drawShiftPattern = (now, next) => {
     clear(board);
     const W = 1000;
     const H = 220;
@@ -301,7 +301,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
         "svg",
         {
           viewBox: `0 0 ${W} ${H}`,
-          class: "formation-pitch",
+          class: "shift-floor",
           preserveAspectRatio: "none",
           "aria-hidden": "true",
           focusable: "false",
@@ -309,71 +309,71 @@ function teamInstructions(all, editors, policies, derived, isolation) {
         [
           // The shop floor: concrete bays, a walkway painted along each edge, the
           // belt a delivery rides to main, and a steel post at every gate.
-          svgEl("rect", { x: 0, y: 0, width: W, height: H, class: "fp-grass" }),
+          svgEl("rect", { x: 0, y: 0, width: W, height: H, class: "sp-floor" }),
           ...Array.from({ length: 6 }, (_, i) =>
-            svgEl("rect", { x: (i * W) / 6, y: 0, width: W / 12, height: H, class: "fp-mow" }),
+            svgEl("rect", { x: (i * W) / 6, y: 0, width: W / 12, height: H, class: "sp-bay" }),
           ),
-          svgEl("line", { x1: 0, y1: 16, x2: W, y2: 16, class: "fp-line" }),
-          svgEl("line", { x1: 0, y1: H - 16, x2: W, y2: H - 16, class: "fp-line" }),
-          svgEl("rect", { x: 0, y: H / 2 - 14, width: W, height: 28, class: "fp-belt" }),
+          svgEl("line", { x1: 0, y1: 16, x2: W, y2: 16, class: "sp-line" }),
+          svgEl("line", { x1: 0, y1: H - 16, x2: W, y2: H - 16, class: "sp-line" }),
+          svgEl("rect", { x: 0, y: H / 2 - 14, width: W, height: 28, class: "sp-belt" }),
           ...Array.from({ length: 25 }, (_, i) =>
             svgEl("line", {
               x1: 20 + i * 40,
               y1: H / 2 - 14,
               x2: 20 + i * 40,
               y2: H / 2 + 14,
-              class: "fp-roller",
+              class: "sp-roller",
             }),
           ),
-          ...FORMATION_GATES.map((_, i) => {
-            const x = (W * (10 + (80 / (FORMATION_GATES.length - 1)) * i)) / 100;
-            return svgEl("rect", { x: x - 5, y: 16, width: 10, height: H - 32, class: "fp-post" });
+          ...POST_GATES.map((_, i) => {
+            const x = (W * (10 + (80 / (POST_GATES.length - 1)) * i)) / 100;
+            return svgEl("rect", { x: x - 5, y: 16, width: 10, height: H - 32, class: "sp-post" });
           }),
         ],
       ),
     );
-    const step = 80 / (FORMATION_GATES.length - 1);
+    const step = 80 / (POST_GATES.length - 1);
     board.appendChild(
       el(
         "ol",
-        { class: "formation-pos", "aria-label": "Who works each gate" },
-        FORMATION_GATES.map((g, i) => {
+        { class: "shift-pos", "aria-label": "Who works each gate" },
+        POST_GATES.map((g, i) => {
           const a = g.who(now);
           const b = g.who(next);
           const moving = a !== b;
-          // A position the gaffer holds can still be played by the squad where a
+          // A position the gaffer holds can still be played by the crew where a
           // per-repo grant says so (risk=low on one repo, say): show the grants,
           // since "you" alone would misstate who acts.
-          const grants = b === "you" ? formationGrants(policies, g.id, next) : 0;
+          const grants = b === "you" ? postGrants(policies, g.id, next) : 0;
           const words = (who) =>
             who === "you" && grants
               ? `you · ${plural(grants, "grant")} to the crew`
               : WHO_WORDS[who];
           const mark = (who) =>
-            who === "squad"
-              ? agentShirt("squad", 44)
+            who === "crew"
+              ? clockCard("crew", 44)
               : who === "both"
-                ? el("span", { class: "fp-pair" }, [agentShirt("squad", 40), ycard(32, "fp-card")])
+                ? el("span", { class: "sp-pair" }, [clockCard("crew", 40), yflag(32, "sp-flag")])
                 : who === "you" && grants
-                  ? el("span", { class: "fp-pair is-grant" }, [
-                      ycard(32, "fp-card"),
-                      agentShirt("squad", 34),
+                  ? el("span", { class: "sp-pair is-grant" }, [
+                      yflag(32, "sp-flag"),
+                      clockCard("crew", 34),
                     ])
                   : who === "you"
-                    ? ycard(36, "fp-card")
-                    : el("span", { class: "fp-empty", "aria-hidden": "true" });
+                    ? yflag(36, "sp-flag")
+                    : el("span", { class: "sp-empty", "aria-hidden": "true" });
           return el("li", { style: { "--x": `${10 + step * i}%` } }, [
             el(
               "a",
               {
-                class: `fp-spot who-${b}${grants ? " has-grants" : ""}${moving ? " is-moving" : ""}`,
+                class: `sp-spot who-${b}${grants ? " has-grants" : ""}${moving ? " is-moving" : ""}`,
                 href: grants ? "#autonomy-policies" : `#set-${g.key}`,
                 "aria-label": `${g.label}: ${words(b)}${moving ? ` after save (now ${WHO_WORDS[a]})` : ""}`,
               },
               [
                 mark(b),
-                el("span", { class: "fp-label" }, g.label),
-                el("span", { class: "fp-who" }, moving ? `→ ${words(b)}` : words(b)),
+                el("span", { class: "sp-label" }, g.label),
+                el("span", { class: "sp-who" }, moving ? `→ ${words(b)}` : words(b)),
               ],
             ),
           ]);
@@ -391,27 +391,27 @@ function teamInstructions(all, editors, policies, derived, isolation) {
         lab.classList.toggle("is-picked", lab.dataset.mode === next);
       const now = postureFor(all, derived, current);
       const after = postureFor(all, derived, next);
-      const squadCount = (p) => FORMATION_GATES.filter((g) => g.who(p) === "squad").length;
+      const crewCount = (p) => POST_GATES.filter((g) => g.who(p) === "crew").length;
       clear(head);
       const d = MODE_DETENTS[rank(next)];
       head.append(
         el("p", { class: "ti-lede" }, [
           el("strong", {}, next === current ? `${d.name}.` : `${d.name}, once you save.`),
-          ` The crew works ${squadCount(after)} of ${FORMATION_GATES.length} posts on its own; `,
-          `you make the call on ${FORMATION_GATES.filter((g) => ["you", "both"].includes(g.who(after))).length}`,
+          ` The crew works ${crewCount(after)} of ${POST_GATES.length} posts on its own; `,
+          `you make the call on ${POST_GATES.filter((g) => ["you", "both"].includes(g.who(after))).length}`,
           (() => {
-            const granted = FORMATION_GATES.filter(
-              (g) => g.who(after) === "you" && formationGrants(policies, g.id, after),
+            const granted = POST_GATES.filter(
+              (g) => g.who(after) === "you" && postGrants(policies, g.id, after),
             );
             if (!granted.length) return ".";
-            const n = granted.reduce((t, g) => t + formationGrants(policies, g.id, after), 0);
+            const n = granted.reduce((t, g) => t + postGrants(policies, g.id, after), 0);
             return `, though ${plural(n, "per-repo grant")} hand${n === 1 ? "s" : ""} ${granted
               .map((g) => g.label.toLowerCase())
               .join(" and ")} to the crew on the repos and risks they name.`;
           })(),
         ]),
       );
-      drawFormation(now, after);
+      drawShiftPattern(now, after);
       clear(changes);
       if (next === current) return;
       // What moving the dial changes, value by value (the mode's table), and what it
@@ -467,7 +467,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
               { class: "gng-list" },
               checks.map((c) =>
                 el("li", { class: c.ok ? "is-go" : "is-nogo" }, [
-                  // Advice, not a referee's card: the verdict glyph set with its word
+                  // Advice, not a status flag: the verdict glyph set with its word
                   // (a flag for No-go), never the lifecycle "failed" cross.
                   verdictMark(c.ok ? "pass" : "flag", { word: c.ok ? "Go" : "No-go", size: 18 }),
                   el("span", { class: "gng-text" }, [
@@ -507,7 +507,7 @@ function whatThisSets(s, derived) {
   const rows = (Array.isArray(derived) ? derived : []).filter((d) => d.setting === s.key);
   if (!rows.length) return null;
   return el("details", { class: "what-sets", dataset: { setting: s.key } }, [
-    el("summary", {}, ["What this sets ", el("span", { class: "boot-n" }, String(rows.length))]),
+    el("summary", {}, ["What this sets ", el("span", { class: "ctl-n" }, String(rows.length))]),
     el(
       "ul",
       { class: "what-sets-list" },
@@ -608,7 +608,7 @@ function inertPoliciesNote(n) {
 export {
   isOnValue,
   testingLaneOff,
-  teamInstructions,
+  standingOrders,
   whatThisSets,
   decidedWords,
   autonomyGateLabel,

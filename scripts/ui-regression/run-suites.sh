@@ -2,7 +2,7 @@
 # =====================================================================
 # UI SCENARIOS — the browser-driven scenario suites (scripts/ui-regression/suites/),
 # each a product flow beyond the golden path (rework, won't do, unblock, pause,
-# tester verdicts, decisions, settings, memory, map, squad, specs, plans, health,
+# tester verdicts, decisions, settings, memory, map, crew, specs, plans, health,
 # autonomy, PR mode, ingest, greenfield, conflicts) driven in a real browser against
 # the real server and runner, with the stub worker (stub-claude.sh: modes per ticket
 # from $GAFFER_DATA/stub-mode.json) and no model call.

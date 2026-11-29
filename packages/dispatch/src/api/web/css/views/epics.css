@@ -1,6 +1,6 @@
-/* Epics — the season. Each epic is a campaign (a cup run): the table gives one
-   line per campaign, then each campaign is a programme page with what holds it,
-   and the draw: one mown lane per round, the tickets as fixture cards, joined by
+/* Epics. Each epic is a production run: the table gives one
+   line per epic, then each epic is a reference panel with what holds it,
+   and the stages: one concrete lane per round, the tickets as fixture cards, joined by
    bracket lines to what they wait on (drawn from the real dependencies). */
 
 @layer views {
@@ -12,18 +12,18 @@
     gap: var(--s5);
   }
 
-  /* --- the table: one line per campaign ------------------------------------ */
+  /* --- the table: one line per epic ------------------------------------ */
   /* The table is the shared dataTable (A-34): the score is its numeric column. The
-     campaign name is the row head and wraps, never truncates (A-52). */
-  .ep-season .ep-t-name {
+     epic name is the row head and wraps, never truncates (A-52). */
+  .ep-all .ep-t-name {
     font: 800 var(--t20) / 1.15 var(--f-display);
     color: var(--ink);
     text-decoration: none;
-    /* The shared row head is nowrap; a campaign name wraps instead. */
+    /* The shared row head is nowrap; an epic name wraps instead. */
     white-space: normal;
     overflow-wrap: anywhere;
   }
-  .ep-season .ep-t-name:hover {
+  .ep-all .ep-t-name:hover {
     text-decoration: underline;
   }
   .ep-mini {
@@ -64,8 +64,8 @@
     color: inherit;
   }
 
-  /* --- a campaign: programme page ------------------------------------------ */
-  .epic-card.campaign {
+  /* --- an epic: reference panels ------------------------------------------ */
+  .epic-card {
     display: grid;
     gap: var(--s4);
   }
@@ -78,7 +78,7 @@
     text-transform: uppercase;
     letter-spacing: 0.02em;
   }
-  .rcard {
+  .rflag {
     flex: none;
   }
   .ep-stands {
@@ -136,7 +136,7 @@
     margin-bottom: var(--s3);
   }
 
-  /* --- the draw: one mown lane per round ----------------------------------- */
+  /* --- the stages: one concrete lane per round ----------------------------------- */
   .ep-draw-scroll {
     overflow-x: auto;
     border-radius: var(--r);
@@ -152,10 +152,10 @@
     align-content: start;
     gap: 12px;
     padding: 12px 22px 18px;
-    background: var(--lane-a);
+    background: var(--bay-a);
   }
   .ep-round:nth-of-type(even) {
-    background: var(--lane-b);
+    background: var(--bay-b);
   }
   .ep-round-head {
     position: relative;
@@ -175,7 +175,7 @@
     text-transform: uppercase;
     letter-spacing: 0.02em;
   }
-  /* The Final is a stadium plaque, like DONE on the tactics board. */
+  /* The Final is a factory plaque, like DONE on the board. */
   .ep-round.is-final .ep-round-name {
     justify-self: start;
     padding: 4px 8px 3px;
@@ -198,7 +198,7 @@
     list-style: none;
   }
 
-  /* A fixture card: a paper counter on the grass. */
+  /* A ticket card: a paper counter on the grass. */
   .dag-node {
     position: relative;
     z-index: 2;

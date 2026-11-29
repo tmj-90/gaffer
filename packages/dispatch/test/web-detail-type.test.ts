@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 //
 // Condensed type only for headlines (external UI review, fix 3).
-// The condensed programme face reads well on TEAM SHEET, THE DIFF and the big score,
-// and badly on timestamps, branch lines, evidence detail and small pitch labels. The
+// The condensed reference panels face reads well on needs-you rail, THE DIFF and the big score,
+// and badly on timestamps, branch lines, evidence detail and small deck labels. The
 // operational detail now sets in the body face through one token (--f-detail, with
 // --t13 / --lh-detail for a little more size and breathing room); the headlines keep
 // the display and condensed faces.

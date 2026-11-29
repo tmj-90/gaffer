@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// The repo page asks in the club's sheet, never a native dialog: the default
+// The repo page asks in the factory's sheet, never a native dialog: the default
 // branch's Edit opens a one-field form (an empty value is refused in place, an
 // unchanged one sends nothing), and Hide repo asks in a confirm sheet. A native
 // window.prompt / window.confirm is unstyled, untranslatable and blocks the page.

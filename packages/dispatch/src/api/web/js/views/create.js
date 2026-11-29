@@ -122,7 +122,7 @@ async function renderCreate(param) {
   );
 
   // The page: Plan a build (the team talk, the same panel as the sheet) leads;
-  // one ticket on its own (a friendly, outside any campaign) sits beside it.
+  // one ticket on its own (a one-off, outside any epic) sits beside it.
   const epicsN = nodes.filter((n) => n.type === "epic").length;
   const wrap = el("div", { class: "view view-create" });
   wrap.appendChild(
@@ -135,7 +135,7 @@ async function renderCreate(param) {
   const planHost = el("div", { class: "cr-plan" });
   const ticketPage = el(
     "section",
-    { class: "card prog cr-ticket", id: "one-ticket", "aria-labelledby": "one-ticket-h" },
+    { class: "card refp cr-ticket", id: "one-ticket", "aria-labelledby": "one-ticket-h" },
     [
       (() => {
         const h = panelHead("One ticket", "a one-off: outside any epic", null, { level: 2 });

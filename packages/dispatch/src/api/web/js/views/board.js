@@ -7,7 +7,7 @@ import { emptyState } from "../components.js";
 import { el, prefersReducedMotion } from "../dom.js";
 import { fmtTime, plural } from "../format.js";
 import { clockTime } from "../freshness.js";
-import { agentChip, badge, glyph, icon, kitShirt, repoTag, ycard } from "../icons.js";
+import { agentChip, badge, glyph, icon, repoCrate, repoTag, yflag } from "../icons.js";
 import { announce } from "../live.js";
 import { navigate, router } from "../router.js";
 import { wontDoSheet } from "../sheets.js";
@@ -23,7 +23,7 @@ import {
   ticketRefText,
 } from "../status.js";
 import { guard, toast } from "../toast.js";
-import { progPage } from "./programme.js";
+import { refPage } from "./reference.js";
 import {
   BOARD_COLUMN_LABELS,
   STATUS_URGENCY,
@@ -274,7 +274,7 @@ function phoneLaneOrder(columns) {
   return [...columns].sort((a, b) => rank(a) - rank(b));
 }
 
-/** Board (kanban) — mown lanes by status; filters narrow the cards client-side. */
+/** Board (kanban) — concrete lane by status; filters narrow the cards client-side. */
 function renderBoard(columns, closed, wontDo = [], needs = null, totals = null) {
   const wrap = el("div", { class: "board-wrap" });
   const phone = isPhoneWidth();
@@ -417,7 +417,7 @@ function renderBoard(columns, closed, wontDo = [], needs = null, totals = null) 
       ]);
     };
     wrap.appendChild(
-      progPage(
+      refPage(
         "work-closed",
         null,
         "Closed without merging",
@@ -610,7 +610,7 @@ function renderBoardCard(card, laneKey, needs) {
                 title: `Open ${r.name}`,
                 onclick: () => navigate(`#/repo/${encodeURIComponent(r.id || r.name)}`),
               },
-              [kitShirt(r.name, 16), el("span", {}, r.name)],
+              [repoCrate(r.name, 16), el("span", {}, r.name)],
             ),
           ),
           cardRepos.length > 2
@@ -733,7 +733,7 @@ function renderBoardCard(card, laneKey, needs) {
       draggable: movable ? "true" : null,
     },
     [
-      // A yellow card: this one waits on you (the human queue's own word for why).
+      // A yellow flag: this one waits on you (the human queue's own word for why).
       need
         ? el(
             "span",
@@ -743,7 +743,7 @@ function renderBoardCard(card, laneKey, needs) {
               "aria-label": `Needs you: ${need}`,
               title: `Needs you: ${need}`,
             },
-            ycard(20),
+            yflag(20),
           )
         : null,
       top,
@@ -799,9 +799,9 @@ function renderBoardCard(card, laneKey, needs) {
 }
 
 /**
- * List mode — the league table: every ticket from the filtered /tickets read, most
+ * List mode — the output table: every ticket from the filtered /tickets read, most
  * urgent first (then by number, so a refresh never reorders rows whose data did not
- * change). What waits on you carries its yellow card; who holds it comes from the
+ * change). What waits on you carries its yellow flag; who holds it comes from the
  * claims.
  */
 function renderWorkList(allTickets, needs, claims = []) {
@@ -833,7 +833,7 @@ function renderWorkList(allTickets, needs, claims = []) {
     .slice()
     .sort((a, b) => rank(a) - rank(b) || (a.number ?? 1e9) - (b.number ?? 1e9));
   const th = (label, cls) => el("th", { scope: "col", class: cls }, label);
-  return el("div", { class: "card prog work-table" }, [
+  return el("div", { class: "card refp work-table" }, [
     el("table", { class: "wl-table", "aria-label": "Tickets, most urgent first" }, [
       el("thead", {}, [
         el("tr", {}, [
@@ -876,7 +876,7 @@ function renderWorkList(allTickets, needs, claims = []) {
                         "aria-label": `Needs you: ${need}`,
                         title: `Needs you: ${need}`,
                       },
-                      ycard(16),
+                      yflag(16),
                     )
                   : null,
                 el(
@@ -901,12 +901,12 @@ function renderWorkList(allTickets, needs, claims = []) {
 }
 
 /**
- * On the pitch: the active claims (who holds what, lease and heartbeat, branch),
+ * On the floor: the active claims (who holds what, lease and heartbeat, branch),
  * each with Revoke set apart. Was the Claims tab; read with the board.
  */
 function renderClaimsPanel(claims, readAt = Date.now()) {
   const now = Date.now();
-  const page = progPage(
+  const page = refPage(
     "claims-panel",
     null,
     "On the floor",

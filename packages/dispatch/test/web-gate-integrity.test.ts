@@ -8,7 +8,7 @@
 //     quieter "allowed" banner with "Withdraw allowance…". A clean diff: no banner.
 //   - The gates checklist renders the runner's integrity FLAG row as flagged (a
 //     yellow "!", never a red ✗) with its note, and each gate's `source`.
-//   - The Team Sheet row of a review whose DoD evidence FLAGged carries "Tests changed".
+//   - The needs-you rail row of a review whose DoD evidence FLAGged carries "Tests changed".
 //   - A read token sees "Allow test changes…" switched off (the read-only strip's rule).
 
 import path from "node:path";

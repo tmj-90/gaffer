@@ -133,7 +133,7 @@ describe("web: What I own lane", () => {
       "Postgres or SQLite for the ledger?",
     );
     // The row's title links to its ticket; the row itself is not a link (its
-    // action is a real button: Match Day review, "rows that look like buttons").
+    // action is a real button: the shift review, "rows that look like buttons").
     expect(decisionRow.querySelector(".own-title a")?.getAttribute("href")).toBe("#/ticket/tk-1");
     expect(decisionRow.querySelector("button.own-act")?.textContent).toBe("Answer…");
     // Ticket ref + a waited stamp are shown.
@@ -189,7 +189,7 @@ describe("web: What I own lane", () => {
     const panel = document.getElementById("what-i-own")!;
     const row = panel.querySelector(".own-row--parked");
     expect(row).not.toBeNull();
-    // A parked ticket leads with the referee's word for it: Blocked.
+    // A parked ticket leads with the plain word for it: Blocked.
     expect(row!.querySelector(".own-kind--parked")?.textContent).toMatch(/blocked/i);
     expect(row!.querySelector("button.own-act")?.textContent).toBe("Unblock…");
     expect(row!.querySelector(".own-reason")?.textContent).toBe(
@@ -251,7 +251,7 @@ describe("web: What I own lane", () => {
     expect(panel!.querySelector(".own-row")).toBeNull();
     const empty = panel!.querySelector(".empty-state");
     expect(empty).not.toBeNull();
-    // Match Day Overview: the empty Team Sheet speaks the comp's line ("Nothing
+    // the shift Overview: the empty needs-you rail speaks the comp's line ("Nothing
     // needs you. Every ticket in play is with an agent or the queue.").
     expect(empty!.textContent).toMatch(/nothing needs you/i);
     expect(empty!.textContent).toMatch(/with an agent or the queue/i);

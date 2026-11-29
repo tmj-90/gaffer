@@ -10,7 +10,7 @@
 #                             what it exports is operator env the dashboard keeps;
 #   ui_fixture_<name>_after   AFTER the dashboard is up (crew.yaml exists), optional.
 #
-# Fixtures (dashes in a name become underscores in the function):
+# Order book (dashes in a name become underscores in the function):
 #   fake-gh        a recording `gh` (suites/bin/fake-gh.mjs) FIRST on PATH; its state
 #                  dir is $FAKE_GH_STATE (calls.jsonl, prs.json, ci-state, issues.json).
 #   pr-remote      origin = a local bare repo (pushes and PR merges land there) plus a

@@ -26,7 +26,7 @@ function actionSheet(title, { intro, body, actions, focus }) {
 
 /**
  * Ask before an act, in the shared sheet (never window.confirm: unstyled, it blocks
- * the page and ignores the kit). `onConfirm` does the work; the sheet closes when it
+ * the page and ignores the colours). `onConfirm` does the work; the sheet closes when it
  * resolves and stays open, with the error toasted, when it throws. A danger sheet
  * starts on Cancel, so Enter never destroys anything by accident.
  */
@@ -159,7 +159,7 @@ function sheetTicket(t) {
 /**
  * The one place a reason is collected: Send back, Won't do, a tester's verdict, Stop,
  * a repo ruled off the boundary. It opens in the shared sheet (side panel at desktop,
- * bottom sheet on a phone), so it wears the kit in both themes, traps focus, gives
+ * bottom sheet on a phone), so it wears the colours in both themes, traps focus, gives
  * focus back to its trigger on Cancel or Esc, and closes when the route changes.
  *
  *   title    names the act and the ticket ("Send #15 back")

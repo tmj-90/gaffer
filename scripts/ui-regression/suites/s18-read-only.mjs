@@ -5,7 +5,7 @@
 // control that would change something is switched off with the title "Read-only
 // access: this token can look, not change anything." This suite seeds a world with
 // something to act on in every view (a delivered ticket in Review, a live claim with a
-// Revoke, a won't-do ticket with a Reopen, a paused ticket, an epic, a spec, a ground
+// Revoke, a won't-do ticket with a Reopen, a paused ticket, an epic, a spec, an area
 // and the seeded lore draft), signs in with the read token and walks every view:
 //   - no enabled control is a write control (the allowlist below names the read-only
 //     controls a viewer may still use: search, filters, view toggles, navigation);
@@ -105,7 +105,7 @@ export async function seedWorld(t, L, tagPrefix, { approved = false } = {}) {
     acs: ["covered by a test"],
     ready: true,
   });
-  // turn-cap pause (the ticket page's Continue / Stop, the Team Sheet row)
+  // turn-cap pause (the ticket page's Continue / Stop, the needs-you rail row)
   const paused = await L.seedTicket(t, {
     title: `RO paused ${tag}`,
     acs: ["covered by a test"],
@@ -139,7 +139,7 @@ export async function seedWorld(t, L, tagPrefix, { approved = false } = {}) {
   // won't do → cancelled (the Work board's Reopen)
   const closed = await L.seedTicket(t, { title: `RO closed ${tag}` });
   await L.api("POST", `/tickets/${closed.id}/wont-do`, { reason: "seeded for the read-only walk" });
-  // a live claim held by an agent with a long name (On the pitch: Revoke)
+  // a live claim held by an agent with a long name (On the floor: Revoke)
   const held = await L.seedTicket(t, {
     title: `RO held ${tag} ${"with a very long title that keeps going ".repeat(4)}`.slice(0, 200),
     acs: ["covered by a test"],
@@ -151,7 +151,7 @@ export async function seedWorld(t, L, tagPrefix, { approved = false } = {}) {
   cli(L, "agent", "rename", agent.id, "--name", longName);
   agent.display_name = longName;
   const claim = cli(L, "claim-ticket", held.id, "-a", agent.id, "--ttl", "3600");
-  // an epic, a spec and a ground (their detail pages)
+  // an epic, a spec and an area (their detail pages)
   const epic = (
     await L.api("POST", "/epics", {
       epic: { name: `RO epic ${tag}`, description: "seeded", brief: "a read-only walk" },
@@ -252,7 +252,7 @@ export default async function s18(t, L) {
     `seeded: #${w.review.number} in review, #${w.paused.number} paused, #${w.held.number} claimed by '${w.agent.display_name}', #${w.closed.number} won't do, an epic, a spec and a ground`,
     `seed: review=${w.review.status} paused=${w.paused.status} claim=${JSON.stringify(w.claim).slice(0, 120)}`,
   );
-  // The repo mapped into the ground (the repo page's relation, access and Unlink) and a
+  // The repo mapped into the area (the repo page's relation, access and Unlink) and a
   // hidden repo (#/hidden's Unhide): a run that did not follow s14-map had neither, so
   // those controls went unwalked and stayed live for a read token (review follow-up).
   const assoc = (

@@ -4,7 +4,7 @@
 // heading scale with semantic tones, statCell sizes and its missing value, the
 // measureTile (n line, period, delta with a word, Wilson whisker, sparkline, definition
 // behind a disclosure), meter / meterRow / segBar, dataTable, callout, the inline empty
-// state and the one button set. The old APIs (panelHead kit, kpiCard, band) still work.
+// state and the one button set. The old APIs (panelHead colours, kpiCard, band) still work.
 
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -36,14 +36,14 @@ describe("panelHead: one scale, semantic tones", () => {
 
   it("tone paints a block; the old kit values map onto tones", () => {
     const needs = C.panelHead("Your move", null, null, { tone: "needs" });
-    expect(needs.className).toContain("block-claret");
+    expect(needs.className).toContain("block-brand");
     expect(needs.className).toContain("tone-needs");
-    expect(C.panelHead("A", null, null, { kit: "claret" }).className).toContain("tone-needs");
-    expect(C.panelHead("A", null, null, { kit: "ink" }).className).toContain("tone-reference");
-    expect(C.panelHead("A", null, null, { kit: "sky" }).className).toContain("tone-drawing");
-    expect(C.panelHead("A", null, null, { kit: "red" }).className).toContain("tone-broken");
+    expect(C.panelHead("A", null, null, { block: "brand" }).className).toContain("tone-needs");
+    expect(C.panelHead("A", null, null, { block: "ink" }).className).toContain("tone-reference");
+    expect(C.panelHead("A", null, null, { block: "trim" }).className).toContain("tone-drawing");
+    expect(C.panelHead("A", null, null, { block: "red" }).className).toContain("tone-broken");
     expect(C.panelHead("A", null, null, { tone: "reference" }).className).toContain("block-ink");
-    expect(C.panelHead("A", null, null, { tone: "drawing" }).className).toContain("block-sky");
+    expect(C.panelHead("A", null, null, { tone: "drawing" }).className).toContain("block-trim");
     // No tone: a plain heading.
     expect(C.panelHead("A").className).toBe("panel-head");
   });
@@ -389,7 +389,7 @@ describe("callout, emptyState inline, buttons", () => {
     const n = C.callout({ tone: "needs", title: "Waived:", body: "checked by hand" });
     expect(n.classList.contains("callout")).toBe(true);
     expect(n.classList.contains("callout-needs")).toBe(true);
-    expect(n.querySelector(".ycard")).not.toBeNull();
+    expect(n.querySelector(".yflag")).not.toBeNull();
     expect(n.textContent).toBe("Waived: checked by hand");
     const b = C.callout({ tone: "bad", title: "Failed", body: "x" });
     expect(b.querySelector(".glyph.g-failed")).not.toBeNull();

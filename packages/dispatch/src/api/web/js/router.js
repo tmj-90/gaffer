@@ -20,8 +20,8 @@ import { renderReview } from "./views/review.js";
 import { renderNode } from "./views/scope-node.js";
 import { renderSettings } from "./views/settings.js";
 import { renderSpecs } from "./views/specs.js";
-import { renderSquad } from "./views/squad.js";
-import { refCard, renderTicket } from "./views/ticket.js";
+import { renderCrew } from "./views/crew.js";
+import { flagCard, renderTicket } from "./views/ticket.js";
 import { renderWork } from "./views/work.js";
 
 // --- Routing & IA -----------------------------------------------------------
@@ -36,7 +36,7 @@ const VIEWS = table({
   review: renderReview,
   factory: renderFactory,
   memory: renderMemory,
-  crew: renderSquad,
+  crew: renderCrew,
   epics: renderEpics,
   specs: renderSpecs,
   settings: renderSettings,
@@ -57,7 +57,7 @@ const VIEW_ALIASES = table({
   map: "factory",
   // The isometric Floor became the home's factory: its old address lands there.
   floor: "overview",
-  // The Squad page is the Crew page now: its old address lands there.
+  // The Crew page is the Crew page now: its old address lands there.
   squad: "crew",
 });
 
@@ -134,7 +134,7 @@ function mountView(content) {
   for (const child of [...app.children]) disposeView(child);
   clear(app);
   app.appendChild(content);
-  // A view that measures itself (the factory scene, the wage chart) draws once it is in the DOM.
+  // A view that measures itself (the factory scene, the running-cost chart) draws once it is in the DOM.
   if (typeof content._mounted === "function") {
     try {
       content._mounted();
@@ -200,7 +200,7 @@ function carryOpenForms(from, to) {
 const VIEW_ERROR_PAGES = table({ overview: (e) => overviewError(e) });
 
 /**
- * The error page in the club's language: the fourth official's board held up
+ * The error page in the factory's language: the fault board held up
  * with the code the server (or the router) gave, one plain sentence of what went
  * wrong, and the one useful way on. `code` is shown only when it is a real code.
  */
@@ -213,7 +213,7 @@ function errorPage({ code, caption, title, lede, detail, actions, error = false 
         ]),
         el("span", { class: "err-handle" }),
       ])
-    : el("div", { class: "err-board is-card", "aria-hidden": "true" }, refCard("red"));
+    : el("div", { class: "err-board is-card", "aria-hidden": "true" }, flagCard("red"));
   return el("div", { class: `view view-error${error ? " is-error" : ""}` }, [
     el("section", { class: "err-page", "aria-labelledby": "err-title" }, [
       board,

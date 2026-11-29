@@ -26,12 +26,12 @@ export default async function s11(t, L) {
   if ((await L.ticketOf(parked.id)).status !== "blocked")
     t.bad(`seed: #${parked.number} did not park (${(await L.ticketOf(parked.id)).status})`);
 
-  // The page reads its measures over the window the Referee's record shows (30 days).
+  // The page reads its measures over the window the Inspection record shows (30 days).
   const health = (await L.api("GET", "/api/health?window_days=30")).json;
   await t.visit("health");
   // Wait for the board's tiles (a hash visit can pass its own check on the old page).
   await p
-    .waitForSelector(".physio-board .measure-strip > .measure-tile", { timeout: 15000 })
+    .waitForSelector(".maint-board .measure-strip > .measure-tile", { timeout: 15000 })
     .catch(() => null);
   const view = (await p.textContent(".view").catch(() => "")) || "";
   const ev = health.event_log || health.eventLog;
@@ -54,7 +54,7 @@ export default async function s11(t, L) {
           ? `${Math.round(v)}%`
           : `${Number(v.toFixed(1))}%`;
   const tiles = await p
-    .$$eval(".physio-board .measure-strip > .measure-tile", (els) =>
+    .$$eval(".maint-board .measure-strip > .measure-tile", (els) =>
       els.map((e) => ({
         label: e.getAttribute("aria-label"),
         value: e.querySelector(".mt-val")?.textContent || "",
@@ -150,7 +150,7 @@ export default async function s11(t, L) {
     .locator(`.needs-item a[href*="${parked.id}"], .needs-item:has-text("#${parked.number}") a`)
     .first();
   // t.visit's "rendered" check passes on the ticket page's text still in #app (a hash
-  // navigation), and Health paints its treatment table only after /api/health and the
+  // navigation), and Health paints its maintenance list only after /api/health and the
   // flow panels' own fetches: a bare count() raced that paint and read 0 while the
   // table, a moment later, named the ticket. Wait for the row (as long as visit waits).
   await row.waitFor({ timeout: 15000 }).catch(() => null);

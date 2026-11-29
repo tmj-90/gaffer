@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// The Team Sheet lists a paused delivery and the lore drafts awaiting approval
+// The needs-you rail lists a paused delivery and the lore drafts awaiting approval
 // (exploratory finding ui-explore/F-04), each with one action: a paused row's
 // Continue… opens Continue / Stop, the lore row opens Memory, where each draft has
 // its Approve and Reject.

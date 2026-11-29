@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // DOM test for what the Health view says about rework (third external review):
-//   - the referee's Rework rate counts a ticket a REVIEWER sent back (not only the
+//   - the inspection Rework rate counts a ticket a REVIEWER sent back (not only the
 //     runner's own retries) and says who can send a ticket back;
 //   - the fixture is the review's: one ticket, $1, a review rejection, $3 → 1 of 1
 //     merged tickets sent back, $3 (75%) on the attempts after the send-back;

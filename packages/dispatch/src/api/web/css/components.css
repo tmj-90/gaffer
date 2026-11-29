@@ -1,7 +1,7 @@
 /* ===========================================================================
    Components — the shared vocabulary every view composes. View sheets
    (css/views/*.css) only lay these out; they never restyle them.
-     buttons · status glyphs, tags, risk, kit · programme pages (.card/.panel)
+     buttons · status glyphs, tags, risk, colours · reference panels (.card/.panel)
      view header · scoreboard + stat cells · rows, kv, feeds, tables
      forms · empty / skeleton · charts · overlays (sheet, palette, toast,
      move menu, reason sheets, plan/spec sheet scrims) · login
@@ -15,7 +15,7 @@
      link      .btn-link     an action that reads as a link inside a sentence
      ghost     .btn.ghost    a borderless secondary for a dense toolbar row
      .btn.small reads smaller but keeps the 40/44px target; .btn.big is the
-     programme-type sign-off. .btn.ok and .btn.quiet are older names for primary
+     reference panels-type sign-off. .btn.ok and .btn.quiet are older names for primary
      and ghost. Labels sit on the type scale (16, small 14). */
   .btn {
     display: inline-flex;
@@ -49,7 +49,7 @@
   .btn.primary:hover:not(:disabled),
   .btn.ok:hover:not(:disabled) {
     background: var(--action);
-    box-shadow: inset 0 -4px 0 var(--sky);
+    box-shadow: inset 0 -4px 0 var(--trim);
   }
   .btn.danger {
     background: transparent;
@@ -59,9 +59,9 @@
   .btn.danger:hover:not(:disabled) {
     background: var(--red-wash);
   }
-  /* A button that reads as a link inside a sentence ("No cup runs yet. Plan a build
+  /* A button that reads as a link inside a sentence ("No production run yet. Plan a build
      and …"). Without this it kept the browser's ButtonFace grey (#6b6b6b under the
-     floodlit kit: 2.4:1 for its text). It takes the sentence's colour, like an <a>. */
+     night colours: 2.4:1 for its text). It takes the sentence's colour, like an <a>. */
   .btn-link {
     display: inline;
     padding: 0;
@@ -116,7 +116,7 @@
     color: var(--ink-2);
     border-color: var(--rule);
   }
-  /* The big programme-type sign-off (Approve / Unblock): Big Shoulders caps. */
+  /* The big reference panels-type sign-off (Approve / Unblock): Big Shoulders caps. */
   .btn.big {
     min-height: 48px;
     padding: 0 24px;
@@ -124,7 +124,7 @@
     letter-spacing: 0.02em;
     text-transform: uppercase;
   }
-  /* Two-step arm → confirm: armed reads as a raised yellow card on the button. */
+  /* Two-step arm → confirm: armed reads as a raised yellow flag on the button. */
   .btn.btn-armed,
   .btn.btn-armed:hover:not(:disabled) {
     background: var(--yellow);
@@ -196,7 +196,7 @@
     color: var(--ink);
     text-decoration: underline;
   }
-  /* Detail pages (ticket, ground, repo, spec) put the way back first in the view. */
+  /* Detail pages (ticket, area, repo, spec) put the way back first in the view. */
   .view > .back-link {
     justify-self: start;
     padding: 4px 0;
@@ -332,7 +332,7 @@
   .risk-high {
     border-color: var(--ink);
     color: var(--ink);
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
   .badge.risk-critical::before {
     content: "";
@@ -356,22 +356,22 @@
     border-color: var(--ok);
     color: var(--ok);
   }
-  /* The yellow flag (needs you): drawn by ycard() as a pennant on its pole. */
-  .ycard {
+  /* The yellow flag (needs you): drawn by yflag() as a pennant on its pole. */
+  .yflag {
     flex: none;
   }
-  /* Repo kit shirt (pattern = identity) and agent shirt (claret + sky). */
-  .kit {
+  /* Repo colours clock card (pattern = identity) and agent clock card (brand colour + sky). */
+  .crate {
     flex: none;
     color: var(--ink);
   }
-  /* The agent shirt never shrinks inside a nowrap .agent row (it vanished at 320). */
-  .shirt {
+  /* The agent clock card never shrinks inside a nowrap .agent row (it vanished at 320). */
+  .clockcard {
     flex: none;
   }
-  .shirt-no {
+  .clockcard-no {
     font: 900 var(--t15) / 1 var(--f-stencil);
-    fill: var(--shirt-no);
+    fill: var(--card-no);
   }
   .repo,
   .agent {
@@ -382,7 +382,7 @@
     white-space: nowrap;
     min-width: 0;
   }
-  /* A long display name (up to 40 characters) gives way before its shirt does. */
+  /* A long display name (up to 40 characters) gives way before its clock card does. */
   .agent > span:last-child {
     min-width: 0;
     overflow: hidden;
@@ -457,8 +457,8 @@
     color: var(--ink-2);
   }
 
-  /* --- programme pages: .card / .panel ------------------------------------- */
-  /* A section of the programme: paper, 2px ink frame, no shadow, no side tab. */
+  /* --- reference panels: .card / .panel ------------------------------------- */
+  /* A section of the reference panels: paper, 2px ink frame, no shadow, no side tab. */
   .card {
     position: relative;
     background: var(--paper);
@@ -482,17 +482,17 @@
     text-decoration: none;
   }
   a.card:hover {
-    border-color: var(--claret);
+    border-color: var(--brand);
   }
   /* The review cursor (j/k) and an armed approve. */
   .card.card-accent {
-    box-shadow: 0 0 0 3px var(--sky);
+    box-shadow: 0 0 0 3px var(--trim);
   }
   .card.card-armed {
     box-shadow: 0 0 0 4px var(--yellow);
   }
   /* Section header: Big Shoulders caps + a condensed count. In a .card it
-     can carry a kit-colour block (claret / sky / ink / red) via panelHead's kit. */
+     can carry a livery-colour block (brand colour / sky / ink / red) via panelHead's colours. */
   .panel-head {
     display: flex;
     align-items: baseline;
@@ -562,22 +562,22 @@
     line-height: 1;
     color: inherit;
   }
-  /* Secondary ink on a kit block comes from that kit's own token (never --ink-2,
+  /* Secondary ink on a colours block comes from that colours' own token (never --ink-2,
      which is tuned for paper and vanishes on sky or the board). */
   .panel-head.block .panel-aux,
   .panel-head.block .panel-link,
   .panel-head.block .panel-title > .count {
     color: var(--block-ink-2);
   }
-  .block-claret {
-    --block-ink-2: var(--on-claret-2);
-    background: var(--claret);
-    color: var(--on-claret);
+  .block-brand {
+    --block-ink-2: var(--on-brand-2);
+    background: var(--brand);
+    color: var(--on-brand);
   }
-  .block-sky {
-    --block-ink-2: var(--on-sky-block-2);
-    background: var(--sky-block);
-    color: var(--on-sky-block);
+  .block-trim {
+    --block-ink-2: var(--on-trim-block-2);
+    background: var(--trim-block);
+    color: var(--on-trim-block);
   }
   .block-ink {
     --block-ink-2: var(--board-ink-2);
@@ -589,8 +589,8 @@
     background: var(--red);
     color: var(--on-red);
   }
-  .card:has(> .panel-head.block-claret) {
-    border-color: var(--claret);
+  .card:has(> .panel-head.block-brand) {
+    border-color: var(--brand);
   }
   /* A count riding at the end of a heading ("Lore 4"). */
   h2 > .count,
@@ -636,7 +636,7 @@
     padding: 10px 14px;
     border-radius: var(--r);
     border: 2px solid var(--ink);
-    background: var(--sky-wash);
+    background: var(--trim-wash);
     font-size: var(--t14);
     line-height: 1.5;
     max-width: none;
@@ -655,10 +655,10 @@
     background: var(--red-wash);
   }
   .delivering-banner {
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
 
-  /* --- view header: a programme-page title, then one line of real counts ---- */
+  /* --- view header: a reference-panel title, then one line of real counts ---- */
   .view-head {
     display: flex;
     justify-content: space-between;
@@ -722,12 +722,12 @@
     font-size: var(--t14);
   }
 
-  /* --- scoreboard: the stadium board (always dark, both kits) -------------- */
+  /* --- scoreboard: the board (always dark, both themes) -------------- */
   .scoreboard {
     background: var(--board);
     color: var(--board-ink);
     border-bottom: 4px solid var(--yellow);
-    /* The board is dark in both kits: its chart marks take the board steps. */
+    /* The board is dark in both themes: its chart marks take the board steps. */
     --viz-mark: var(--viz-board-mark);
     --viz-accent: var(--viz-board-accent);
     --viz-muted: var(--viz-board-muted);
@@ -1085,7 +1085,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* Timeline (ticket match report): what happened · when · who, then the details. */
+  /* Timeline (ticket shift log): what happened · when · who, then the details. */
   .timeline {
     display: grid;
   }
@@ -1339,7 +1339,7 @@
   }
   .sk-board {
     height: 480px;
-    background: repeating-linear-gradient(90deg, var(--lane-a) 0 12.5%, var(--lane-b) 12.5% 25%);
+    background: repeating-linear-gradient(90deg, var(--bay-a) 0 12.5%, var(--bay-b) 12.5% 25%);
     opacity: 0.6;
   }
   .sk-scoreboard {
@@ -1372,7 +1372,7 @@
     flex-direction: column;
     background: var(--paper);
     color: var(--ink);
-    border-left: 6px solid var(--claret);
+    border-left: 6px solid var(--brand);
     transform: translateX(105%);
     visibility: hidden;
     transition:
@@ -1390,17 +1390,17 @@
   .sheet-grip {
     display: none;
   }
-  /* The sheet's head is a kit block, like the panels' and the club header: claret
-     with the sky stripe under it, so an overlay speaks the same Match Day voice. */
+  /* The sheet's head is a colours block, like the panels' and the factory header: brand colour
+     with the sky stripe under it, so an overlay speaks the same the shift voice. */
   .sheet-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
     padding: 14px 12px 12px 20px;
-    background: var(--claret);
-    color: var(--on-claret);
-    border-bottom: 6px solid var(--sky);
+    background: var(--brand);
+    color: var(--on-brand);
+    border-bottom: 6px solid var(--trim);
   }
   .sheet-head h2 {
     font: 800 var(--t34) / 1 var(--f-display);
@@ -1409,13 +1409,13 @@
   }
   .sheet-head .icon-btn {
     flex: none;
-    color: var(--on-claret);
+    color: var(--on-brand);
   }
   .sheet-head .icon-btn:hover {
-    background: color-mix(in srgb, var(--on-claret) 16%, transparent);
+    background: color-mix(in srgb, var(--on-brand) 16%, transparent);
   }
   .sheet-head :focus-visible {
-    outline-color: var(--on-claret);
+    outline-color: var(--on-brand);
     box-shadow: none;
   }
   .sheet-body {
@@ -1450,7 +1450,7 @@
     color: inherit;
   }
   .more-link[aria-current="page"] {
-    box-shadow: inset 4px 0 0 var(--claret);
+    box-shadow: inset 4px 0 0 var(--brand);
     padding-left: 12px;
   }
 
@@ -1480,7 +1480,7 @@
     flex-direction: column;
     background: var(--paper);
     color: var(--ink);
-    border-top: 6px solid var(--sky);
+    border-top: 6px solid var(--trim);
     border-radius: var(--r);
     overflow: hidden;
   }
@@ -1524,7 +1524,7 @@
     cursor: pointer;
   }
   .palette-item.active {
-    background: var(--sky-wash);
+    background: var(--trim-wash);
     box-shadow: inset 4px 0 0 var(--ink);
   }
   .pi-ico {
@@ -1576,11 +1576,11 @@
     font: 600 var(--t16) / 1.35 var(--f-text);
   }
   .toast.ok {
-    box-shadow: 0 3px 0 var(--sky);
+    box-shadow: 0 3px 0 var(--trim);
   }
   .toast-link {
     flex: none;
-    color: var(--sky-on-board);
+    color: var(--trim-on-board);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -1609,7 +1609,7 @@
     background: var(--paper);
     color: var(--ink);
     border: var(--frame);
-    border-top: 6px solid var(--sky);
+    border-top: 6px solid var(--trim);
     border-radius: var(--r);
     padding: 4px;
     display: grid;
@@ -1643,7 +1643,7 @@
   }
   .movemenu-item:hover,
   .movemenu-item:focus-visible {
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
   /* Won't do… is an act, not a lane: a hairline sets it apart from the lanes. */
   .movemenu-item.movemenu-wontdo {
@@ -1711,7 +1711,7 @@
   }
   .choice label:has(:checked) {
     border-color: var(--ink);
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
   .choice input {
     margin-top: 4px;
@@ -1722,8 +1722,8 @@
   }
   /* The ticket a sheet acts on: the shared ticketHead (title, then number and status)
      in a quiet frame (no side tab). On --paper, not --paper-2: the 14px ticketRef is
-     claret-ink, which the club kit makes readable (4.5:1) on --paper only; on the
-     darker wash a dark-mode kit ink read 4.48:1. */
+     brand colour-ink, which the factory colours makes readable (4.5:1) on --paper only; on the
+     darker wash a dark-mode colours ink read 4.48:1. */
   .rs-ticket {
     padding: 10px 12px;
     border: var(--frame);
@@ -1752,7 +1752,7 @@
   }
   .reject-chip[aria-pressed="true"] {
     border-color: var(--ink);
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
   .value-sheet-input {
     width: 100%;
@@ -1788,7 +1788,7 @@
   }
   .reject-capture:has(:checked) {
     border-color: var(--ink);
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
   .reject-dialog-actions {
     padding-top: var(--s2);
@@ -1825,7 +1825,7 @@
     min-height: 100vh;
     max-width: none;
     padding: 24px 16px;
-    background: var(--claret);
+    background: var(--brand);
   }
   .login-gate {
     width: min(420px, 100%);
@@ -1834,7 +1834,7 @@
     justify-items: start;
     background: var(--paper);
     border: var(--frame);
-    border-top: 6px solid var(--sky);
+    border-top: 6px solid var(--trim);
     border-radius: var(--r);
     padding: 24px;
   }
@@ -1910,7 +1910,7 @@
       width: 100vw;
       max-height: calc(88vh - var(--kb, 0px));
       border-left: 0;
-      border-top: 6px solid var(--claret);
+      border-top: 6px solid var(--brand);
       transform: translateY(105%);
     }
     .sheet-grip {
@@ -1918,8 +1918,8 @@
       flex: none;
       height: 16px;
       background:
-        linear-gradient(var(--on-claret-2), var(--on-claret-2)) center 8px / 44px 4px no-repeat,
-        var(--claret);
+        linear-gradient(var(--on-brand-2), var(--on-brand-2)) center 8px / 44px 4px no-repeat,
+        var(--brand);
     }
     .sheet-head {
       padding-top: 4px;
@@ -1937,7 +1937,7 @@
    The shared parts (components.js, charts.js, status.js): measure tile,
    sparkline, bar chart and its figure, meters, segmented bar, data table,
    callout, inline empty state and the ticket parts. Chart marks use the
-   --viz-* tokens (never the club kit), with fallbacks until they exist.
+   --viz-* tokens (never the factory colours), with fallbacks until they exist.
    =========================================================================== */
 @layer components {
   /* --- measure tile ---------------------------------------------------------- */
@@ -2346,7 +2346,7 @@
   /* Four parts, four distinct steps, in drawing order: mark, accent, a violet step, then
      the muted grey (never next to the accent: the two are one colour to a deuteranope in
      dark). None is the empty track's colour. Checked with the palette validator on paper,
-     paper-2, board and board-2 in both kits (viz/v1/validator-seg.txt): every adjacent
+     paper-2, board and board-2 in both themes (viz/v1/validator-seg.txt): every adjacent
      pair passes CVD and the normal-vision floor, every part clears 3:1. */
   .seg-1 {
     background: var(--viz-mark, var(--ink));
@@ -2569,7 +2569,7 @@
   .tref {
     font: 800 var(--t20) / 1 var(--f-display);
     letter-spacing: 0.01em;
-    color: var(--claret-ink);
+    color: var(--brand-ink);
     white-space: nowrap;
     text-decoration: none;
   }

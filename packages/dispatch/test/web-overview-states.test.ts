@@ -6,7 +6,7 @@
 //     could not read, and offers Try again (not the generic "That page could not load.");
 //   - the loading skeleton is shaped like the home (production board, factory box,
 //     needs-you rail) and carries no figure;
-//   - the Shift log (the old Match report) is commentary: from → to read from the ticket's own event
+//   - the Shift log (the old Shift log) is commentary: from → to read from the ticket's own event
 //     payload, a claim said once (not as a claim AND a move), book-keeping events
 //     left off the commentary but kept in the folded full log.
 

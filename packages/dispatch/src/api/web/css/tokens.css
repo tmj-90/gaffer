@@ -1,17 +1,17 @@
 /* ===========================================================================
-   Gaffer · Match Day — design tokens (one set, both kits)
-   The gaffer is the manager; the factory is the club on match day.
+   Gaffer · the shift — design tokens (one set, both themes)
+   The gaffer is the manager; the factory is the factory on the shift.
    Colour vocabularies never overlap:
-     club kit (claret + sky) ........ identity only: header, crest, shirts, blocks
-                                       (a club colour within OKLab 15 of a referee's
-                                       card never reaches a block, a hoop or a chart:
-                                       see kitTokens in js/kit.js)
-     chart marks (--viz-*) .......... data only, never the kit, never a card colour
-     referee's cards (yellow, red) .. status only: needs-you / blocked-or-failed,
+     factory colours (brand colour + sky) ........ identity only: header, badge, clock cards, blocks
+                                       (a factory colour within OKLab 15 of a inspection
+                                       card never reaches a block, a stripe or a chart:
+                                       see liveryTokens in js/livery.js)
+     chart marks (--viz-*) .......... data only, never the colours, never a card colour
+     status flags (yellow, red) .. status only: needs-you / blocked-or-failed,
                                        always paired with a glyph shape and a word
-     pitch greens ................... the ground of drawings only, never text/state
+     deck greys ................... the ground of drawings only, never text/state
      action (ink) ................... the one primary button per view
-   Both kits come from ONE token set via light-dark(): the browser follows the
+   Both themes come from ONE token set via light-dark(): the browser follows the
    system setting (color-scheme: light dark) and a per-viewer override sets
    html[data-theme="light"|"dark"] (see /theme.js and setTheme() in app.js).
    This file also declares the cascade-layer order every other sheet joins.
@@ -55,41 +55,41 @@
   :root {
     color-scheme: light dark;
 
-    /* --- grounds & ink (light "home kit, day match" / dark "floodlit") ---- */
-    --ground: light-dark(#eef1ea, #161a22); /* page ground */
-    --paper: light-dark(#ffffff, #1f2430); /* rows, sheets, programme pages */
+    /* --- areas & ink (light "home colours, day match" / dark "night") ---- */
+    --ground: light-dark(#eef1ea, #161a22); /* page area */
+    --paper: light-dark(#ffffff, #1f2430); /* rows, sheets, reference panels */
     --paper-2: light-dark(#f6f8f3, #262c39); /* zebra / hover wash on paper */
     --ink: light-dark(#0e1726, #eef1f4); /* text, glyphs, action fill */
     --ink-2: light-dark(#4a5566, #a7b0bd); /* secondary text (≥ 6.6:1) */
     --rule: light-dark(#cbd2c7, #3a4150); /* hairlines, non-text */
     --rule-2: light-dark(#dde2d8, #2c3240); /* quieter hairline, skeleton */
 
-    /* --- club kit: identity only ----------------------------------------- */
-    --claret: light-dark(#7a1631, #8e1d3c); /* header block, shirts, section blocks */
-    --claret-ink: light-dark(#7a1631, #e8b4c4); /* claret used AS text */
-    --on-claret: #ffffff;
-    --on-claret-2: #f3d9e1; /* secondary text on claret (≥ 7:1) */
-    --sky: #95cdeb; /* chevron, collar, the hoop under the header */
-    --on-sky: #0e1726;
-    --on-sky-2: #1d3a52; /* secondary text on sky (6.9:1) */
-    --sky-wash: light-dark(#ddeff9, #1e3442); /* selected / hover wash */
-    --shirt-no: var(--kit-2); /* the stencil number on a shirt */
-    --sky-on-board: var(--sky); /* the second kit colour as text on the scoreboard */
-    /* A sky block's ground: chosen for each kit, not the light sky flipped. The
-       floodlit block is a deep sky so it does not glare on the dark page. */
-    --sky-block: light-dark(#95cdeb, #1f4f6b);
-    --on-sky-block: light-dark(#0e1726, #eef1f4);
-    --on-sky-block-2: light-dark(#1d3a52, #b9d5e7); /* 6.9:1 light, 5.7:1 floodlit */
-    /* The club's colours as worn on shirts, the crest and the robots: always the
-       club's own, even when a role token above falls back to the house value. */
-    --kit-1: var(--claret);
-    --on-kit-1: var(--on-claret); /* the crest's letters */
-    --kit-2: var(--sky);
-    /* The club's own kit (GET /api/club kit_primary / kit_secondary) overrides the
-       claret and sky tokens on :root from app.js (kitTokens), contrast-guarded and
-       kept off blocks, hoops and charts when it is too close to a card colour. */
+    /* --- factory colours: identity only ----------------------------------------- */
+    --brand: light-dark(#7a1631, #8e1d3c); /* header block, clock cards, section blocks */
+    --brand-ink: light-dark(#7a1631, #e8b4c4); /* brand colour used AS text */
+    --on-brand: #ffffff;
+    --on-brand-2: #f3d9e1; /* secondary text on brand colour (≥ 7:1) */
+    --trim: #95cdeb; /* chevron, collar, the stripe under the header */
+    --on-trim: #0e1726;
+    --on-trim-2: #1d3a52; /* secondary text on sky (6.9:1) */
+    --trim-wash: light-dark(#ddeff9, #1e3442); /* selected / hover wash */
+    --card-no: var(--livery-2); /* the stencil number on a clock card */
+    --trim-on-board: var(--trim); /* the second colour as text on the scoreboard */
+    /* A sky block's area: chosen for each theme, not the light sky flipped. The
+       night block is a deep sky so it does not glare on the dark page. */
+    --trim-block: light-dark(#95cdeb, #1f4f6b);
+    --on-trim-block: light-dark(#0e1726, #eef1f4);
+    --on-trim-block-2: light-dark(#1d3a52, #b9d5e7); /* 6.9:1 light, 5.7:1 night */
+    /* The factory's colours as worn on clock cards, the badge and the robots: always the
+       factory's own, even when a role token above falls back to the house value. */
+    --livery-1: var(--brand);
+    --on-livery-1: var(--on-brand); /* the badge's letters */
+    --livery-2: var(--trim);
+    /* The factory's own colours (GET /api/club kit_primary / kit_secondary) overrides the
+       brand colour and sky tokens on :root from app.js (liveryTokens), contrast-guarded and
+       kept off blocks, stripe and charts when it is too close to a card colour. */
 
-    /* --- the scoreboard: always dark, both kits --------------------------- */
+    /* --- the scoreboard: always dark, both themes --------------------------- */
     --board: light-dark(#111318, #0e1015);
     --board-2: light-dark(#1d2029, #1a1d25);
     --board-ink: #ffffff;
@@ -99,34 +99,34 @@
     --board-red-2: #ff9ea8; /* red text on the board (received, − lines) */
     --board-ok: #8ee0a8; /* + lines and passed marks on the board */
     --board-ink-3: #8a93a3; /* separators on the board, never text that carries meaning */
-    --counter-ink: #0e1726; /* ink on a white magnet counter: counters stay white in both kits */
-    --counter-face: #ffffff; /* the magnet counter itself, and its ring */
-    /* the board's outline: the floodlit board needs a lit edge on the dark page */
+    --counter-ink: #0e1726; /* ink on a white counter: counters stay white in both themes */
+    --counter-face: #ffffff; /* the counter itself, and its ring */
+    /* the board's outline: the night board needs a lit edge on the dark page */
     --board-frame: light-dark(var(--board), #687185);
 
-    /* --- pitch (drawings only) -------------------------------------------- */
-    --pitch: light-dark(#5d6b78, #2b3644);
-    --pitch-2: light-dark(#56636f, #283240);
-    --chalk: #eef3f6;
-    --ink-on-pitch: light-dark(#0e1726, #111318);
-    --lane-a: light-dark(#e4e8eb, #1c2530); /* board lanes as mown stripes */
-    --lane-b: light-dark(#dadfe3, #202a36);
+    /* --- deck (drawings only) -------------------------------------------- */
+    --deck: light-dark(#5d6b78, #2b3644);
+    --deck-2: light-dark(#56636f, #283240);
+    --paint: #eef3f6;
+    --ink-on-deck: light-dark(#0e1726, #111318);
+    --bay-a: light-dark(#e4e8eb, #1c2530); /* board lanes as concrete stripe */
+    --bay-b: light-dark(#dadfe3, #202a36);
 
     /* --- the factory floor (the home's scene, drawings only) ----------------
        The stations keep their own hues (lifecycle stage, never status): blue
        drafts, ochre stores, orange assembly, violet-magenta inspection and
        loading, teal test rig, green despatch, kraft parcels. Status stays with
-       the referee's cards (yellow needs you, red blocked/failed); robots wear the
-       club's own colours (--kit-1, --kit-2), as shirts do. Yellow is never a
+       the status flags (yellow needs you, red blocked/failed); robots wear the
+       factory's own colours (--livery-1, --livery-2), as clock cards do. Yellow is never a
        decoration here: the roof sign, the hazard stripes and the lamps are ink,
        steel and neutral, so a yellow mark on the floor always means "needs you".
        The six stage hues are validated in drawing order (drawing, stores,
        assembly, inspection, test rig, loading, despatch) with the dataviz palette
-       validator on --fl-ground in both kits: every neighbour at least OKLab 15
+       validator on --fl-area in both themes: every neighbour at least OKLab 15
        apart, CVD at least 8, inside the lightness band; contrast on the wall is
        relieved by the station names, which are always drawn on their plates.
-       Inspection sits at least OKLab 22 from the status red of its kit, and
-       assembly keeps an orange hue at least 20 degrees from it. The night kit is
+       Inspection sits at least OKLab 22 from the status red of its colours, and
+       assembly keeps an orange hue at least 20 degrees from it. The night colours is
        drawn for the dark page: a night sky, a lit hall, steel that reads on it. */
     --fl-draft: light-dark(#7193e7, #6d8de0);
     --fl-ready: light-dark(#a37118, #b78814);
@@ -145,13 +145,13 @@
     --fx-steel: light-dark(#5d6b78, #7b8a99);
     --fx-steel-dark: light-dark(#36414b, #56636f);
     --fx-steel-light: light-dark(#9aa7b3, #a9b6c2);
-    --fx-line: light-dark(#10161d, #05080c); /* outlines, both kits */
+    --fx-line: light-dark(#10161d, #05080c); /* outlines, both themes */
     --fx-brick: light-dark(#a5482f, #7d3a27);
     --fx-brick-dark: light-dark(#7f3320, #55251a);
     --fx-roof: light-dark(#33475b, #1a2433);
     --fx-glass: light-dark(#bfe3f2, #79b6d3);
     --fx-slab: light-dark(#8b959f, #3e4855);
-    --fx-plate: light-dark(#fbfaf5, #e9edf1); /* sign plates: ink text on them, both kits */
+    --fx-plate: light-dark(#fbfaf5, #e9edf1); /* sign plates: ink text on them, both themes */
     --fx-plate-ink: #10161d;
     --fx-stripe: light-dark(#c9ced3, #6b7682); /* hazard stripes: ink and this neutral */
     --fx-kraft: light-dark(#d9ae78, #c99f6b);
@@ -163,7 +163,7 @@
     --fx-cab-glass: light-dark(#cfe3ee, #9cc3d8);
     --fx-scene-ink: light-dark(#10161d, #e9edf1); /* text drawn straight on the wall or sky */
 
-    /* --- the header: a steel girder, the same in both kits ------------------- */
+    /* --- the header: a steel girder, the same in both themes ------------------- */
     --girder: #1f262d;
     --girder-edge: #36414b;
     --girder-rivet: #0b0f13;
@@ -172,10 +172,10 @@
     --girder-tab: #fbfaf5; /* the active tab's plate */
     --girder-tab-ink: #10161d;
 
-    /* --- referee's cards: status ------------------------------------------ */
+    /* --- status flags: status ------------------------------------------ */
     --yellow: #ffcc1f; /* needs you — fill only, ink on it 11.9:1 */
     --on-yellow: #0e1726;
-    --ycard-edge: light-dark(#0e1726, #111318);
+    --flag-edge: light-dark(#0e1726, #111318);
     --red: light-dark(#c8102e, #ff7b7b); /* blocked / failed — text + glyph */
     --on-red: light-dark(#ffffff, #111318);
     --on-red-2: light-dark(#ffe1e5, #3a1018); /* secondary text on red (≥ 4.8:1) */
@@ -183,12 +183,12 @@
     --ok: light-dark(#1f6b3a, #7fd49a); /* passed gates, + lines (text ≥ 4.5:1) */
     --ok-wash: light-dark(#e3f2e4, #18301f);
 
-    /* --- chart marks: data, never the kit ---------------------------------
-       A chart mark never wears a club colour or a referee's card. Validated with
+    /* --- chart marks: data, never the colours ---------------------------------
+       A chart mark never wears a factory colour or a status flag. Validated with
        the dataviz palette validator (mark and accent as a two-colour categorical
-       set) on every surface they sit on: paper, paper-2 and the ground in each
-       kit, and the scoreboard (always dark) for the board steps. Every value is
-       at least OKLab 15 from the status yellow, red and green of its kit.
+       set) on every surface they sit on: paper, paper-2 and the area in each
+       colours, and the scoreboard (always dark) for the board steps. Every value is
+       at least OKLab 15 from the status yellow, red and green of its colours.
          --viz-mark ..... the one series (bars, sparklines, meter fills)
          --viz-accent ... the one mark the chart is about (today, this period)
          --viz-muted .... de-emphasised marks (zero stubs, the rest)
@@ -222,20 +222,20 @@
     --focus: light-dark(#0e1726, #ffcc1f);
     --focus-gap: light-dark(#ffffff, #161a22);
     --glyph-knock: var(--paper); /* the cut-out inside filled glyphs */
-    --shirt-edge: light-dark(#3e0a19, #2a0610);
-    --crest-edge: light-dark(#ffffff, #0e1015);
+    --card-edge: light-dark(#3e0a19, #2a0610);
+    --badge-edge: light-dark(#ffffff, #0e1015);
     --scrim: rgb(14 23 38 / 0.55);
 
     /* --- type ------------------------------------------------------------- */
     --f-display: "Big Shoulders", "Arial Narrow", sans-serif; /* headlines, numerals */
-    --f-stencil: "Big Shoulders Stencil", "Big Shoulders", sans-serif; /* shirt numbers */
+    --f-stencil: "Big Shoulders Stencil", "Big Shoulders", sans-serif; /* clock card numbers */
     --f-text: "Sofia Sans", system-ui, sans-serif; /* body, rows, buttons */
     --f-cond: "Sofia Sans Condensed", "Sofia Sans", sans-serif; /* dense labels */
     --f-mono: "Fragment Mono", ui-monospace, monospace; /* code, SHAs, paths */
-    /* Operational detail (timestamps, branch lines, evidence, small pitch labels,
+    /* Operational detail (timestamps, branch lines, evidence, small deck labels,
        meta under a row) is read, not scanned: the body face, a step larger and
        looser than the condensed labels. The condensed and display faces stay for
-       headlines, section titles, the score and the programme's labels. */
+       headlines, section titles, the score and the reference panel's labels. */
     --f-detail: var(--f-text);
     --lh-detail: 1.45;
     /* Scale (px): the brief's six steps plus the headline and the scoreboard. */
@@ -252,9 +252,9 @@
 
     /* --- shape, space, motion -------------------------------------------- */
     --r: 2px; /* rows, cards, buttons: printed matter */
-    --r-round: 999px; /* magnet counters and glyphs only */
+    --r-round: 999px; /* counter and glyphs only */
     --counter-shadow: 0 2px 0 rgb(14 23 38 / 0.18); /* a physical counter; nothing else */
-    /* The programme-page frame: ink on the day kit; a mid grey under floodlights,
+    /* The reference panels-page frame: ink on the day theme; a mid grey under floodlights,
        where an ink frame would be a near-white 2px line round every card. */
     --frame-ink: light-dark(var(--ink), #687185);
     --frame: 2px solid var(--frame-ink);

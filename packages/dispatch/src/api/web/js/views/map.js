@@ -8,14 +8,14 @@ import { dataTable, emptyState, panelHead, viewHead } from "../components.js";
 import { el, field } from "../dom.js";
 import { plural } from "../format.js";
 import { clockTime } from "../freshness.js";
-import { glyph, icon, learnKits, repoTag, ycard } from "../icons.js";
-import { ON_BENCH, ON_PITCH, boardAll, ticketDetails } from "../matchday.js";
+import { glyph, icon, learnCrates, repoTag, yflag } from "../icons.js";
+import { STANDING_BY, ON_FLOOR, boardAll, ticketDetails } from "../shift.js";
 import { navigate, routeSignal, router } from "../router.js";
 import { hideRepoSheet } from "../sheets.js";
 import { riskBadge, statusLabel } from "../status.js";
 import { guard, toast } from "../toast.js";
 import { onboardButton } from "./onboarding.js";
-import { progPage } from "./programme.js";
+import { refPage } from "./reference.js";
 import { hashText } from "./work.js";
 
 // ===========================================================================
@@ -67,25 +67,25 @@ function parseTags(json) {
 function typeLabel(type) {
   return String(type || "").replace(/_/g, " ");
 }
-// The Map's live overlay: what each ticket on the board means at a ground.
-// Red = blocked or failed, yellow = waits on your sign-off, paused = off the pitch
-// in the dugout (held at a budget cap or by hand), in play = the rest of the pitch.
-// Drafts and refining tickets are on the bench and are not shown as counters.
+// The Map's live overlay: what each ticket on the board means at an area.
+// Red = blocked or failed, yellow = waits on your sign-off, paused = off the floor
+// in the holding bay (held at a budget cap or by hand), in play = the rest of the deck.
+// Drafts and refining tickets are standing by and are not shown as counters.
 const MAP_RED = new Set(["blocked", "failed"]);
 const MAP_YELLOW = new Set(["in_review", "ready_for_merge"]);
 function mapTone(status) {
   if (MAP_RED.has(status)) return "red";
   if (MAP_YELLOW.has(status)) return "yellow";
   if (status === "paused") return "paused";
-  if (ON_PITCH.has(status)) return "play";
+  if (ON_FLOOR.has(status)) return "play";
   return null;
 }
 const MAP_TONE_RANK = table({ red: 0, yellow: 1, paused: 2, play: 3 });
 /**
- * The scope the server records for a ticket that targets a repo with no ground:
- * an external_dependency node named "repo:<name>". It is the free agent playing
+ * The scope the server records for a ticket that targets a repo with no area:
+ * an external_dependency node named "repo:<name>". It is the unplaced repo playing
  * as its own single-repo scope, never a third party, so the Map leaves it off the
- * grounds and shows the repo under Free agents.
+ * areas and shows the repo under Free agents.
  */
 function isImplicitScope(n) {
   return (
@@ -114,12 +114,12 @@ function boardCards(board) {
 }
 
 /**
- * Who plays at each ground and which tickets are there: the ONE source the Map,
- * a ground's page and a repo's page all count from. A ticket is at a ground when
+ * Who plays at each area and which tickets are there: the ONE source the Map,
+ * an area's page and a repo's page all count from. A ticket is at an area when
  * a repo it delivers to (the board's write boundary) plays there, or when the
- * ticket is linked to the ground itself (as campaign members are). Reads: the
+ * ticket is linked to the area itself (as epic members are). Reads: the
  * board, each repo's scope links, and the details of the tickets in the book.
- * `all` puts every ticket in the book (a ground's page counts its results too);
+ * `all` puts every ticket in the book (an area's page counts its results too);
  * the Map only needs the live ones.
  */
 async function mapOverlay(nodes, repos, signal, { all = false } = {}) {
@@ -128,7 +128,7 @@ async function mapOverlay(nodes, repos, signal, { all = false } = {}) {
       if (e && e.code === "ABORTED") throw e;
       return fb;
     });
-  // The whole board, and every repo's grounds in ONE read (it was one per repo).
+  // The whole board, and every repo's areas in ONE read (it was one per repo).
   const [board, scopeLinks] = await Promise.all([
     boardAll("", { signal }).catch((e) => {
       if (e && e.code === "ABORTED") throw e;
@@ -160,7 +160,7 @@ async function mapOverlay(nodes, repos, signal, { all = false } = {}) {
       if (!nodesOfRepo.has(repo.id)) nodesOfRepo.set(repo.id, new Set());
       nodesOfRepo.get(repo.id).add(nid);
     }
-  // Direct links (a ticket scoped to a ground, as campaign members are).
+  // Direct links (a ticket scoped to an area, as epic members are).
   const details = book.length
     ? await ticketDetails(book, signal).catch((e) => {
         if (e && e.code === "ABORTED") throw e;
@@ -202,8 +202,8 @@ async function mapOverlay(nodes, repos, signal, { all = false } = {}) {
   };
 }
 
-/** The tickets at a ground, from the overlay. The club holds every ticket. */
-function groundBook(n, ov, { live = true } = {}) {
+/** The tickets at an area, from the overlay. The factory holds every ticket. */
+function areaBook(n, ov, { live = true } = {}) {
   if (!ov) return [];
   if (n.type === "factory") return live ? ov.cards : ov.book;
   return (live ? ov.liveAt : ov.ticketsAt).get(n.id) || [];
@@ -211,14 +211,14 @@ function groundBook(n, ov, { live = true } = {}) {
 
 /**
  * Counts, each ticket in exactly one: red (blocked or failed), yellow (waits on
- * your sign-off), paused (in the dugout) and play (the rest of the pitch).
+ * your sign-off), paused (in the holding bay) and play (the rest of the deck).
  * live = red + yellow + paused + play, so the words on a card add up to its
- * counters, and live + done + bench is every ticket in the book.
+ * counters, and live + done + standing by is every ticket in the book.
  */
 function mapTally(list) {
   // merge: the yellow that is already signed off and waits only on the merge, so
   // the words can say "2 to review · 1 to merge" (Health counts the 2).
-  const t = { red: 0, yellow: 0, merge: 0, paused: 0, play: 0, live: 0, done: 0, bench: 0 };
+  const t = { red: 0, yellow: 0, merge: 0, paused: 0, play: 0, live: 0, done: 0, standby: 0 };
   for (const c of list || []) {
     const tone = mapTone(c.status);
     if (tone) {
@@ -226,7 +226,7 @@ function mapTally(list) {
       t.live += 1;
       if (c.status === "ready_for_merge") t.merge += 1;
     } else if (c.status === "done") t.done += 1;
-    else if (ON_BENCH.has(c.status)) t.bench += 1;
+    else if (STANDING_BY.has(c.status)) t.standby += 1;
   }
   return t;
 }
@@ -247,8 +247,8 @@ function mapCounterHref(c) {
   return c.status === "in_review" ? `#/review/${c.id}` : `#/ticket/${c.id}`;
 }
 /**
- * A ticket as a magnet counter: its number on a disc, carded when it needs you.
- * On the Map it is a link to the ticket (as the tactics board's are); inside a
+ * A ticket as a counter: its number on a disc, carded when it needs you.
+ * On the Map it is a link to the ticket (as the board's are); inside a
  * row that is already a link, pass `link: false`.
  */
 function mapCounter(c, { link = true } = {}) {
@@ -256,7 +256,7 @@ function mapCounter(c, { link = true } = {}) {
   const word = statusLabel(c.status, c.landing_state);
   const marks = [
     el("span", { class: "mag-n tabnum" }, String(c.number ?? "?")),
-    tone === "yellow" ? ycard(12, "mag-card") : null,
+    tone === "yellow" ? yflag(12, "mag-card") : null,
     tone === "red" ? el("span", { class: "mag-red", "aria-hidden": "true" }) : null,
     tone === "paused" ? el("span", { class: "mag-pause", "aria-hidden": "true" }) : null,
   ];
@@ -278,19 +278,19 @@ function mapCounter(c, { link = true } = {}) {
   );
 }
 
-/** One ground on the map: name (the link), type and risk, who plays here, what is live. */
-function mapGround(n, ov, relLine) {
+/** One area on the map: name (the link), type and risk, who plays here, what is live. */
+function mapArea(n, ov, relLine) {
   const repos = (ov && ov.reposAt.get(n.id)) || [];
-  // The club holds everything: its card tallies every live ticket, without counters.
-  const club = n.type === "factory" && ov;
-  const live = groundBook(n, ov);
+  // The factory holds everything: its card tallies every live ticket, without counters.
+  const whole = n.type === "factory" && ov;
+  const live = areaBook(n, ov);
   const t = mapTally(live);
   const search = [n.name, n.type, n.owner, ...repos.map((r) => r.repo.name)]
     .filter(Boolean)
     .join(" ")
     .toLowerCase();
-  const shown = club ? [] : live.slice(0, MAP_COUNTERS);
-  const more = club ? 0 : live.length - shown.length;
+  const shown = whole ? [] : live.slice(0, MAP_COUNTERS);
+  const more = whole ? 0 : live.length - shown.length;
   return el(
     "div",
     {
@@ -315,8 +315,8 @@ function mapGround(n, ov, relLine) {
         : null,
       live.length
         ? el("span", { class: "sg-live" }, [
-            club
-              ? el("span", { class: "sg-club" }, [
+            whole
+              ? el("span", { class: "sg-factory" }, [
                   el("b", { class: "tabnum" }, String(live.length)),
                   " live across the factory",
                 ])
@@ -352,7 +352,7 @@ function mapKey() {
     el("li", {}, [el("span", { class: "mk-line contains" }), "contains"]),
     el("li", {}, [el("span", { class: "mk-line dep" }), "depends on"]),
     el("li", {}, [disc("play"), "a ticket on the floor"]),
-    el("li", {}, [disc("yellow", ycard(12, "mag-card")), "waits on your sign-off"]),
+    el("li", {}, [disc("yellow", yflag(12, "mag-card")), "waits on your sign-off"]),
     el("li", {}, [
       disc("red", el("span", { class: "mag-red", "aria-hidden": "true" })),
       "blocked or failed",
@@ -379,7 +379,7 @@ async function renderFactory() {
     soft("/repositories?hidden=only", null),
   ]);
   const hiddenN = hiddenRes ? (hiddenRes.repositories || []).length : 0;
-  // The server's synthetic "repo:<name>" scopes are free agents, not grounds.
+  // The server's synthetic "repo:<name>" scopes are unplaced repo, not areas.
   const implicitIds = new Set((nodesRes.nodes || []).filter(isImplicitScope).map((n) => n.id));
   const nodes = (nodesRes.nodes || []).filter((n) => !implicitIds.has(n.id));
   const edges = (edgesRes.edges || []).filter(
@@ -387,19 +387,19 @@ async function renderFactory() {
   );
   const unmapped = unmappedRes.repositories || [];
   const repos = reposRes.repositories || [];
-  learnKits(repos.map((r) => r.name));
+  learnCrates(repos.map((r) => r.name));
   const ov = await mapOverlay(nodes, repos, signal);
   const readAt = Date.now();
 
   const wrap = el("div", { class: "view view-map" });
-  const campaigns = nodes.filter((n) => n.type === "epic").length;
+  const epics = nodes.filter((n) => n.type === "epic").length;
   wrap.appendChild(
     viewHead(
       "The site plan",
       [
         plural(nodes.length, "area"),
         plural(repos.length, "repo"),
-        campaigns ? plural(campaigns, "epic") : null,
+        epics ? plural(epics, "epic") : null,
         ov.board ? `${ov.cards.length} live ${ov.cards.length === 1 ? "ticket" : "tickets"}` : null,
         unmapped.length ? plural(unmapped.length, "unplaced repo") : null,
       ]
@@ -480,7 +480,7 @@ function renderFactoryFooter() {
   ]);
 }
 
-/** Column names from what stands in them (the club, its products, its services…). */
+/** Column names from what stands in them (the factory, its products, its services…). */
 const MAP_COL_WORD = table({
   factory: "The factory",
   domain: "Domains",
@@ -494,9 +494,9 @@ const MAP_COL_WORD = table({
   epic: "Epics",
 });
 /**
- * The map's columns, by what a ground IS, so a column's name is always true and
- * outside grounds always stand at the far touchline: the club and its campaigns,
- * domains, products, services (and the other parts that run), outside the ground.
+ * The map's columns, by what an area IS, so a column's name is always true and
+ * outside areas always stand at the far edge: the factory and its epics,
+ * domains, products, services (and the other parts that run), outside the area.
  * Empty tiers are dropped.
  */
 const MAP_TIER = table({
@@ -514,8 +514,8 @@ const MAP_TIER = table({
 const mapTierOf = (n) => MAP_TIER[n.type] ?? 3;
 
 /**
- * Lay the grounds out in tiers (columns) and order each column by where the
- * grounds it is linked to sit in the columns before it (barycentre), so contains
+ * Lay the areas out in tiers (columns) and order each column by where the
+ * areas it is linked to sit in the columns before it (barycentre), so contains
  * lines cross as little as they can.
  */
 function mapLayout(nodes, edges) {
@@ -563,7 +563,7 @@ function mapLayout(nodes, edges) {
   return { byId, parents, cols, colOf, rowOf, colName };
 }
 
-/** "Part of Checkout · depends on Stripe": a ground's lines, read as words (the phone list). */
+/** "Part of Checkout · depends on Stripe": an area's lines, read as words (the phone list). */
 function mapRelLine(n, edges, byId) {
   const parts = [];
   for (const e of edges) {
@@ -628,7 +628,7 @@ function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
   const maxRows = Math.max(1, ...cols.map((c) => c.length));
   // The drawing is a CSS grid: a label row, then one row per rank, so a card is as
   // tall as what it says (a long name or a second row of counters never clips) and
-  // the gaps between rows run clear across every column. The chalk lines are drawn
+  // the gaps between rows run clear across every column. The paint lines are drawn
   // once the cards are placed, through those gaps (see drawMapEdges).
   const cells = [];
   cols.forEach((list, ci) => {
@@ -645,7 +645,7 @@ function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
       ),
     );
     for (const n of list) {
-      const g = mapGround(n, ov, null);
+      const g = mapArea(n, ov, null);
       g.style.gridColumn = String(ci + 1);
       g.style.gridRow = String(rowOf.get(n.id) + 2);
       cells.push(g);
@@ -671,7 +671,7 @@ function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
     [graph],
   );
   card.appendChild(scroller);
-  // The same grounds as a list, tier by tier, the lines as words: the phone reads
+  // The same areas as a list, tier by tier, the lines as words: the phone reads
   // this, and so does a desktop too narrow for every column at a readable width.
   card.appendChild(
     el(
@@ -683,7 +683,7 @@ function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
           el(
             "div",
             { class: "ml-cards" },
-            list.map((n) => mapGround(n, ov, mapRelLine(n, edges, byId))),
+            list.map((n) => mapArea(n, ov, mapRelLine(n, edges, byId))),
           ),
         ]),
       ),
@@ -723,7 +723,7 @@ function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
 }
 
 /**
- * Draw the chalk lines between placed cards. Neighbouring columns join with a
+ * Draw the paint lines between placed cards. Neighbouring columns join with a
  * curve through the gap between them. A line that skips a column never runs
  * under a card: it drops down its own gap to the nearest clear gap between rows,
  * runs along it, and climbs the gap before its target. Same-column links bow out
@@ -809,7 +809,7 @@ function drawMapEdges(graph, host, edges, colOf) {
       yb = b.y + b.h / 2;
     let d;
     if (ca === cb) {
-      // Bow into the gap beside the column (the left one at the far touchline).
+      // Bow into the gap beside the column (the left one at the far edge).
       const right = colL[ca + 1] != null || ca === 0;
       const x = right ? a.x + a.w : a.x;
       const bow = right ? gapAfter(ca) + 8 : gapBefore(ca) - 8;
@@ -850,11 +850,11 @@ function drawMapEdges(graph, host, edges, colOf) {
 function regCell(label, body, cls = "") {
   return el("td", { class: cls }, [el("span", { class: "reg-l" }, label), body]);
 }
-/** A count with its mark: red square for blocked, yellow card for review. */
+/** A count with its mark: red square for blocked, yellow flag for review. */
 function regCount(n, tone) {
   return el("span", { class: `reg-n${n ? "" : " is-zero"}${n && tone ? ` is-${tone}` : ""}` }, [
     n && tone === "red" ? glyph("blocked", 14) : null,
-    n && tone === "yellow" ? ycard(14) : null,
+    n && tone === "yellow" ? yflag(14) : null,
     n && tone === "paused" ? glyph("paused", 14) : null,
     el("span", { class: "tabnum" }, String(n)),
   ]);
@@ -871,7 +871,7 @@ function regGates(r) {
     : el("span", { class: "reg-gates is-none" }, [glyph("failed", 14), "No gates"]);
 }
 
-/** Who plays where: every mapped repo, its grounds and what is live in it. */
+/** Who plays where: every mapped repo, its areas and what is live in it. */
 function renderRepoRegister(repos, unmapped, ov) {
   const free = new Set(unmapped.map((r) => r.id));
   const mapped = repos.filter((r) => !free.has(r.id));
@@ -879,7 +879,7 @@ function renderRepoRegister(repos, unmapped, ov) {
     level: 2,
   });
   if (!mapped.length)
-    return el("section", { class: "card prog map-register", "aria-label": "Who works where" }, [
+    return el("section", { class: "card refp map-register", "aria-label": "Who works where" }, [
       head,
       el(
         "p",
@@ -889,7 +889,7 @@ function renderRepoRegister(repos, unmapped, ov) {
           : "No repos onboarded yet. Onboard a repo to bring it into the factory.",
       ),
     ]);
-  // A Paused column only when a mapped repo has a ticket in the dugout.
+  // A Paused column only when a mapped repo has a ticket in the holding bay.
   const anyPaused = mapped.some((r) => mapTally(ov.liveOfRepo.get(r.id)).paused > 0);
   const rows = mapped.map((r) => {
     const t = mapTally(ov.liveOfRepo.get(r.id));
@@ -905,9 +905,9 @@ function renderRepoRegister(repos, unmapped, ov) {
       ],
       grounds: el(
         "span",
-        { class: "reg-grounds" },
+        { class: "reg-areas" },
         grounds.map((g) =>
-          el("span", { class: "reg-ground" }, [
+          el("span", { class: "reg-area" }, [
             el("a", { href: `#/node/${g.node.id}` }, g.node.name),
             el("span", { class: "reg-acc" }, [g.relation, g.access].filter(Boolean).join(" · ")),
           ]),
@@ -943,13 +943,13 @@ function renderRepoRegister(repos, unmapped, ov) {
     tr.dataset.kind = "repo";
     tr.dataset.repoId = mapped[i].id;
   });
-  return el("section", { class: "card prog map-register", "aria-label": "Who works where" }, [
+  return el("section", { class: "card refp map-register", "aria-label": "Who works where" }, [
     head,
     table,
   ]);
 }
 
-/** Free agents: repos with no ground, each playing as its own single-repo scope. */
+/** Free agents: repos with no area, each playing as its own single-repo scope. */
 function renderUnmappedSection(unmapped, repos = [], hiddenN = 0, { ov = null, grounds = 0 } = {}) {
   const head = panelHead(
     "Unplaced repos",
@@ -962,7 +962,7 @@ function renderUnmappedSection(unmapped, repos = [], hiddenN = 0, { ov = null, g
   const card = el(
     "section",
     {
-      class: "card prog map-free",
+      class: "card refp map-free",
       dataset: { section: "unmapped" },
       "aria-label": "Unplaced repos",
     },
@@ -1160,14 +1160,14 @@ function hideRepoBtnControl(repo) {
 
 /**
  * The one way back from a detail page: a real link (it opens in a new tab like any
- * other), the back arrow, and "Back to <where>". Ticket, ground, repo and spec
+ * other), the back arrow, and "Back to <where>". Ticket, area, repo and spec
  * pages all use it, so the way back reads and sits the same everywhere.
  */
 function backLink(href, label) {
   return el("a", { class: "back-link", href }, [icon("backarrow", "", 16), el("span", {}, label)]);
 }
 
-/** The way back from a ground or repo page to the Map. */
+/** The way back from an area or repo page to the Map. */
 function backToMap() {
   return backLink("#/factory", "Back to Map");
 }
@@ -1177,7 +1177,7 @@ function backToMap() {
 // "Unhide" button that returns it to its normal place.
 async function renderHidden() {
   const repos = (await api("GET", "/repositories?hidden=only")).repositories || [];
-  learnKits(repos.map((r) => r.name));
+  learnCrates(repos.map((r) => r.name));
   const wrap = el("div", { class: "view view-hidden" });
   wrap.appendChild(backToMap());
   wrap.appendChild(
@@ -1233,7 +1233,7 @@ async function renderHidden() {
     ]),
   );
   wrap.appendChild(
-    progPage("map-free", null, "The hidden repos", plural(repos.length, "repo"), [
+    refPage("map-free", null, "The hidden repos", plural(repos.length, "repo"), [
       el("table", { class: "reg-table reg-free" }, [
         el(
           "thead",
@@ -1254,7 +1254,7 @@ async function renderHidden() {
 }
 
 function applyFactoryFilter(wrap, q) {
-  // Dim the grounds that don't match (the layout stays where it is); hide repo rows.
+  // Dim the areas that don't match (the layout stays where it is); hide repo rows.
   const hits = new Set();
   wrap.querySelectorAll(".scope-gnode").forEach((node) => {
     const text = (node.dataset.search || node.dataset.name || node.textContent || "").toLowerCase();
@@ -1294,7 +1294,7 @@ export {
   isImplicitScope,
   boardCards,
   mapOverlay,
-  groundBook,
+  areaBook,
   mapTally,
   tallyWords,
   mapCounter,

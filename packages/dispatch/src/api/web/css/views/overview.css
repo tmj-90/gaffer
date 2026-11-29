@@ -1,6 +1,6 @@
 /* The home (#/overview), the factory floor: the headline sentence, the needs-you
-   rows, the clock cards, the shift log and the reference pages (Cup runs, Injury
-   list, League table, Wage bill, Full time, Fixtures). The production board, the
+   rows, the clock cards, the shift log and the reference pages (production run, Injury
+   list, Output by repo, Running costs, Despatched, Order book). The production board, the
    scene and the rail are in factory.css; cards, rows and stat cells come from
    components.css. */
 
@@ -189,16 +189,16 @@
     white-space: nowrap;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .flip .ycard-row {
+    .flip .yflag-row {
       animation: card-up 260ms var(--ease-card) backwards;
     }
-    .flip .own-well > li:nth-child(2) .ycard-row {
+    .flip .own-well > li:nth-child(2) .yflag-row {
       animation-delay: 60ms;
     }
-    .flip .own-well > li:nth-child(3) .ycard-row {
+    .flip .own-well > li:nth-child(3) .yflag-row {
       animation-delay: 120ms;
     }
-    .flip .own-well > li:nth-child(4) .ycard-row {
+    .flip .own-well > li:nth-child(4) .yflag-row {
       animation-delay: 180ms;
     }
   }
@@ -209,56 +209,56 @@
     }
   }
 
-  /* --- the programme pages ------------------------------------------------- */
-  .ov-prog {
+  /* --- the reference panels ------------------------------------------------- */
+  .ov-refp {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: var(--s5);
     margin-top: var(--s3);
     align-items: start;
   }
-  .prog.card {
+  .refp.card {
     padding: 0;
     min-width: 0;
   }
-  .prog.card > .panel-head.block {
+  .refp.card > .panel-head.block {
     margin: 0;
   }
-  /* A programme card has no padding of its own (its rows run edge to edge), so a
+  /* A reference panels card has no padding of its own (its rows run edge to edge), so a
      plain head and a table carry the card's inset themselves. */
-  .prog.card > .panel-head:not(.block) {
+  .refp.card > .panel-head:not(.block) {
     padding: var(--s3) var(--s4) var(--s2);
   }
-  .prog.card > .dt-wrap {
+  .refp.card > .dt-wrap {
     margin: 0 var(--s4) var(--s4);
   }
   /* So does an empty line ("Nothing delivered yet.", "No agents are working right now."). */
-  .prog.card > .empty-inline {
+  .refp.card > .empty-inline {
     padding: 0 var(--s4) var(--s4);
   }
-  .prog.card > .empty-state {
+  .refp.card > .empty-state {
     padding: var(--s2) var(--s4) var(--s4);
   }
-  .prog .quiet {
+  .refp .quiet {
     padding: var(--s4);
     color: var(--ink-2);
   }
-  .prog .quiet.small {
+  .refp .quiet.small {
     padding-top: 0;
     font: 500 var(--t13) / var(--lh-detail) var(--f-detail);
   }
-  .campaigns {
+  .runs {
     grid-column: span 8;
   }
-  .injuries {
+  .breakdowns {
     grid-column: span 4;
   }
-  .league,
-  .wage {
+  .output,
+  .costs {
     grid-column: span 6;
   }
   .results,
-  .fixtures {
+  .orders {
     grid-column: span 6;
   }
 
@@ -269,32 +269,32 @@
   .cup:first-of-type {
     border-top: 0;
   }
-  .cup-head {
+  .run-head {
     display: flex;
     align-items: baseline;
     gap: 6px 14px;
     flex-wrap: wrap;
     margin-bottom: 10px;
   }
-  .cup-head h3 {
+  .run-head h3 {
     font: 800 var(--t26) / 1 var(--f-display);
     text-transform: uppercase;
   }
-  .cup-head h3 a {
+  .run-head h3 a {
     color: inherit;
     text-decoration: none;
   }
-  .cup-head h3 a:hover {
+  .run-head h3 a:hover {
     text-decoration: underline;
   }
-  .cup-why {
+  .run-why {
     display: flex;
     align-items: center;
     gap: 6px;
     font: 700 var(--t14) var(--f-text);
     color: var(--ink-2);
   }
-  .cup-why.is-red {
+  .run-why.is-red {
     color: var(--red);
   }
   .rounds {
@@ -365,83 +365,83 @@
     border-color: var(--ink);
   }
 
-  .inj-list li {
+  .bd-list li {
     padding: 12px 16px;
     border-top: var(--hair);
     display: grid;
     gap: 4px;
   }
-  .inj-list li:first-child {
+  .bd-list li:first-child {
     border-top: 0;
   }
-  .inj-top {
+  .bd-top {
     display: flex;
     gap: 8px;
     align-items: baseline;
     flex-wrap: wrap;
     font-weight: 700;
   }
-  .inj-top a {
+  .bd-top a {
     color: inherit;
     text-decoration: none;
   }
-  .inj-top a:hover {
+  .bd-top a:hover {
     text-decoration: underline;
   }
-  .inj-why {
+  .bd-why {
     font-size: var(--t14);
     color: var(--ink-2);
     overflow-wrap: anywhere;
   }
-  .inj-meta {
+  .bd-meta {
     font-size: var(--t14);
   }
 
-  /* The League table is the shared dataTable (A-34): the share done carries its count. */
-  .lt-table .lt-done,
-  .lt-table .is-red {
+  /* The Output by repo is the shared dataTable (A-34): the share done carries its count. */
+  .obr-table .obr-done,
+  .obr-table .is-red {
     white-space: nowrap;
   }
-  .lt-table .is-red {
+  .obr-table .is-red {
     color: var(--red);
     font-weight: 700;
   }
 
-  .wage-host {
+  .cost-host {
     padding: 12px 14px 0;
     min-width: 0;
   }
-  .wage-chart {
+  .cost-chart {
     display: block;
     max-width: 100%;
     height: auto;
     overflow: visible;
   }
-  .wage-chart .grid {
+  .cost-chart .grid {
     stroke: var(--viz-grid);
   }
-  .wage-chart .axis {
+  .cost-chart .axis {
     stroke: var(--ink);
     stroke-width: 1.5;
   }
-  .wage-chart .tick {
+  .cost-chart .tick {
     font: 600 12px var(--f-cond);
     fill: var(--ink-2);
   }
-  .wage-chart .tick-s {
+  .cost-chart .tick-s {
     font-weight: 700;
   }
-  .wage-chart .bar {
+  .cost-chart .bar {
     fill: var(--viz-mark);
   }
-  .wage-chart .bar-today {
+  .cost-chart .bar-today {
     fill: var(--viz-accent);
   }
-  .wage-chart .val {
+  .cost-chart .val {
     font: 700 12px var(--f-cond);
     fill: var(--ink-2);
   }
-  .wage-chart .val-today {
+  .cost-chart .val-today {
     font: 800 16px var(--f-display);
     fill: var(--ink);
   }
@@ -454,27 +454,27 @@
     font: 700 12px var(--f-cond);
     fill: var(--ink);
   }
-  .wage-note {
+  .cost-note {
     padding: 4px 16px 0;
     font: 500 var(--t13) / var(--lh-detail) var(--f-detail);
     color: var(--ink-2);
   }
-  .wage-facts {
+  .cost-facts {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
     padding: 12px 16px;
   }
-  .wage-facts dt {
+  .cost-facts dt {
     font: 700 var(--t12) var(--f-cond);
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--ink-2);
   }
-  .wage-facts dd {
+  .cost-facts dd {
     font: 800 var(--t26) / 1.1 var(--f-display);
   }
-  .wage-facts small {
+  .cost-facts small {
     display: block;
     font: 500 var(--t13) / var(--lh-detail) var(--f-detail);
     color: var(--ink-2);
@@ -489,7 +489,7 @@
     display: block;
     min-width: 3px;
   }
-  /* Spend by kind: chart marks, never the kit (the series hue, the accent, then
+  /* Spend by kind: chart marks, never the colours (the series hue, the accent, then
      greys for the tail; the key names every part). */
   .kb-0 {
     background: var(--viz-mark);
@@ -525,7 +525,7 @@
     display: inline-block;
   }
 
-  .sq-list li {
+  .cw-list li {
     display: grid;
     grid-template-columns: 56px minmax(0, 1fr);
     gap: 10px;
@@ -533,14 +533,14 @@
     border-top: var(--hair);
     align-items: start;
   }
-  .sq-list li:first-child {
+  .cw-list li:first-child {
     border-top: 0;
   }
-  .sq-name {
+  .cw-name {
     font: 800 var(--t20) / 1 var(--f-display);
     overflow-wrap: anywhere;
   }
-  .sq-no {
+  .cw-no {
     font: 600 var(--t14) / 1 var(--f-cond);
     color: var(--ink-2);
   }
@@ -557,7 +557,7 @@
     gap: 4px;
     padding: 1px 6px;
     border-radius: var(--r);
-    border: 1px solid var(--ycard-edge);
+    border: 1px solid var(--flag-edge);
     background: var(--yellow);
     color: var(--on-yellow);
     font: 700 var(--t12) / 1.3 var(--f-cond);
@@ -569,22 +569,22 @@
     font: inherit;
     color: var(--ink);
   }
-  .sq-now {
+  .cw-now {
     font-size: var(--t14);
     line-height: 1.35;
     margin-top: 4px;
   }
-  .sq-now .is-warn {
+  .cw-now .is-warn {
     font-weight: 700;
   }
-  .sq-form {
+  .cw-form {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-top: 8px;
     flex-wrap: wrap;
   }
-  .sq-form-l {
+  .cw-form-l {
     font: 700 var(--t12) var(--f-cond);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -626,7 +626,7 @@
   .fx-list li:first-child {
     border-top: 0;
   }
-  .res-ft {
+  .res-out {
     font: 800 var(--t14) / 1 var(--f-display);
     background: var(--board);
     color: var(--board-ink);
@@ -667,7 +667,7 @@
     color: var(--red);
   }
 
-  /* Match report: minute-by-minute commentary, two columns at full width. */
+  /* Shift log: minute-by-minute commentary, two columns at full width. */
   /* Column-major (read down, then across), rows shared so the two halves align. */
   .mr-list {
     display: grid;
@@ -701,7 +701,7 @@
     border-radius: var(--r-round);
     background: var(--ink-2);
   }
-  /* The day prints over the first minute it holds, like a programme's date line. */
+  /* The day prints over the first minute it holds, like a reference panel's date line. */
   .mr-day {
     display: block;
     margin-bottom: 2px;
@@ -761,7 +761,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .mr-who .shirt {
+  .mr-who .clockcard {
     flex: none;
   }
   .mr-all {
@@ -778,8 +778,8 @@
   }
 
   @media (max-width: 1280px) {
-    .campaigns,
-    .injuries {
+    .runs,
+    .breakdowns {
       grid-column: span 12;
     }
   }
@@ -817,11 +817,11 @@
       width: 100%;
       min-height: 44px;
     }
-    .ov-prog {
+    .ov-refp {
       grid-template-columns: minmax(0, 1fr);
       gap: var(--s4);
     }
-    .ov-prog > * {
+    .ov-refp > * {
       grid-column: 1 / -1 !important;
     }
     .rounds {
@@ -836,7 +836,7 @@
     .round ul {
       grid-template-columns: minmax(0, 1fr);
     }
-    .wage-facts {
+    .cost-facts {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
     .res-list li {
@@ -883,7 +883,7 @@
   }
 }
 
-/* --- loading: the ground before kick-off (same shape as the view) --------- */
+/* --- loading: the area before the start (same shape as the view) --------- */
 @layer views {
   /* It is a .view (full-bleed grid): no column gap between its tracks. */
   .skeleton-view.sk-overview {

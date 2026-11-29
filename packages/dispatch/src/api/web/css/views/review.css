@@ -1,6 +1,6 @@
 /* Review — the gaffer's sign-off, one change per page. The queue runs across
    the top as fixture tabs; the shared ticket head, then one compact row of
-   verdict cells, then the claret sign-off block (Approve is the one action
+   verdict cells, then the brand colour sign-off block (Approve is the one action
    fill; Won't do is danger and set apart) on the first screen beside the diff,
    with the flags, the gates and the evidence under it as level-2 sections. On
    a phone the three sign-off actions ride in a bar above the tab bar. No side
@@ -47,7 +47,7 @@
     background: var(--paper);
     border-color: var(--ink);
     border-top-width: 6px;
-    border-top-color: var(--sky);
+    border-top-color: var(--trim);
   }
 
   /* --- the change: the shared ticket head, then the branch and the ask ------ */
@@ -98,13 +98,13 @@
   .signoff {
     display: grid;
     gap: var(--s4);
-    border-color: var(--claret);
+    border-color: var(--brand);
   }
   .view-review .card.card-accent:not(.card-armed) {
     box-shadow: none;
   }
-  /* Armed (first a / first click): the block is held up as a yellow card —
-     a yellow ring edged in ink so it reads on paper and on the dark kit. */
+  /* Armed (first a / first click): the block is held up as a yellow flag —
+     a yellow ring edged in ink so it reads on paper and on the dark colours. */
   .view-review .signoff.card-armed {
     box-shadow:
       0 0 0 4px var(--yellow),
@@ -202,7 +202,7 @@
     margin: 0 calc(-1 * var(--s4)) calc(-1 * var(--s4));
     padding: 12px var(--s4) 14px;
     border-top: var(--hair);
-    background: var(--sky-wash);
+    background: var(--trim-wash);
     font: 400 var(--t14) / 1.45 var(--f-text);
     max-width: none;
   }
@@ -442,7 +442,7 @@
     color: var(--red);
     overflow-wrap: anywhere;
   }
-  /* Passed only on the rerun at concurrency 1: a yellow card, never colour alone. */
+  /* Passed only on the rerun at concurrency 1: a yellow flag, never colour alone. */
   .dod-flaky {
     grid-column: 4;
     grid-row: 1;
@@ -680,7 +680,7 @@
     margin: var(--s2) 0;
   }
   .integrity-banner {
-    border-color: var(--ycard-edge);
+    border-color: var(--flag-edge);
     background: var(--mark-wash);
   }
   .integrity-banner.is-allowed {
@@ -832,7 +832,7 @@
   .rc-body {
     white-space: pre-wrap;
   }
-  /* Must fix wears the needs treatment (the yellow card, the mark wash); the anchor
+  /* Must fix wears the needs treatment (the yellow flag, the mark wash); the anchor
      tag is a neutral info chip: a fact from git, nothing to act on (A-26). */
   .badge.rc-sev-must {
     gap: 5px;
@@ -1174,7 +1174,7 @@
     font-size: var(--t13);
   }
 
-  /* --- the criteria as the runner sees them: a machine check or a yellow card */
+  /* --- the criteria as the runner sees them: a machine check or a yellow flag */
   .rv-ac-table {
     width: 100%;
     border-collapse: collapse;
@@ -1305,12 +1305,12 @@
   .rv-res.is-yours {
     margin: 0 calc(-1 * var(--s4));
     padding-inline: var(--s4);
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
   .rv-res-no {
     grid-area: no;
     font: 800 var(--t26) / 1 var(--f-display);
-    color: var(--claret-ink);
+    color: var(--brand-ink);
   }
   .rv-res-t {
     grid-area: t;

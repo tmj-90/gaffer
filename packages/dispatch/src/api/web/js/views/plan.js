@@ -5,8 +5,8 @@ import { readOnly, roLockAll, scoped, scopeTitle } from "../access.js";
 import { api } from "../api.js";
 import { clear, el, field, prefersReducedMotion } from "../dom.js";
 import { plural } from "../format.js";
-import { badge, icon, kitShirt, repoTag } from "../icons.js";
-import { allTickets } from "../matchday.js";
+import { badge, icon, repoCrate, repoTag } from "../icons.js";
+import { allTickets } from "../shift.js";
 import { navigate, router } from "../router.js";
 import { guard, toast } from "../toast.js";
 import { typeLabel } from "./map.js";
@@ -942,7 +942,7 @@ function renderPlanBuildModeToggle() {
 }
 
 /**
- * The proposal as the draw: the epic's name and brief, then its tickets round by
+ * The proposal as the stages: the epic's name and brief, then its tickets round by
  * round (a ticket's round is its dependency depth in the plan), then the Final
  * the factory adds on confirm, then the two ways to confirm.
  */
@@ -1099,7 +1099,7 @@ function renderPlanProposal(plan) {
         t.repo
           ? known.has(t.repo)
             ? repoTag(t.repo, 16)
-            : el("span", { class: "pb-repo-new" }, [kitShirt(t.repo, 16), `new repo: ${t.repo}`])
+            : el("span", { class: "pb-repo-new" }, [repoCrate(t.repo, 16), `new repo: ${t.repo}`])
           : el("span", {}, "no repo named"),
         t.bootstrap ? badge("bootstrap") : null,
         typeof t.priority === "number"

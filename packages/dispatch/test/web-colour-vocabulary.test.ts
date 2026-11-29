@@ -1,14 +1,14 @@
 // One colour vocabulary in the dashboard's stylesheets (src/api/web/css).
 //
-// tokens.css keeps four vocabularies apart: the club kit is identity, the referee's
+// tokens.css keeps four vocabularies apart: the factory colours is identity, the inspection
 // cards are status, chart marks are data, the factory floor's stations are stages.
 // This reads the stylesheets as text and holds them to that:
-//   - chart marks wear --viz-* tokens (light, dark and board steps), never the kit,
+//   - chart marks wear --viz-* tokens (light, dark and board steps), never the colours,
 //     and the steps pass the dataviz palette checks on the surfaces they sit on
 //     (mark and accent as a two-colour set: normal-vision OKLab >= 15, CVD >= 8
 //     under protanopia and deuteranopia, 3:1 against each surface);
 //   - dark mode is chosen, not flipped: sky blocks, card frames and the board's
-//     outline have their own floodlit values;
+//     outline have their own night values;
 //   - status yellow is only status: unsaved markers, the no-go row and the
 //     review strip's "worth a look" cell do not wear it;
 //   - the stations of the floor pass the same checks in drawing order;
@@ -127,7 +127,7 @@ const SURFACES = {
   dark: ["--paper", "--paper-2", "--ground"].map((t) => pair(t)[1]),
   board: [...pair("--board"), ...pair("--board-2")],
 };
-const CARDS = {
+const FLAGS = {
   light: [pair("--yellow")[0], pair("--red")[0], pair("--ok")[0]],
   dark: [pair("--yellow")[1], pair("--red")[1], pair("--ok")[1]],
   board: [pair("--yellow")[1], token("--board-red"), token("--board-ok")],
@@ -141,11 +141,11 @@ describe("web: chart marks have their own tokens", () => {
     }
   });
 
-  it("the marks are not the kit and not a referee's card", () => {
-    const kit = [...pair("--claret"), ...pair("--claret-ink"), token("--sky")].map((h) =>
+  it("the marks are not the livery and not a status flag", () => {
+    const kit = [...pair("--brand"), ...pair("--brand-ink"), token("--trim")].map((h) =>
       h.toLowerCase(),
     );
-    const steps: Array<[keyof typeof CARDS, string]> = [
+    const steps: Array<[keyof typeof FLAGS, string]> = [
       ["light", pair("--viz-mark")[0]],
       ["light", pair("--viz-accent")[0]],
       ["dark", pair("--viz-mark")[1]],
@@ -154,8 +154,8 @@ describe("web: chart marks have their own tokens", () => {
       ["board", token("--viz-board-accent")],
     ];
     for (const [mode, hex] of steps) {
-      expect(kit, `${hex} is a kit colour`).not.toContain(hex.toLowerCase());
-      for (const card of CARDS[mode])
+      expect(kit, `${hex} is a livery colour`).not.toContain(hex.toLowerCase());
+      for (const card of FLAGS[mode])
         expect(dE(hex, card), `${mode} ${hex} vs card ${card}`).toBeGreaterThanOrEqual(15);
     }
   });
@@ -178,7 +178,7 @@ describe("web: chart marks have their own tokens", () => {
     }
   });
 
-  it("a meter's fill reads against its own track, in every kit and on the board", () => {
+  it("a meter's fill reads against its own track, in every theme and on the board", () => {
     const fills: Array<[string, string]> = [
       [pair("--viz-mark")[0], pair("--viz-track")[0]],
       [pair("--viz-mark")[1], pair("--viz-track")[1]],
@@ -193,7 +193,7 @@ describe("web: chart marks have their own tokens", () => {
       expect(board).toContain(`${t}: var(${t.replace("--viz-", "--viz-board-")})`);
   });
 
-  it("chart marks point at --viz-* and never at the kit or plain ink", () => {
+  it("chart marks point at --viz-* and never at the livery or plain ink", () => {
     const marks: Array<[string, string, RegExp]> = [
       ["components.css", ".kpi-spark", /color:\s*var\(--viz-mark\)/],
       ["components.css", ".band", /background:\s*var\(--viz-track\)/],
@@ -207,52 +207,52 @@ describe("web: chart marks have their own tokens", () => {
       ["views/health.css", ".dv-left i", /background:\s*var\(--viz-accent\)/],
       ["views/health.css", ".dv-right i", /background:\s*var\(--viz-mark\)/],
       ["components.css", ".seg-3", /background:\s*var\(--viz-part-3\)/],
-      ["views/overview.css", ".wage-chart .bar", /fill:\s*var\(--viz-mark\)/],
-      ["views/overview.css", ".wage-chart .bar-today", /fill:\s*var\(--viz-accent\)/],
+      ["views/overview.css", ".cost-chart .bar", /fill:\s*var\(--viz-mark\)/],
+      ["views/overview.css", ".cost-chart .bar-today", /fill:\s*var\(--viz-accent\)/],
       ["views/overview.css", ".kb-1", /background:\s*var\(--viz-accent\)/],
       ["views/overview.css", ".kb-2", /background:\s*var\(--viz-muted\)/],
-      // The League table's share bar is the shared meter now (.band-fill above).
+      // The Output by repo's share bar is the shared meter now (.band-fill above).
       // The ticket boundary confidence bar is the shared meter now (.band-fill above).
       // The Epics round bar is the shared meter now (.band-fill above), not its own build.
     ];
     for (const [file, sel, want] of marks) {
       const d = decls(file, sel);
       expect(d, `${file} ${sel}`).toMatch(want);
-      expect(d, `${file} ${sel}`).not.toMatch(/var\(--(sky|claret|claret-ink|kit-\d)\)/);
+      expect(d, `${file} ${sel}`).not.toMatch(/var\(--(trim|brand|brand-ink|livery-\d)\)/);
     }
-    // No chart rule anywhere reaches for the kit.
+    // No chart rule anywhere reaches for the colours.
     for (const f of ALL_FILES) {
       const css = strip(read(f));
       for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
         if (!/(spark|chart|band-fill|df-bar|kb-\d|pct-bar)/.test(m[1]!)) continue;
-        expect(m[2], `${f} ${m[1]!.trim()}`).not.toMatch(/var\(--(sky|claret|claret-ink)\)/);
+        expect(m[2], `${f} ${m[1]!.trim()}`).not.toMatch(/var\(--(trim|brand|brand-ink)\)/);
       }
     }
   });
 });
 
 describe("web: dark mode is chosen, not flipped", () => {
-  it("the house claret as text reads at 4.5:1 on paper, paper-2 and the sky wash in each kit", () => {
-    // The club's own kit is guarded in kit.js (web-kit-colours); this holds the house values.
-    const ink = pair("--claret-ink");
+  it("the house brand colour as text reads at 4.5:1 on paper, paper-2 and the trim wash in each theme", () => {
+    // The factory's own colours is guarded in colours.js (web-colours-colours); this holds the house values.
+    const ink = pair("--brand-ink");
     for (const i of [0, 1])
-      for (const ground of ["--paper", "--paper-2", "--sky-wash"])
+      for (const ground of ["--paper", "--paper-2", "--trim-wash"])
         expect(
           contrast(ink[i]!, pair(ground)[i]!),
           `${ground} ${i ? "dark" : "light"}`,
         ).toBeGreaterThanOrEqual(4.5);
   });
-  it("a sky block has a deep floodlit ground with its own text", () => {
-    const [light, dark] = pair("--sky-block");
-    expect(light.toLowerCase()).toBe(token("--sky").toLowerCase());
+  it("a trim block has a deep night ground with its own text", () => {
+    const [light, dark] = pair("--trim-block");
+    expect(light.toLowerCase()).toBe(token("--trim").toLowerCase());
     expect(okL(dark)).toBeLessThan(0.5);
-    expect(contrast(pair("--on-sky-block")[1], dark)).toBeGreaterThanOrEqual(7);
-    expect(contrast(pair("--on-sky-block-2")[1], dark)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(pair("--on-sky-block-2")[0], light)).toBeGreaterThanOrEqual(4.5);
-    expect(decls("components.css", ".block-sky")).toMatch(/background:\s*var\(--sky-block\)/);
+    expect(contrast(pair("--on-trim-block")[1], dark)).toBeGreaterThanOrEqual(7);
+    expect(contrast(pair("--on-trim-block-2")[1], dark)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(pair("--on-trim-block-2")[0], light)).toBeGreaterThanOrEqual(4.5);
+    expect(decls("components.css", ".block-trim")).toMatch(/background:\s*var\(--trim-block\)/);
   });
 
-  it("card frames are a mid grey under floodlights, not a near-white line", () => {
+  it("card frames are a mid grey in the night theme, not a near-white line", () => {
     expect(token("--frame")).toBe("2px solid var(--frame-ink)");
     expect(token("--frame-ink")).toMatch(/^light-dark\(var\(--ink\), #[0-9a-f]{6}\)$/i);
     const dark = /#[0-9a-f]{6}/i.exec(token("--frame-ink"))![0];
@@ -270,18 +270,18 @@ describe("web: dark mode is chosen, not flipped", () => {
 });
 
 describe("web: status yellow is only status", () => {
-  it("unsaved markers are an ink outline badge, never the yellow card", () => {
+  it("unsaved markers are an ink outline badge, never the yellow flag", () => {
     for (const sel of [
       ".unsaved-tag",
       ".grp-dirty",
       ".setting-unsaved",
-      ".boot-dirty.is-dirty strong",
+      ".ctl-dirty.is-dirty strong",
     ]) {
       const d = decls("views/settings.css", sel);
       expect(d, sel).toMatch(/border:\s*1\.5px solid var\(--ink\)/);
       expect(d, sel).not.toMatch(/--yellow/);
     }
-    expect(strip(read("views/settings.css"))).not.toMatch(/\.boot-n\.is-dirty/);
+    expect(strip(read("views/settings.css"))).not.toMatch(/\.ctl-n\.is-dirty/);
   });
 
   it("the no-go row and the review strip's warn cell do not wear yellow", () => {
@@ -307,11 +307,11 @@ describe("web: the factory floor's stations", () => {
         expect(dE(a, b), `${ORDER[k - 1]} / ${ORDER[k]} normal vision`).toBeGreaterThanOrEqual(15);
         expect(cvd(a, b), `${ORDER[k - 1]} / ${ORDER[k]} CVD`).toBeGreaterThanOrEqual(8);
       }
-      // Inspection is clearly apart from the status red of its kit.
+      // Inspection is clearly apart from the status red of its colours.
       expect(dE(pair("--fl-inspect")[i], pair("--red")[i])).toBeGreaterThanOrEqual(22);
       // Assembly (and the robots' hard hats, which wear it) stays orange: its hue is
-      // at least 20 degrees from the red card's, so a hat beside the jam bay never
-      // reads as blocked. (A rust step at 11 degrees off the floodlit red did.)
+      // at least 20 degrees from the red flag's, so a hat beside the jam bay never
+      // reads as blocked. (A rust step at 11 degrees off the night red did.)
       expect(hueGap(pair("--fl-build")[i], pair("--red")[i])).toBeGreaterThanOrEqual(20);
     });
   }
@@ -333,7 +333,7 @@ describe("web: stray values", () => {
       expect(css, f).not.toMatch(/\b(15|17|18|12\.5)px\s+(\/[^;]*)?var\(--f-/);
       expect(css, f).not.toMatch(/0\.62em/);
     }
-    // The pitch's counters and tallies (Audit A, A-08).
+    // The deck's counters and tallies (Audit A, A-08).
     expect(strip(read("views/overview.css"))).not.toMatch(/\b22px\s+var\(--f-/);
   });
 });

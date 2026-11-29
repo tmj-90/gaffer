@@ -1,10 +1,10 @@
 // S6 decisions asked and answered. The delivery agent (stub mode clarify) raises a
 // human_required decision through the real dispatch MCP server and parks its ticket;
-// the Team Sheet shows a Decision row; Answer… refuses an empty answer, then records
+// the needs-you rail shows a Decision row; Answer… refuses an empty answer, then records
 // the human's answer and, the ticket being parked, offers Unblock → Ready in the
 // same sheet; once the ticket is back in the queue the next delivery's
 // prompt quotes that answer and its get_ticket (the agent's first call over MCP)
-// returns it. A second question is rejected from the Team Sheet. Then the
+// returns it. A second question is rejected from the needs-you rail. Then the
 // intake clarify pass (When idle set to all in Settings, GAFFER_IDLE, which turns on
 // CLARIFY_DRAFTS_WHEN_IDLE) files criteria and
 // a decision on a vague draft through the same MCP server, without wedging on a
@@ -35,7 +35,7 @@ export default async function s6(t, L) {
   );
   const dec = blocking[0];
 
-  // ── the ticket page lists it; the Team Sheet offers Answer… ──────────────
+  // ── the ticket page lists it; the needs-you rail offers Answer… ──────────────
   await t.visit(`ticket/${tk.id}`);
   const tpage = (await p.textContent(".view").catch(() => "")) || "";
   t.check(
@@ -166,7 +166,7 @@ export default async function s6(t, L) {
     `the redelivery prompt does not quote the answer: '${answers || "(no decision-answers envelope)"}'`,
   );
 
-  // ── reject a question from the Team Sheet ─────────────────────────────────
+  // ── reject a question from the needs-you rail ─────────────────────────────────
   const q = (
     await L.api("POST", "/decisions", {
       title: `Rename the list? (${L.tag("s6")})`,

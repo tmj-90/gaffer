@@ -3,7 +3,7 @@
 
 import { api } from "./api.js";
 import { clear, el } from "./dom.js";
-import { icon, ycard } from "./icons.js";
+import { icon, yflag } from "./icons.js";
 import { routeSignal } from "./router.js";
 
 // ===========================================================================
@@ -205,7 +205,7 @@ function repoDiffSection(rd, repoIdx = 0, { collapsed = false } = {}) {
     return el("div", { class: "diff-section is-plain" }, [header, risk, diffBody(rd.diff)]);
   }
 
-  // The file list: one row per file, flagged files carry a yellow card, and a
+  // The file list: one row per file, flagged files carry a yellow flag, and a
   // goal-difference bar shows lines added (green) against lines removed (red).
   const strip = el("nav", { class: "diff-filestrip", "aria-label": "Files in this diff" });
   const filesBox = el("div", { class: "diff-files" });
@@ -244,7 +244,7 @@ function repoDiffSection(rd, repoIdx = 0, { collapsed = false } = {}) {
         },
       },
       [
-        el("span", { class: "dfj-flag" }, ann ? ycard(14, "diff-file-risk") : null),
+        el("span", { class: "dfj-flag" }, ann ? yflag(14, "diff-file-risk") : null),
         el("code", { class: "mono diff-filejump-path" }, pathBreaks(f.path)),
         el("span", { class: "diff-filejump-stat" }, [
           el("span", { class: "diff-add-stat" }, `+${f.additions}`),
@@ -269,7 +269,7 @@ function repoDiffSection(rd, repoIdx = 0, { collapsed = false } = {}) {
       ]),
     ];
     if (ann) {
-      const marker = ycard(14, "diff-file-risk");
+      const marker = yflag(14, "diff-file-risk");
       marker.setAttribute("title", riskTitle);
       summaryChildren.push(marker);
     }
@@ -286,7 +286,7 @@ function repoDiffSection(rd, repoIdx = 0, { collapsed = false } = {}) {
           el("summary", { class: "diff-file-summary" }, summaryChildren),
           ann
             ? el("p", { class: "diff-file-flag" }, [
-                ycard(14),
+                yflag(14),
                 `${String(ann.kind)
                   .replace(/-/g, " ")
                   .replace(/^./, (c) => c.toUpperCase())}: ${ann.detail}`,

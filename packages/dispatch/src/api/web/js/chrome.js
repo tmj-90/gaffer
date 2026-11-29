@@ -1,20 +1,20 @@
-// Theme (per-viewer kit) and the app chrome: the club header and the phone bottom nav.
+// Theme (per-viewer colours) and the app chrome: the factory header and the phone bottom nav.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { authToken } from "./api.js";
-import { canEditSquad, ensureSquad, squad } from "./club.js";
+import { canEditCrew, ensureCrew, crew } from "./roster.js";
 import { appbar, bottomnav, clear, el } from "./dom.js";
 import { paintFreshness } from "./freshness.js";
-import { crest, icon } from "./icons.js";
-import { clubLetters, clubName } from "./kit.js";
+import { badgeMark, icon } from "./icons.js";
+import { badgeLetters, factoryName } from "./livery.js";
 import { startAutoRefresh } from "./live.js";
 import { logout } from "./login.js";
 import { openPalette } from "./palette.js";
 import { activeArea, router } from "./router.js";
 import { closeSheet, openSheet } from "./sheet.js";
-import { openClubSheet } from "./views/squad.js";
+import { openFactorySheet } from "./views/crew.js";
 
-// --- Theme (per-viewer kit) ----------------------------------------------------
+// --- Theme (per-viewer colours) ----------------------------------------------------
 
 const THEME_KEY = "gaffer_theme";
 function storedTheme() {
@@ -25,7 +25,7 @@ function storedTheme() {
     return "system";
   }
 }
-/** The kit actually showing: the stored override, else the system setting. */
+/** The colours actually showing: the stored override, else the system setting. */
 function effectiveTheme() {
   const t = storedTheme();
   if (t !== "system") return t;
@@ -34,7 +34,7 @@ function effectiveTheme() {
     ? "dark"
     : "light";
 }
-/** Pin the kit ("light" | "dark") or follow the system ("system"). */
+/** Pin the colours ("light" | "dark") or follow the system ("system"). */
 function setTheme(t) {
   try {
     if (t === "light" || t === "dark") localStorage.setItem(THEME_KEY, t);
@@ -62,9 +62,9 @@ function paintThemeToggle() {
   }
 }
 
-// --- App chrome: the club header + the phone bottom nav ----------------------
+// --- App chrome: the factory header + the phone bottom nav ----------------------
 
-// Primary nav in programme order. Counts are live data from /api/dashboard:
+// Primary nav in reference panels order. Counts are live data from /api/dashboard:
 // Review's count is yellow (it needs you); Work's is plain (load, not a demand).
 const NAV = [
   { id: "overview", label: "Floor", icon: "overview" },
@@ -74,7 +74,7 @@ const NAV = [
   { id: "factory", label: "Map", icon: "map" },
   { id: "specs", label: "Specs", icon: "specs" },
   { id: "memory", label: "Memory", icon: "memory" },
-  { id: "crew", label: "Crew", icon: "squad" },
+  { id: "crew", label: "Crew", icon: "crew" },
   { id: "health", label: "Health", icon: "health" },
   { id: "settings", label: "Settings", icon: "settings" },
 ];
@@ -88,7 +88,7 @@ function navCountEl(id) {
 
 function buildChrome() {
   clear(appbar);
-  // The crest and the club's name (GET /api/club, painted by paintBrand once read).
+  // The badge and the factory's name (GET /api/club, painted by paintBrand once read).
   const brand = el("div", { class: "brand" });
 
   const railItems = NAV.map((n) =>
@@ -124,7 +124,7 @@ function buildChrome() {
   const cmdk = el(
     "button",
     {
-      class: "btn-club cmdk-trigger",
+      class: "btn-bar cmdk-trigger",
       type: "button",
       "aria-label": "Search",
       "aria-keyshortcuts": "Control+K Meta+K",
@@ -137,25 +137,25 @@ function buildChrome() {
     ],
   );
   const theme = el("button", {
-    class: "btn-club icon-only theme-toggle",
+    class: "btn-bar icon-only theme-toggle",
     type: "button",
     onclick: toggleTheme,
   });
-  const newBtn = el("a", { class: "btn-club btn-new", href: "#/create" }, [
+  const newBtn = el("a", { class: "btn-bar btn-new", href: "#/create" }, [
     icon("plus", null, 18),
     el("span", {}, "New"),
   ]);
-  const end = el("div", { class: "club-end" }, [freshnessNode, cmdk, theme, newBtn]);
+  const end = el("div", { class: "factory-end" }, [freshnessNode, cmdk, theme, newBtn]);
   // Logout affordance — only when authenticating with a token.
   if (authToken()) {
     end.appendChild(
-      el("button", { class: "btn-club logout-btn", type: "button", onclick: logout }, "Logout"),
+      el("button", { class: "btn-bar logout-btn", type: "button", onclick: logout }, "Logout"),
     );
   }
-  appbar.appendChild(el("div", { class: "club-in" }, [brand, rail, end]));
+  appbar.appendChild(el("div", { class: "factory-in" }, [brand, rail, end]));
   appbar.hidden = false;
   paintBrand();
-  ensureSquad().then(paintBrand);
+  ensureCrew().then(paintBrand);
   if (!document.getElementById("offline-strip")) {
     appbar.after(
       el("div", { class: "offline-strip", id: "offline-strip", role: "alert", hidden: true }),
@@ -163,7 +163,7 @@ function buildChrome() {
   }
 
   // Phone bottom nav: Floor · Work · Review · More (the More sheet reaches every
-  // other route plus Search and the kit switch — nothing is unreachable on a phone).
+  // other route plus Search and the colours switch — nothing is unreachable on a phone).
   clear(bottomnav);
   for (const n of NAV.filter((x) => BOTTOM_NAV_IDS.includes(x.id))) {
     bottomnav.appendChild(
@@ -196,31 +196,31 @@ function buildChrome() {
 }
 
 /**
- * The header crest: the club's short name on the badge and its name beside it
+ * The header badge: the factory's short name on the badge and its name beside it
  * (GET /api/club; "Gaffer" until one is set). With a full token the badge is a
- * button that opens "Name your club"; a read token sees the crest, no editor.
+ * button that opens "Name your factory"; a read token sees the badge, no editor.
  */
 function paintBrand() {
   const brand = appbar && appbar.querySelector(".brand");
   if (!brand) return;
-  const name = clubName();
-  const letters = clubLetters();
-  const badge = canEditSquad()
+  const name = factoryName();
+  const letters = badgeLetters();
+  const badge = canEditCrew()
     ? el(
         "button",
         {
-          class: "crest-btn",
+          class: "badge-btn",
           type: "button",
           "aria-label": `Name your factory (${name})`,
           "aria-haspopup": "dialog",
           title: "Name your factory",
-          onclick: () => openClubSheet(),
+          onclick: () => openFactorySheet(),
         },
-        crest("crest", 34, 40, letters),
+        badgeMark("badge-mark", 34, 40, letters),
       )
-    : el("span", { class: "crest-btn is-static" }, crest("crest", 34, 40, letters));
+    : el("span", { class: "badge-btn is-static" }, badgeMark("badge-mark", 34, 40, letters));
   const sub = brand.querySelector("#brand-sub");
-  const subText = sub && !(squad.club && squad.club.name) ? sub.textContent : "";
+  const subText = sub && !(crew.club && crew.club.name) ? sub.textContent : "";
   brand.replaceChildren(
     badge,
     el("a", { class: "brand-t", href: "#/overview", "aria-label": `${name}: the floor` }, [
@@ -246,9 +246,9 @@ function reselect(e) {
 /**
  * Priority+ nav: show as many tabs as fit in the bar and move the rest into the
  * More menu, so the header can never be wider than the viewport
- * (appbar-overflow-760-1565). Folding order, first to last: the kit switch and
+ * (appbar-overflow-760-1565). Folding order, first to last: the colours switch and
  * Logout (both also live in More), then the reference tabs from the right
- * (Settings, Health, Squad, Memory, Specs, Map, Epics), then Work. The Floor (home), Review
+ * (Settings, Health, Crew, Memory, Specs, Map, Epics), then Work. The Floor (home), Review
  * (with its yellow "needs you" count) and the active tab never fold. More shows
  * the sum of any counts it holds.
  */
@@ -258,7 +258,9 @@ function fitNav() {
   if (!rail || !rail.clientWidth) return;
   const links = [...rail.querySelectorAll(".nav-link")];
   const more = rail.querySelector(".nav-more");
-  const extras = [...appbar.querySelectorAll(".club-end .theme-toggle, .club-end .logout-btn")];
+  const extras = [
+    ...appbar.querySelectorAll(".factory-end .theme-toggle, .factory-end .logout-btn"),
+  ];
   links.forEach((l) => (l.hidden = false));
   extras.forEach((b) => b.removeAttribute("data-folded"));
   appbar.classList.remove("nav-tight");
@@ -267,7 +269,7 @@ function fitNav() {
   if (fits()) return paintMoreCount(more, links);
   more.hidden = false;
   extras.forEach((b) => b.setAttribute("data-folded", ""));
-  // Then the header's small print: the club name and the freshness prefix (the
+  // Then the header's small print: the factory name and the freshness prefix (the
   // time itself stays — it is the one liveness signal).
   if (!fits()) appbar.classList.add("nav-tight");
   const order = [...links]
@@ -341,7 +343,7 @@ function toggleNavMenu(btn) {
       [n ? n.label : id, navCounts[id] ? navCountBadge(id) : null],
     );
   });
-  // The kit switch and Logout, when fitNav folded them out of the header.
+  // The colours switch and Logout, when fitNav folded them out of the header.
   if (appbar.querySelector(".theme-toggle[data-folded]")) {
     const dark = effectiveTheme() === "dark";
     items.push(
@@ -391,7 +393,7 @@ function navCountBadge(id) {
   return el("span", { class: `nav-count${id === "review" ? " urgent" : ""}` }, String(v));
 }
 
-/** The phone More sheet: every route not in the bottom nav, Search, the kit. */
+/** The phone More sheet: every route not in the bottom nav, Search, the colours. */
 function openMoreSheet() {
   const links = NAV.filter((n) => !BOTTOM_NAV_IDS.includes(n.id)).map((n) =>
     el(

@@ -5,7 +5,7 @@ import { readOnly } from "./access.js";
 import { effectiveTheme, setTheme, storedTheme, toggleTheme } from "./chrome.js";
 import { clear, el } from "./dom.js";
 import { icon } from "./icons.js";
-import { allTickets } from "./matchday.js";
+import { allTickets } from "./shift.js";
 import { navigate } from "./router.js";
 import { statusLabel } from "./status.js";
 import { openPlanBuild } from "./views/plan.js";
@@ -82,7 +82,7 @@ async function buildPaletteSources() {
       hint: "agent names · clock numbers · the factory",
       // Hidden: matched, never shown, so the old name still finds the page.
       keywords: "squad club kit shirt",
-      icon: "squad",
+      icon: "crew",
       run: () => navigate("#/crew"),
     },
     {

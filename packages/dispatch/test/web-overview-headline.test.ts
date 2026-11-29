@@ -5,8 +5,8 @@
 //    headline now leads with the ticket's title ("Webhook delivery … is blocked"), the
 //    number kept as the muted reference after it.
 //  - The same rule for every headline / scoreboard sentence that named a ticket by
-//    number first: the first thing waiting, an approved-but-unmerged change, the squad's
-//    tickets, the Fitness board's recurring injuries, the Review page's "moved on" card.
+//    number first: the first thing waiting, an approved-but-unmerged change, the crew's
+//    tickets, the Fitness board's recurring breakdown, the Review page's "moved on" card.
 //  - "3 things need you": the headline keeps the count in words on every width, and
 //    the board's Needs you counter is the same figure (A-13's one exception, asked for
 //    by the owner in backlog 70; A-50).

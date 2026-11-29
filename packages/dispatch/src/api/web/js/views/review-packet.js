@@ -4,7 +4,7 @@
 import { table } from "../lookup.js";
 import { roLock } from "../access.js";
 import { api } from "../api.js";
-import { actorName } from "../club.js";
+import { actorName } from "../roster.js";
 import { callout, panelHead } from "../components.js";
 import { splitDiffFiles } from "../diff.js";
 import { clear, el } from "../dom.js";
@@ -1414,7 +1414,7 @@ function verdictStrip(p, hooks = {}) {
 
 /**
  * The acceptance criteria as the runner sees them: each with its check command
- * and the runner's recorded exit code, or "no machine evidence" on a yellow card
+ * and the runner's recorded exit code, or "no machine evidence" on a yellow flag
  * when only the agent's word (or nothing) backs it.
  */
 function acTable(rows) {

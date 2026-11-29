@@ -1,7 +1,7 @@
-/* The physio room's flow panels (moved from the Overview): form guide, governance
-   ROI, the cost line, development flow, the treatment table, running now. */
+/* The maintenance board's flow panels (moved from the Overview): flow panel, governance
+   ROI, the cost line, development flow, the maintenance list, running now. */
 @layer views {
-  /* --- form guide (flow numbers on paper) --------------------------------- */
+  /* --- flow panel (flow numbers on paper) --------------------------------- */
   .form-guide .kpi-row {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -14,7 +14,7 @@
     font: 600 var(--t12) / 1.4 var(--f-cond);
     white-space: nowrap;
   }
-  /* The wage bill's ledger figures: one quiet row of inline cells. */
+  /* The running costs's ledger figures: one quiet row of inline cells. */
   .roi-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -32,9 +32,9 @@
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr);
   }
 
-  /* --- phases of play: the development flow on a strip of pitch --------------
-     One mown stripe per stage (the texture is the axis, bench to net); each stage a
-     magnet counter with its §6 glyph, the count in chalk below. */
+  /* --- phases of play: the development flow on a strip of deck --------------
+     One concrete stripe per stage (the texture is the axis, drawing office to despatch); each stage a
+     counter with its §6 glyph, the count in paint below. */
   .pipeline {
     display: flex;
     align-items: stretch;
@@ -44,7 +44,7 @@
     list-style: none;
     border-radius: var(--r);
     overflow: hidden;
-    background: var(--pitch);
+    background: var(--deck);
   }
   /* each stage is an <li> holding its link; the link fills it */
   .pl-stage {
@@ -68,12 +68,12 @@
     align-content: start;
     gap: 8px;
     padding: 14px 6px 12px;
-    background: var(--pitch);
-    color: var(--chalk);
+    background: var(--deck);
+    color: var(--paint);
     text-decoration: none;
   }
   .pl-stage:nth-child(even) > .pl-node {
-    background: var(--pitch-2);
+    background: var(--deck-2);
   }
   .pl-node:focus-visible {
     outline: 3px solid var(--yellow);
@@ -92,8 +92,8 @@
   }
   .pl-node.dim .pl-disc {
     background: transparent;
-    border: 2px dashed var(--chalk);
-    color: var(--chalk);
+    border: 2px dashed var(--paint);
+    color: var(--paint);
     box-shadow: none;
   }
   .pl-label {
@@ -310,7 +310,7 @@
     overflow-y: auto;
   }
 
-  /* The three flow numbers stack on a phone; the wage bill's row goes 2 + 2. */
+  /* The three flow numbers stack on a phone; the running costs's row goes 2 + 2. */
   @media (760px < width <= 1180px) {
     .roi-row {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -358,7 +358,7 @@
       justify-self: start;
     }
   }
-  /* Who is in the agent slots: shirt, name and the ticket each one holds. */
+  /* Who is in the agent slots: clock card, name and the ticket each one holds. */
   .ft-agents {
     list-style: none;
     margin: var(--s2) 0 0;

@@ -6,7 +6,7 @@
 //   - the four measure tiles are the first thing in the scoreboard strip, all four,
 //     each with its period chip, delta against the period before and weekly sparkline,
 //   - no sparkline is fed fewer than 4 points (and none plots categories),
-//   - the Referee's record window select repaints the four measures too.
+//   - the Inspection record window select repaints the four measures too.
 
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -271,7 +271,7 @@ describe("web: the rendered Health page tells the quality story first", () => {
 
   it("the four measure tiles are the first thing in the scoreboard, each with its period, delta and history", async () => {
     await loadApp();
-    const board = document.querySelector(".physio-board")!;
+    const board = document.querySelector(".maint-board")!;
     const strip = board.querySelector(".sb-cells")!;
     expect(strip.classList.contains("measure-strip")).toBe(true);
     const tiles = [...strip.children];
@@ -310,7 +310,7 @@ describe("web: the rendered Health page tells the quality story first", () => {
       /^First-pass acceptance, 12 UTC weeks, /,
     );
     // The event log is board small print.
-    expect(board.querySelector(".physio-small")?.textContent).toBe(
+    expect(board.querySelector(".maint-small")?.textContent).toBe(
       "Event log intact: 99 events chained",
     );
   });
@@ -462,7 +462,7 @@ describe("web: the rendered Health page tells the quality story first", () => {
     sel.value = "90";
     sel.dispatchEvent(new Event("change"));
     for (let i = 0; i < 6; i++) await tick();
-    // Measures and the referee's record still agree on the 30 days they show.
+    // Measures and the inspection record still agree on the 30 days they show.
     expect(
       [...document.querySelectorAll(".measure-strip .mt-period")].map((c) => c.textContent),
     ).toEqual(Array(4).fill("last 30 days"));

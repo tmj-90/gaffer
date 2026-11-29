@@ -1,6 +1,6 @@
-// S3 blocked / unblock, the Team Sheet's one-action rows, the human lane, revoking
+// S3 blocked / unblock, the needs-you rail's one-action rows, the human lane, revoking
 // a live claim, and the command palette. A delivery that exhausts its rework budget
-// parks to blocked and is unblocked from the Team Sheet (to Refining, then Ready); an
+// parks to blocked and is unblocked from the needs-you rail (to Refining, then Ready); an
 // approved-but-unmerged ticket is closed with "I merged it by hand"; a ready ticket is
 // taken by hand and handed back from its Work card; a live agent claim is revoked with
 // the two-press button; the palette finds a ticket by number.
@@ -42,7 +42,7 @@ export default async function s3(t, L) {
     `the blocked card reads '${card.slice(0, 160)}'`,
   );
 
-  // ── Team Sheet: Unblock… → Refining, then Unblock… → Ready ────────────────
+  // ── needs-you rail: Unblock… → Refining, then Unblock… → Ready ────────────────
   const unblock = async (to) => {
     await t.visit("overview");
     const btn = p.locator(`#what-i-own button[aria-label="Unblock #${stuck.number}"]`);
@@ -99,7 +99,7 @@ export default async function s3(t, L) {
     );
   }
 
-  // ── Team Sheet: Merge… → "I merged it by hand" on an approved ticket ──────
+  // ── needs-you rail: Merge… → "I merged it by hand" on an approved ticket ──────
   const appr = await L.seedTicket(t, {
     title: `Approved, not merged (${L.tag("s3")})`,
     acs: ["covered by a test"],

@@ -3,26 +3,26 @@
 
 import { api } from "../api.js";
 import { barChart, chartFigure } from "../charts.js";
-import { ensureSquad } from "../club.js";
+import { ensureCrew } from "../roster.js";
 import { band, measureTile, meter, meterRow, panelHead, statCell } from "../components.js";
 import { el } from "../dom.js";
 import { MISSING, fmtDuration, money, moneyW, pct, plural } from "../format.js";
-import { agentChip, glyph, ycard } from "../icons.js";
-import { allTickets } from "../matchday.js";
+import { agentChip, glyph, yflag } from "../icons.js";
+import { allTickets } from "../shift.js";
 import { devFlowPanel, needsPanel } from "../panels.js";
 import { runActivityPanel } from "../runs.js";
 
 /**
- * The physio room's flow panels (moved off the Overview, which is the comp's
- * programme now): the Form guide, Governance ROI, the cost line, Development
- * flow, the treatment table (at risk / stale), cycle time and flow efficiency,
+ * The maintenance board's flow panels (moved off the Overview, which is the comp's
+ * reference panels now): the flow panel, Governance ROI, the cost line, Development
+ * flow, the maintenance list (at risk / stale), cycle time and flow efficiency,
  * the "keeps bouncing" list and Running now. Returns the panels in order.
  *   opts: { windowDays, onWindow(days) -> Promise<health | null>, roi }: the window the
- *   page shows, what the Referee's record select calls to re-read every measure over a
- *   new window (it repaints the governance tiles from what comes back), and the wage
+ *   page shows, what the Inspection record select calls to re-read every measure over a
+ *   new window (it repaints the governance tiles from what comes back), and the running-cost
  *   bill's row of ledger figures.
  */
-async function fitnessRoomPanels(healthRes, opts = {}) {
+async function maintenancePanels(healthRes, opts = {}) {
   const [{ summary }, ticketsRes, decisionsRes, costRes, bouncingRes, claimsRes, settingsRes] =
     await Promise.all([
       api("GET", "/api/dashboard"),
@@ -32,7 +32,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
       api("GET", "/api/rework/bouncing").catch(() => ({ bouncing: [] })),
       api("GET", "/claims").catch(() => null),
       api("GET", "/api/settings").catch(() => null),
-      ensureSquad(),
+      ensureCrew(),
     ]);
 
   const byStatus = summary.ticketsByStatus || {};
@@ -109,7 +109,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
   const right = el("div", { class: "fitness-panels stack" });
   const left = right;
 
-  // --- Form guide: the flow numbers, each from the server's one definition ------
+  // --- flow panel: the flow numbers, each from the server's one definition ------
   // The daily series as {t, v} on the 14-day UTC grid: the sparklines and the chart
   // read time, never categories (F-B1); a day with no completion is a gap (F-B2).
   // A series the server did not serve is no series (never a zeroed fallback drawn as
@@ -368,7 +368,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
     right.appendChild(govPanel);
   }
 
-  // --- Where the wages go: the usage ledger by kind, the top earners, the totals.
+  // --- Where the running costs go: the usage ledger by kind, the costliest tickets, the totals.
   // HONESTY: an API-equivalent estimate from Claude Code usage, not real charges on a
   // Max/Pro subscription. A killed or timed-out call carries a labelled estimate.
   {
@@ -386,7 +386,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
         el(
           "section",
           {
-            class: "card panel wages-panel",
+            class: "card panel costs-panel",
             "aria-label": "Where the running costs go",
             title:
               "API-equivalent estimate from Claude Code usage, not real charges on a Max/Pro subscription. Killed or timed-out calls carry a labelled estimate.",
@@ -426,7 +426,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
                     panelHead("Costliest tickets", null, null, { level: 3 }),
                     el(
                       "ol",
-                      { class: "clean wg-earners" },
+                      { class: "clean wg-costliest" },
                       top.map((x) => {
                         const tk = byNum.get(x.ticket);
                         return el("li", {}, [
@@ -459,7 +459,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
     ]),
   );
 
-  // --- Fitness test: load, queue and faults for the squad, the wage bill and deliveries.
+  // --- plant check: load, queue and faults for the crew, the running costs and deliveries.
   {
     const setting = (k) => {
       const x = ((settingsRes && settingsRes.settings) || []).find((y) => y.key === k);
@@ -472,7 +472,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
     right.appendChild(
       fitnessTestPanel({
         claims: activeClaims,
-        onPitch: claimsRes
+        onFloor: claimsRes
           ? (claimsRes.claims || []).filter((c) => !c.status || c.status === "active")
           : [],
         slots: setting("GAFFER_CONCURRENCY"),
@@ -506,13 +506,13 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
 }
 
 /**
- * The fitness test: for each of the factory's three limits (agent slots, the daily
+ * The plant check: for each of the factory's three limits (agent slots, the daily
  * budget, the delivery line) how loaded it is, what queues behind it and what has
  * gone wrong — the USE / RED numbers, each from a response, each with its words.
  */
 function fitnessTestPanel({
   claims,
-  onPitch = [],
+  onFloor = [],
   slots,
   ready,
   stale,
@@ -528,14 +528,14 @@ function fitnessTestPanel({
     cost && typeof cost.today_estimated_usd === "number" ? cost.today_estimated_usd : 0;
   const days = Array.isArray(h.daily_spend) ? h.daily_spend : [];
   const overDays = budget ? days.filter((d) => (d.total_cost_usd || 0) > budget).length : null;
-  // The server's share is 0 when nothing was spent: no figure, as in the wage row.
+  // The server's share is 0 when nothing was spent: no figure, as in the running-cost row.
   const spent = typeof h.total_usd === "number" && h.total_usd > 0;
   const hasShare = !!h.rework && typeof h.rework.rework_cost_share_pct === "number";
   const rework = hasShare && spent ? h.rework.rework_cost_share_pct : null;
   const reworkRows = h.rework && Array.isArray(h.rework.by_ticket) ? h.rework.by_ticket : null;
   const reworked = reworkRows ? reworkRows.length : null;
   // Which tickets were sent back (all-time, from the ledger), and whether any shipped:
-  // the referee's record counts only tickets merged in its window.
+  // the inspection record counts only tickets merged in its window.
   const statusOf = new Map(tickets.map((t) => [t.number, t.status]));
   const named = (reworkRows || []).filter((r) => typeof r.ticket === "number");
   const shippedBack = named.filter((r) => statusOf.get(r.ticket) === "done").length;
@@ -566,7 +566,7 @@ function fitnessTestPanel({
       el("span", { class: "ft-l" }, label),
       el("span", { class: "ft-v tabnum" }, [
         opts.bad ? glyph("failed", 16) : null,
-        opts.needs ? ycard(16) : null,
+        opts.needs ? yflag(16) : null,
         value,
       ]),
       sub ? el("span", { class: "ft-s" }, sub) : null,
@@ -579,7 +579,7 @@ function fitnessTestPanel({
     ]);
   const slotsFull = slots && claims != null && claims >= slots;
   const overBudget = budget && today != null && today > budget;
-  return el("section", { class: "card prog fitness-test", "aria-label": "Plant check" }, [
+  return el("section", { class: "card refp fitness-test", "aria-label": "Plant check" }, [
     panelHead("Plant check", "load · queue · faults", null, { level: 2 }),
     el("div", { class: "ft-grid" }, [
       row("Crew", "agent slots", [
@@ -592,12 +592,12 @@ function fitnessTestPanel({
               slots && claims != null
                 ? band(claims, slots, `${claims} of ${slots} agent slots in use`)
                 : null,
-              // Who is in those slots: each agent's shirt and name, and the ticket it holds.
-              onPitch.length
+              // Who is in those slots: each agent's clock card and name, and the ticket it holds.
+              onFloor.length
                 ? el(
                     "ul",
                     { class: "ft-agents", "aria-label": "On the floor" },
-                    onPitch.map((c) =>
+                    onFloor.map((c) =>
                       el("li", {}, [
                         agentChip(c.agent_id, c.agent_display_name, 20),
                         c.ticket_number != null
@@ -728,4 +728,4 @@ function renderBouncingPanel(bouncing) {
   ]);
 }
 
-export { fitnessRoomPanels };
+export { maintenancePanels };

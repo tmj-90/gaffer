@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// Team Sheet, Answer…: the agent that asked parked its ticket (Blocked), and an
+// needs-you rail, Answer…: the agent that asked parked its ticket (Blocked), and an
 // answer does not move it back. After the answer the same sheet says so and offers
 // "Unblock #N → Ready" (a human presses it; nothing moves on its own). While other
 // decisions still hold the ticket it says that instead, and a ticket that is not

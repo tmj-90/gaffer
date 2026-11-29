@@ -1,5 +1,5 @@
-/* Specs — the playbook: each spec is a play (a page of intent) with its status
-   and a form guide of its clauses (one square each: satisfied, covered, a gap);
+/* Specs — the spec list: each spec is a play (a page of intent) with its status
+   and a flow panel of its clauses (one square each: satisfied, covered, a gap);
    a spec's page traces clause by clause to the criteria and tickets that prove
    it, with the gaps called out first on a red block. */
 
@@ -93,7 +93,7 @@
     color: var(--red);
   }
 
-  /* The form guide: one square per clause. */
+  /* The flow panel: one square per clause. */
   .spec-form {
     display: inline-flex;
     flex-wrap: wrap;
@@ -227,7 +227,7 @@
     flex: none;
     min-width: 28px;
     font: 900 var(--t26) / 1 var(--f-stencil);
-    color: var(--claret-ink);
+    color: var(--brand-ink);
   }
 
   .spec-clauses.card {
@@ -366,7 +366,7 @@
   }
   .spec-ac-ticket {
     font: 900 var(--t16) / 1 var(--f-stencil);
-    color: var(--claret-ink);
+    color: var(--brand-ink);
   }
   .spec-ac-st {
     font: 600 var(--t12) / 1 var(--f-cond);

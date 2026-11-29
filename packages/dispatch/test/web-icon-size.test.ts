@@ -77,7 +77,7 @@ describe("web: every icon is sized", () => {
       expect(Number(svg.getAttribute("width")), svg.outerHTML.slice(0, 80)).toBeGreaterThan(0);
       expect(Number(svg.getAttribute("height"))).toBeLessThanOrEqual(48);
     }
-    // The panel that rendered an 830px lock. The boot room's Access panel now
+    // The panel that rendered an 830px lock. The control room's Access panel now
     // opens on a plain level-2 head (no padlock icon beside its heading, and no
     // block: Settings spends its two block heads elsewhere), so the check is that
     // it rendered and every icon left in it is sized.

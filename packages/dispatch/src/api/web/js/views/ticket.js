@@ -4,14 +4,14 @@
 import { table } from "../lookup.js";
 import { readOnly, roLock, roLockAll, scopeTitle } from "../access.js";
 import { api } from "../api.js";
-import { ensureAgents } from "../club.js";
+import { ensureAgents } from "../roster.js";
 import { callout, panelHead } from "../components.js";
 import { renderTicketDiff, safeHttpUrl } from "../diff.js";
 import { clear, el, svgEl } from "../dom.js";
 import { fmtTime, money, parseJsonSafe, plural } from "../format.js";
-import { badge, glyph, repoTag, ycard } from "../icons.js";
+import { badge, glyph, repoTag, yflag } from "../icons.js";
 import { ticketSignature } from "../live.js";
-import { OFF_PITCH, allTickets, ticketDetails } from "../matchday.js";
+import { OFF_FLOOR, allTickets, ticketDetails } from "../shift.js";
 import { detailBackHash, errorPage, routeSignal, router, setDocTitle } from "../router.js";
 import { reasonSheet, unblockSheet, wontDoSheet } from "../sheets.js";
 import {
@@ -105,8 +105,8 @@ function parseFailure(text) {
   return out;
 }
 
-/** The referee's card at the head of a ticket that is out: red (blocked/failed) or yellow (needs you). */
-function refCard(kind, status) {
+/** The status flag at the head of a ticket that is out: red (blocked/failed) or yellow (needs you). */
+function flagCard(kind, status) {
   // A big status flag on its pole: the pennant carries the status glyph's shape
   // (blocked is a square, failed a triangle).
   const pen = "M22 10 H108 L90 44 L108 78 H22 Z";
@@ -116,18 +116,18 @@ function refCard(kind, status) {
       viewBox: "0 0 120 150",
       width: 120,
       height: 150,
-      class: `ref-card ref-${kind}`,
+      class: `flag-card ref-${kind}`,
       "aria-hidden": "true",
       focusable: "false",
     },
     [
-      svgEl("path", { d: pen, transform: "translate(6 6)", class: "ref-card-shadow" }),
-      svgEl("rect", { x: 12, y: 4, width: 8, height: 142, rx: 2, class: "ref-card-pole" }),
-      svgEl("path", { d: pen, class: "ref-card-face" }),
+      svgEl("path", { d: pen, transform: "translate(6 6)", class: "flag-card-shadow" }),
+      svgEl("rect", { x: 12, y: 4, width: 8, height: 142, rx: 2, class: "flag-card-pole" }),
+      svgEl("path", { d: pen, class: "flag-card-face" }),
       kind === "red" && status === "failed"
-        ? svgEl("path", { d: "M60 26 L76 58 H44 Z", class: "ref-card-glyph" })
+        ? svgEl("path", { d: "M60 26 L76 58 H44 Z", class: "flag-card-glyph" })
         : kind === "red"
-          ? svgEl("rect", { x: 47, y: 31, width: 26, height: 26, rx: 2, class: "ref-card-glyph" })
+          ? svgEl("rect", { x: 47, y: 31, width: 26, height: 26, rx: 2, class: "flag-card-glyph" })
           : null,
     ],
   );
@@ -286,7 +286,7 @@ function policyChip(pack) {
   return b;
 }
 
-/** The failing test as a scoreline: Expected v Received, and where it broke. */
+/** The failing test as a headline: Expected v Received, and where it broke. */
 function failingTestCard(trail) {
   const last = trail[trail.length - 1];
   if (!last || !last.distilled_failure) return null;
@@ -311,7 +311,7 @@ function failingTestCard(trail) {
       el(
         "div",
         {
-          class: "scoreline",
+          class: "fail-headline",
           role: "group",
           "aria-label": `Expected ${f.expected}, received ${f.received}`,
         },
@@ -426,9 +426,9 @@ function runLine(r) {
 }
 
 /**
- * Attempts as a penalty shootout: one goal per attempt, the ball marked where the
+ * Attempts as a test rig: one stamp per attempt, the part marked where the
  * delivery went wide, then the captured failure for each (collapsed: identical
- * failures are shown once above as the scoreline). Each attempt names the model and
+ * failures are shown once above as the headline). Each attempt names the model and
  * the CLI version that ran it, from the agent-run evidence. Every run no failure is
  * paired with (the attempt that passed after a failed one, or the last go of a parked
  * ticket) follows the failures as its own row, so each run's model is on the page. A
@@ -458,19 +458,19 @@ function renderFailureHistory(trail, runs = []) {
       "svg",
       {
         viewBox: "0 0 180 100",
-        class: taken ? "shoot" : "shoot is-untaken",
+        class: taken ? "rig" : "rig is-untaken",
         "aria-hidden": "true",
         focusable: "false",
       },
       [
-        svgEl("rect", { x: 0, y: 0, width: 180, height: 100, class: "shoot-grass" }),
-        svgEl("path", { d: "M20 100 V20 H160 V100", class: "shoot-post" }),
-        svgEl("rect", { x: 70, y: 20, width: 40, height: 18, class: "shoot-head" }),
+        svgEl("rect", { x: 0, y: 0, width: 180, height: 100, class: "rig-floor" }),
+        svgEl("path", { d: "M20 100 V20 H160 V100", class: "rig-frame" }),
+        svgEl("rect", { x: 70, y: 20, width: 40, height: 18, class: "rig-head" }),
         ...Array.from({ length: 7 }, (_, k) =>
-          svgEl("line", { x1: 20 + k * 20, y1: 20, x2: 20 + k * 20, y2: 100, class: "shoot-net" }),
+          svgEl("line", { x1: 20 + k * 20, y1: 20, x2: 20 + k * 20, y2: 100, class: "rig-mesh" }),
         ),
         ...Array.from({ length: 4 }, (_, k) =>
-          svgEl("line", { x1: 20, y1: 36 + k * 16, x2: 160, y2: 36 + k * 16, class: "shoot-net" }),
+          svgEl("line", { x1: 20, y1: 36 + k * 16, x2: 160, y2: 36 + k * 16, class: "rig-mesh" }),
         ),
         taken
           ? // A reject: the part thrown off the rig, a cross on it (position varies by attempt).
@@ -484,9 +484,9 @@ function renderFailureHistory(trail, runs = []) {
                   width: 22,
                   height: 22,
                   rx: 2,
-                  class: "shoot-ball",
+                  class: "rig-part",
                 }),
-                svgEl("path", { d: "M-9 -9 L9 9 M9 -9 L-9 9", class: "shoot-x" }),
+                svgEl("path", { d: "M-9 -9 L9 9 M9 -9 L-9 9", class: "rig-x" }),
               ],
             )
           : // Not taken: the part still waiting under the press.
@@ -496,7 +496,7 @@ function renderFailureHistory(trail, runs = []) {
               width: 18,
               height: 18,
               rx: 2,
-              class: "shoot-ball is-spot",
+              class: "rig-part is-spot",
             }),
       ],
     );
@@ -627,7 +627,7 @@ function renderAgentRuns(runs) {
   ]);
 }
 
-/** The ticket's epic as a cup run: rounds, this ticket highlighted, who waits on it. */
+/** The ticket's epic as a production run: rounds, this ticket highlighted, who waits on it. */
 async function ticketEpicCard(t, scopes) {
   const epic = (scopes || []).find((s) => s.type === "epic");
   if (!epic) return null;
@@ -698,8 +698,8 @@ async function ticketEpicCard(t, scopes) {
       }),
     ),
     waiting.length
-      ? el("p", { class: OFF_PITCH.has(t.status) ? "tk-waits is-red" : "tk-waits" }, [
-          OFF_PITCH.has(t.status) ? glyph("blocked", 14) : null,
+      ? el("p", { class: OFF_FLOOR.has(t.status) ? "tk-waits is-red" : "tk-waits" }, [
+          OFF_FLOOR.has(t.status) ? glyph("blocked", 14) : null,
           `${waiting.map((w) => "#" + w.number).join(", ")} ${waiting.length === 1 ? "waits" : "wait"} on #${t.number}.`,
         ])
       : null,
@@ -1164,11 +1164,11 @@ async function renderTicket(id) {
     refSize: "m",
     link: false,
     cls: `tk-head tk-${t.status}${out ? " is-out" : ""}${needsYou ? " has-mark" : ""}`,
-    mark: needsYou ? ycard(28, "tk-card") : null,
+    mark: needsYou ? yflag(28, "tk-card") : null,
     facts: [
       repoW ? repoTag(repoW.name, 20) : null,
       riskBadge(t.risk_level, { long: true }),
-      // The acceptance ticket is its campaign's Final: say so where it is named.
+      // The acceptance ticket is its epic's Final: say so where it is named.
       epicScope && isAcceptanceTicket(t) ? el("span", { class: "tk-final" }, "Final stage") : null,
       epicScope
         ? el("a", { class: "tk-epic-link", href: `#/epics/${epicScope.id}` }, epicScope.name)
@@ -1258,7 +1258,7 @@ async function renderTicket(id) {
       ? fullTimeCard(t, { trail, events, acList, doneAt })
       : moveActions.length || moveWords[t.status]
         ? el("section", { class: "card panel tk-move", "aria-label": "Your move" }, [
-            // A block only where it leads the page: claret when the move is yours, else
+            // A block only where it leads the page: brand colour when the move is yours, else
             // the reference black (one of the two blocks a view may lead with).
             panelHead("Your move", null, null, {
               tone: needsYou ? "needs" : "reference",
@@ -1379,7 +1379,7 @@ async function renderTicket(id) {
           { class: "clean tk-blocker-list" },
           blockers.map((d) =>
             el("li", {}, [
-              ycard(18),
+              yflag(18),
               // A decision outside a scoped token's scope comes as the bare fact (no id,
               // title or question: the server leaves them out), and it still blocks.
               d.outside_scope
@@ -1420,8 +1420,8 @@ async function renderTicket(id) {
           : "—",
       ),
       el("dt", {}, "Deliveries"),
-      // Same count as Full time's: each failed go on the rework trail, plus the
-      // delivery that got through once it is past the pitch (attempt_count only
+      // Same count as Despatched's: each failed go on the rework trail, plus the
+      // delivery that got through once it is past the deck (attempt_count only
       // counts claims, so a parked ticket read "0" beside "3 attempts").
       el("dd", {}, String(Math.max(deliveryCount(t, trail), t.attempt_count || 0))),
       el("dt", {}, "Source"),
@@ -1486,7 +1486,7 @@ async function renderTicket(id) {
   // trail (attempt 1 → 2 → …) with the distilled failing test + assertion for each.
   const failureHistory = renderFailureHistory(trail, agentRuns(view.evidence));
   const failingTest =
-    OFF_PITCH.has(t.status) || t.status === "refining" ? failingTestCard(trail) : null;
+    OFF_FLOOR.has(t.status) || t.status === "refining" ? failingTestCard(trail) : null;
   const epicCard = el("div", { class: "tk-epic-slot" });
   ticketEpicCard(t, view.scopes)
     .then((c) => c && epicCard.replaceChildren(c))
@@ -1496,7 +1496,7 @@ async function renderTicket(id) {
   // for this delivery, paired with the outcome (shipped clean vs needed rework).
   const memoryPrimed = memoryPrimedPanel(t, view.evidence || [], view.rework_trail || []);
 
-  // The runner's logs for this ticket: live while it is on the pitch, else the record.
+  // The runner's logs for this ticket: live while it is on the floor, else the record.
   const runs = ticketRunsPanel(t, events);
 
   // The evidence trail (reviewer-agent notes, the DoD checklist, AC check output…)
@@ -1553,4 +1553,4 @@ async function renderTicket(id) {
   return wrap;
 }
 
-export { repoRelative, refCard, ticketLede, renderTicket };
+export { repoRelative, flagCard, ticketLede, renderTicket };

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// BLINDING (review13/4): the ticket page's match report reads the events GET /tickets/:id
+// BLINDING (review13/4): the ticket page's shift log reads the events GET /tickets/:id
 // returns. While the ticket is in review and the judge's view has not been opened, the
 // server hands the eval judge's lane verdict back as `{ lane: "eval-judge", hidden: true }`
 // (ticketReadService.hideJudgeInReview); the page says the grade is hidden and shows no
@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-const CARDS = path.join(path.resolve(process.cwd(), "src/api/web"), "js/views/ticket-cards.js");
+const FLAGS = path.join(path.resolve(process.cwd(), "src/api/web"), "js/views/ticket-cards.js");
 
 type Ev = { id: string; event_type: string; payload_json: string; created_at: string };
 const ev = (id: string, type: string, payload: unknown, at: string): Ev =>
@@ -24,7 +24,7 @@ const ev = (id: string, type: string, payload: unknown, at: string): Ev =>
   }) as Ev;
 
 async function report(events: Ev[]): Promise<string> {
-  const mod = (await import(pathToFileURL(CARDS).href)) as {
+  const mod = (await import(pathToFileURL(FLAGS).href)) as {
     ticketMatchReport: (events: Ev[], repos: unknown[]) => HTMLElement;
   };
   const node = mod.ticketMatchReport(events, []);

@@ -6,8 +6,8 @@ import { api } from "../api.js";
 import { emptyState, panelHead } from "../components.js";
 import { el, field } from "../dom.js";
 import { fmtTime, plural } from "../format.js";
-import { badge, glyph, kitShirt, ycard } from "../icons.js";
-import { boardAll } from "../matchday.js";
+import { badge, glyph, repoCrate, yflag } from "../icons.js";
+import { boardAll } from "../shift.js";
 import { navigate, router, setDocTitle } from "../router.js";
 import { confirmSheet, hideRepoSheet, valueSheet } from "../sheets.js";
 import { riskBadge, statusBadge, ticketRef } from "../status.js";
@@ -24,7 +24,7 @@ import {
   renderRepoCommandsEditor,
   typeLabel,
 } from "./map.js";
-import { fixtureList, groundCountLine, groundStats } from "./scope-node.js";
+import { ticketRows, areaCountLine, areaStats } from "./scope-node.js";
 
 // --- View: Repo profile (UI-002 / UI-003 / UI-006) --------------------------
 
@@ -40,7 +40,7 @@ async function renderRepo(id) {
   const scopes = scopesRes.scopes || [];
   const allNodes = nodesRes.nodes || [];
 
-  const wrap = el("div", { class: "view view-ground" });
+  const wrap = el("div", { class: "view view-area" });
   wrap.appendChild(backToMap());
   if (!repo) {
     wrap.appendChild(
@@ -106,11 +106,11 @@ async function renderRepo(id) {
       );
   roLock(hideBtn, "repo");
 
-  const lede = t ? groundCountLine(t, { where: "in this repo" }) : null;
+  const lede = t ? areaCountLine(t, { where: "in this repo" }) : null;
 
   wrap.appendChild(
     el("header", { class: "gr-head" }, [
-      el("div", { class: "gr-kit" }, kitShirt(repo.name, 96)),
+      el("div", { class: "gr-crate" }, repoCrate(repo.name, 96)),
       el("div", { class: "gr-head-main" }, [
         el("div", { class: "gr-meta" }, [
           el("span", { class: `gr-mapped${isMapped ? "" : " is-off"}` }, [
@@ -133,7 +133,7 @@ async function renderRepo(id) {
       ]),
     ]),
   );
-  if (tickets && tickets.length) wrap.appendChild(groundStats(t));
+  if (tickets && tickets.length) wrap.appendChild(areaStats(t));
 
   const branchBtn = el(
     "button",
@@ -162,7 +162,7 @@ async function renderRepo(id) {
   );
   roLock(branchBtn, "repo");
   const kvRow = (k, v) => [el("dt", {}, k), el("dd", {}, v)];
-  const groundCard = el("section", { class: "card gr-card", "aria-label": "The workshop" }, [
+  const workshopCard = el("section", { class: "card gr-card", "aria-label": "The workshop" }, [
     panelHead("The workshop", "where the work is done", null, { tone: "reference", level: 2 }),
     el("dl", { class: "kv gr-kv" }, [
       ...kvRow(
@@ -188,7 +188,7 @@ async function renderRepo(id) {
     !isMapped ? renderMapRepoBox(repo, allNodes) : null,
     !hasWrite
       ? el("div", { class: "warn-box gr-warn" }, [
-          ycard(22),
+          yflag(22),
           el("p", {}, [
             el("strong", {}, "No write access. "),
             isMapped
@@ -236,13 +236,13 @@ async function renderRepo(id) {
       { level: 2 },
     ),
     tickets
-      ? fixtureList(sortedT, { empty: "No ticket delivers to this repo yet." })
+      ? ticketRows(sortedT, { empty: "No ticket delivers to this repo yet." })
       : renderRepoTickets(repo, tickets, ticketErr),
   ]);
 
   wrap.appendChild(
     el("div", { class: "detail-grid" }, [
-      el("div", { class: "stack" }, [groundCard, checksCard, scopeCard]),
+      el("div", { class: "stack" }, [workshopCard, checksCard, scopeCard]),
       el("div", { class: "stack" }, [ticketCard]),
     ]),
   );

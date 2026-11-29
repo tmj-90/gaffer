@@ -1,7 +1,7 @@
 // View: Health / ROI.
 // The quality story first: the four measures are the scoreboard (one measure tile each,
-// over the window the Referee's record select sets), what is behind them under it, then
-// the comparison tables (routing, lanes, scout), the physio's flow panels and the deep
+// over the window the Inspection record select sets), what is behind them under it, then
+// the comparison tables (routing, lanes, scout), the maintenance flow panels and the deep
 // reads. The module map is in app.js.
 
 import { api } from "../api.js";
@@ -18,15 +18,15 @@ import {
 import { el } from "../dom.js";
 import { fmtDuration, fmtTime, money, pct, plural } from "../format.js";
 import { glyph, icon } from "../icons.js";
-import { hlWork } from "../matchday.js";
+import { hlWork } from "../shift.js";
 import { waitingNote } from "../panels.js";
-import { fitnessRoomPanels } from "./fitness.js";
+import { maintenancePanels } from "./fitness.js";
 import { lessonsPanel } from "./findings.js";
 
 // --- Health / ROI view ------------------------------------------------------
 
 const DAY = 86_400_000;
-/** The windows the Referee's record offers; the four measures follow the same one. */
+/** The windows the Inspection record offers; the four measures follow the same one. */
 const WINDOWS = [7, 30, 90, 365];
 /** The window shown: kept for this page's life, so a repaint keeps the viewer's choice. */
 let windowDays = 30;
@@ -1111,11 +1111,11 @@ function routingCard(health) {
   ]);
 }
 
-// --- the wage bill's quiet row and the deep reads ------------------------------------
+// --- the running costs's quiet row and the deep reads ------------------------------------
 
 /**
  * The ledger figures that used to fill the scoreboard, as one quiet row for "Where the
- * wages go" (F-A1): skill hit-rate, spend by kind, rework cost share and measured
+ * running costs go" (F-A1): skill hit-rate, spend by kind, rework cost share and measured
  * coverage. No sparkline (they are categories, not time: F-B1); a missing figure is a
  * dash with its reason, never a zero (F-E3). The cost per shipped ticket is gone (F-A4):
  * the accepted-change tile carries the price.
@@ -1215,7 +1215,7 @@ async function renderHealth() {
   if (!health) {
     wrap.appendChild(viewHead("Health", "The maintenance board"));
     // The flow panels read their own endpoints, so they still stand without it.
-    const panels = await fitnessRoomPanels(null).catch((e) => {
+    const panels = await maintenancePanels(null).catch((e) => {
       if (e && e.code === "ABORTED") throw e;
       return [];
     });
@@ -1237,7 +1237,7 @@ async function renderHealth() {
     health.event_log && typeof health.event_log.chain_ok === "boolean" ? health.event_log : null;
 
   // --- The four measures: the board's tiles and the detail under it, repainted when
-  // the Referee's record window changes.
+  // the Inspection record window changes.
   const strip = el("div", {
     class: "sb-cells measure-strip",
     role: "group",
@@ -1261,7 +1261,7 @@ async function renderHealth() {
   paintMeasures(health);
   // Two quick changes race two reads: only the newest may paint, so an older (slower)
   // response never repaints the board over the window the viewer chose last. A read
-  // that fails keeps the window that is showing (the Referee's record says so).
+  // that fails keeps the window that is showing (the Inspection record says so).
   let asked = 0;
   const onWindow = async (days) => {
     const want = WINDOWS.includes(days) ? days : 30;
@@ -1368,9 +1368,9 @@ async function renderHealth() {
       ]),
       null);
 
-  // The flow panels (form guide, governance, development flow, treatment table,
-  // running now, bouncing, wages): the physio's charts, read from their own endpoints.
-  const panels = await fitnessRoomPanels(health, {
+  // The flow panels (flow panel, governance, development flow, maintenance list,
+  // running now, bouncing, running costs): the maintenance charts, read from their own endpoints.
+  const panels = await maintenancePanels(health, {
     windowDays,
     onWindow,
     roi: roiRow(health),
@@ -1386,31 +1386,31 @@ async function renderHealth() {
   const gov = pick("gov-panel");
   const running = pick("run-activity");
   const bouncing = pick("bouncing-panel");
-  // The wage bill carries the ledger row; if the flow panels could not be read, the row
+  // The running costs carries the ledger row; if the flow panels could not be read, the row
   // still stands in a card of its own.
-  const wages =
-    pick("wages-panel") ||
-    el("section", { class: "card panel wages-panel", "aria-label": "Where the running costs go" }, [
+  const costs =
+    pick("costs-panel") ||
+    el("section", { class: "card panel costs-panel", "aria-label": "Where the running costs go" }, [
       panelHead("Where the running costs go", "usage ledger", null, { level: 2 }),
       roiRow(health),
     ]);
   const fitness = pick("fitness-test");
   const rest = flat.filter(
-    (p) => ![formGuide, treatment, devFlow, gov, running, bouncing, wages, fitness].includes(p),
+    (p) => ![formGuide, treatment, devFlow, gov, running, bouncing, costs, fitness].includes(p),
   );
 
   // The verdict, in one sentence: the ledger first, then how much is on the table.
   // The number is the sum of the lines below it (each ticket counted once).
   const lines = treatment ? [...treatment.querySelectorAll(".needs-item")] : [];
-  const onTable = treatment ? Number(treatment.dataset.total || 0) : 0;
-  const injured = bouncing ? [...bouncing.querySelectorAll(".bounce-row")] : [];
+  const inForMaintenance = treatment ? Number(treatment.dataset.total || 0) : 0;
+  const brokenDown = bouncing ? [...bouncing.querySelectorAll(".bounce-row")] : [];
   const ledgerBroken = eventLog && !eventLog.chain_ok;
   const verdict = ledgerBroken
     ? "The ledger has been altered."
-    : onTable
-      ? `${plural(onTable, "thing")} in for maintenance.`
-      : injured.length
-        ? `Running well, with ${injured.length === 1 ? "a recurring breakdown" : "recurring breakdowns"}.`
+    : inForMaintenance
+      ? `${plural(inForMaintenance, "thing")} in for maintenance.`
+      : brokenDown.length
+        ? `Running well, with ${brokenDown.length === 1 ? "a recurring breakdown" : "recurring breakdowns"}.`
         : "Running well.";
   // What is on the table, each clause a link to where it is treated; then who keeps
   // coming back, by number (not counted again: they are tickets already above or fit).
@@ -1423,18 +1423,18 @@ async function renderHealth() {
         a.querySelector(".ni-title")?.textContent || "",
       );
     }),
-    injured.length
-      ? el("a", { href: "#health-injuries", class: "is-injury" }, [
+    brokenDown.length
+      ? el("a", { href: "#health-breakdowns", class: "is-breakdown" }, [
           // The work first, its number after (muted): "Webhook delivery for task events #4, …".
-          injured.slice(0, 3).flatMap((row, i) => {
+          brokenDown.slice(0, 3).flatMap((row, i) => {
             const t = {
               number: (row.querySelector(".bounce-num")?.textContent || "").replace(/^#/, ""),
               title: row.querySelector(".bounce-title")?.textContent || "",
             };
             return [i ? ", " : "", ...hlWork(t, `#${t.number}`)];
           }),
-          injured.length > 3 ? ` and ${injured.length - 3} more` : "",
-          injured.length === 1 ? " keeps coming back" : " keep coming back",
+          brokenDown.length > 3 ? ` and ${brokenDown.length - 3} more` : "",
+          brokenDown.length === 1 ? " keeps coming back" : " keep coming back",
         ])
       : null,
   ].filter(Boolean);
@@ -1449,7 +1449,7 @@ async function renderHealth() {
   // on this page is derived from that log. Board small print, as on the Overview; a
   // break reads red, with its glyph and the word.
   const logLine = eventLog
-    ? el("p", { class: `view-hero-status physio-log${eventLog.chain_ok ? " ok" : ""}` }, [
+    ? el("p", { class: `view-hero-status maint-log${eventLog.chain_ok ? " ok" : ""}` }, [
         eventLog.chain_ok ? glyph("done", 14) : glyph("failed", 14),
         el(
           "span",
@@ -1464,7 +1464,7 @@ async function renderHealth() {
     el(
       "section",
       {
-        class: `scoreboard bleed physio-board${ledgerBroken ? " is-broken" : ""}`,
+        class: `scoreboard bleed maint-board${ledgerBroken ? " is-broken" : ""}`,
         "aria-label": "Fitness",
       },
       [
@@ -1487,7 +1487,7 @@ async function renderHealth() {
             stripHead,
             strip,
           ]),
-          logLine ? el("div", { class: "physio-small" }, logLine) : null,
+          logLine ? el("div", { class: "maint-small" }, logLine) : null,
         ]),
       ],
     ),
@@ -1501,7 +1501,7 @@ async function renderHealth() {
   wrap.appendChild(lessonsPanel());
   for (const card of [routingCard(health), laneValueCard(health), scoutCard(health)])
     if (card) wrap.appendChild(card);
-  if (bouncing) bouncing.id = "health-injuries";
+  if (bouncing) bouncing.id = "health-breakdowns";
   const wait = treatment ? waitingNote(treatment._waiting) : null;
   if (wait && devFlow) devFlow.appendChild(wait);
   const span = (n, ...nodes) => {
@@ -1512,32 +1512,32 @@ async function renderHealth() {
   };
   // Failures first, in two columns that each stack. Of three arrangements, take the
   // one whose columns come out nearest in height, counting a hole (a short column
-  // ending in a page that cannot stretch) as worse than a stretch (the pitch strip
+  // ending in a page that cannot stretch) as worse than a stretch (the deck strip
   // and the fitness rows can take slack).
-  const hurt = onTable > 0 ? treatment : null;
+  const hurt = inForMaintenance > 0 ? treatment : null;
   const hT = hurt ? 64 + lines.length * 58 : 0;
-  const hB = bouncing ? 100 + injured.length * 64 : 0;
+  const hB = bouncing ? 100 + brokenDown.length * 64 : 0;
   const hP = devFlow ? 200 : 0;
   const hF = fitness ? 350 : 0;
   const G = 24;
   const sum = (...h) => h.filter(Boolean).reduce((a, x) => a + x + G, -G);
   const plans = [
-    // the table beside the injuries and the fitness test; the phases full width under
+    // the table beside the breakdown and the plant check; the phases full width under
     {
       cost: hT >= sum(hB, hF) ? hT - sum(hB, hF) : 3 * (sum(hB, hF) - hT),
       grid: () => [span(7, hurt), span(5, bouncing, fitness), span(12, devFlow)],
     },
-    // the table and the phases of play beside the injuries and the fitness test
+    // the table and the phases of play beside the breakdown and the plant check
     {
       cost: Math.abs(sum(hT, hP) - sum(hB, hF)),
       grid: () => [span(7, hurt, devFlow), span(5, bouncing, fitness)],
     },
-    // a short table stacked with the injuries beside the fitness test; phases under
+    // a short table stacked with the breakdown beside the plant check; phases under
     {
       cost: sum(hT, hB) >= hF ? 3 * (sum(hT, hB) - hF) : 3 * (hF - sum(hT, hB)),
       grid: () => [span(5, hurt, bouncing), span(7, fitness), span(12, devFlow)],
     },
-    // a short table stacked with the injuries and the phases, beside the fitness test
+    // a short table stacked with the breakdown and the phases, beside the plant check
     {
       cost: Math.abs(sum(hT, hB, hP) - hF),
       grid: () => [span(5, hurt, bouncing, devFlow), span(7, fitness)],
@@ -1549,8 +1549,8 @@ async function renderHealth() {
     el("div", { class: "hx-grid" }, [
       ...plan.grid(),
       span(12, formGuide),
-      // The wage bill beside the referee's record, then what is running.
-      span(7, wages),
+      // The running costs beside the inspection record, then what is running.
+      span(7, costs),
       span(5, gov),
       span(12, running),
       span(12, codeIndexCard(health)),

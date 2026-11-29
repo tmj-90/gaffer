@@ -3,23 +3,17 @@
 
 import { agentTitle, agentWho, roLock } from "../access.js";
 import { api } from "../api.js";
-import { ensureSquad } from "../club.js";
+import { ensureCrew } from "../roster.js";
 import { button, dataTable, emptyState, meter, panelHead, viewHead } from "../components.js";
 import { el, svgEl } from "../dom.js";
 import { plural } from "../format.js";
-import { agentShirt, flagSvg, glyph, icon, kitShirt, ycard } from "../icons.js";
-import {
-  DETAIL_FULL,
-  OFF_PITCH,
-  allTickets,
-  benchedCampaignLine,
-  ticketDetails,
-} from "../matchday.js";
+import { clockCard, flagSvg, glyph, icon, repoCrate, yflag } from "../icons.js";
+import { DETAIL_FULL, OFF_FLOOR, allTickets, notStartedLine, ticketDetails } from "../shift.js";
 import { jumpTo, routeSignal } from "../router.js";
 import { unblockSheet } from "../sheets.js";
 import { statusBadge, statusLabel, ticketRef } from "../status.js";
 import { openPlanBuild } from "./plan.js";
-import { progPage } from "./programme.js";
+import { refPage } from "./reference.js";
 import { SPEC_STATUS_LABEL, specCoverageRollup, specGapCount } from "./specs.js";
 import { ticketLede } from "./ticket.js";
 import { hashText } from "./work.js";
@@ -101,19 +95,19 @@ function heldReason(t, detail) {
   return parts.slice(1).filter((p) => typeof p === "string");
 }
 
-/** A small red card (held) for a block heading or a table cell: always next to words. */
-function redCard(size = 16) {
-  return flagSvg(size, "rcard", "var(--red)");
+/** A small red flag (held) for a block heading or a table cell: always next to words. */
+function redFlag(size = 16) {
+  return flagSvg(size, "rflag", "var(--red)");
 }
 
 const NEEDS_SIGN_OFF = new Set(["in_review", "ready_for_merge"]);
 
 async function renderEpics(param) {
-  // A deep link (#/epics/:nodeId) scrolls to that campaign.
+  // A deep link (#/epics/:nodeId) scrolls to that epic.
   const focusId = param || null;
   const signal = routeSignal();
-  // Claims (who wears which ticket) and specs (what a campaign is played to) are
-  // extras: the season still reads without them.
+  // Claims (who wears which ticket) and specs (what an epic is played to) are
+  // extras: the epics still reads without them.
   const extra = (p, fallback) =>
     api("GET", p, undefined, { signal }).catch((e) => {
       if (e && e.code === "ABORTED") throw e;
@@ -124,7 +118,7 @@ async function renderEpics(param) {
     allTickets("", { signal }),
     extra("/claims", { claims: [] }),
     extra("/specs", { specs: [] }),
-    ensureSquad(),
+    ensureCrew(),
   ]);
   const epics = (nodesRes.nodes || []).filter((n) => n.type === "epic");
   const tickets = ticketsRes.tickets || [];
@@ -134,7 +128,7 @@ async function renderEpics(param) {
       el("span", {}, "Plan a build"),
     ]),
   );
-  // Authoring a spec lives on Specs; the season links there.
+  // Authoring a spec lives on Specs; the epics links there.
   const specsLink = el("a", { class: "btn", href: "#/specs" }, "Specs");
   const wrap = el("div", { class: "view view-epics" });
 
@@ -160,7 +154,7 @@ async function renderEpics(param) {
   );
   // A held member's line says why (its rework trail and events): read those in full.
   const heldFull = await ticketDetails(
-    tickets.filter((t) => OFF_PITCH.has(t.status)),
+    tickets.filter((t) => OFF_FLOOR.has(t.status)),
     signal,
     DETAIL_FULL,
   );
@@ -191,7 +185,7 @@ async function renderEpics(param) {
     agentByTicket.set(c.ticket_id, agentWho(c.agent_id, c.agent_display_name));
   }
 
-  // A campaign played to a spec: the spec names the epic as its scope node.
+  // An epic played to a spec: the spec names the epic as its scope node.
   const specByEpic = new Map();
   for (const s of (specsRes && specsRes.specs) || []) {
     if (s.scope_node_id && membersByEpic.has(s.scope_node_id) && !specByEpic.has(s.scope_node_id))
@@ -207,13 +201,13 @@ async function renderEpics(param) {
   );
 
   const ctx = { depsById, depViewById, detailById, repoByTicket, agentByTicket };
-  const seasons = epics.map((epic) => campaignFacts(epic, membersByEpic.get(epic.id) || [], ctx));
+  const epicRows = epics.map((epic) => epicFacts(epic, membersByEpic.get(epic.id) || [], ctx));
 
   // Same data → same signature → the refresh leaves the page (and its open folds) alone.
   wrap.dataset.sig = hashText(
     JSON.stringify([
       epics.map((e) => [e.id, e.name, e.description || ""]),
-      seasons.map((s) =>
+      epicRows.map((s) =>
         s.members.map((m) => [
           m.id,
           m.status,
@@ -226,8 +220,8 @@ async function renderEpics(param) {
     ]),
   );
 
-  const allMembers = seasons.flatMap((s) => s.members);
-  const heldN = seasons.filter((s) => s.held.length).length;
+  const allMembers = epicRows.flatMap((s) => s.members);
+  const heldN = epicRows.filter((s) => s.held.length).length;
   const doneN = allMembers.filter((m) => m.status === "done").length;
   wrap.appendChild(
     viewHead(
@@ -236,10 +230,10 @@ async function renderEpics(param) {
       [specsLink, planBtn],
     ),
   );
-  if (seasons.length > 1) wrap.appendChild(seasonTable(seasons));
+  if (epicRows.length > 1) wrap.appendChild(epicTable(epicRows));
 
   const list = el("div", { class: "epic-list" });
-  for (const s of seasons)
+  for (const s of epicRows)
     list.appendChild(renderEpicCard(s, ctx, specByEpic.get(s.epic.id), focusId === s.epic.id));
   wrap.appendChild(list);
 
@@ -267,20 +261,20 @@ async function renderEpics(param) {
   return wrap;
 }
 
-/** Everything one campaign's page and its table row say, computed once. */
-function campaignFacts(epic, members, ctx) {
+/** Everything one epic's page and its table row say, computed once. */
+function epicFacts(epic, members, ctx) {
   const byPhase = pinAcceptanceLast(computePhases(members, ctx.depsById));
   const phases = [...byPhase.keys()].sort((a, b) => a - b);
   const done = members.filter((m) => m.status === "done").length;
   const held = members
-    .filter((m) => OFF_PITCH.has(m.status))
+    .filter((m) => OFF_FLOOR.has(m.status))
     .sort((a, b) => (a.number || 0) - (b.number || 0));
   const heldIds = new Set(held.map((m) => m.id));
   const waits = members.filter(
     (m) => m.status !== "done" && (ctx.depsById.get(m.id) || []).some((d) => heldIds.has(d)),
   );
   const needs = members.filter((m) => NEEDS_SIGN_OFF.has(m.status));
-  // Next fixture: a ready ticket that can actually be claimed, i.e. every ticket
+  // Next up: a ready ticket that can actually be claimed, i.e. every ticket
   // it waits on is done (the server refuses a claim with DEPENDENCY_BLOCKED otherwise).
   const nextUp = members.filter(
     (m) => m.status === "ready" && (ctx.depViewById.get(m.id) || []).every((d) => d.satisfied),
@@ -309,13 +303,13 @@ function ticketList(ts) {
   return ns.length > 1 ? `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}` : ns[0] || "";
 }
 
-/** The table: one line per campaign — its rounds, how far it has got, what holds it. */
-function seasonTable(seasons) {
-  const rows = seasons.map((s) => {
+/** The table: one line per epic — its rounds, how far it has got, what holds it. */
+function epicTable(epicRows) {
+  const rows = epicRows.map((s) => {
     const name = s.epic.name;
     const where = s.held.length
       ? el("span", { class: "ep-where is-red" }, [
-          redCard(16),
+          redFlag(16),
           el("span", {}, [
             "Held at ",
             el(
@@ -330,7 +324,7 @@ function seasonTable(seasons) {
         ])
       : s.needs.length
         ? el("span", { class: "ep-where" }, [
-            ycard(16),
+            yflag(16),
             el("span", {}, [
               el("a", { href: `#/review/${s.needs[0].id}` }, `#${s.needs[0].number}`),
               s.needs[0].status === "in_review"
@@ -396,7 +390,7 @@ function seasonTable(seasons) {
     };
   });
   // A reference table: no block (A-02, A-03); the one shared table part (A-34).
-  return progPage("ep-table", null, "All epics", `${plural(seasons.length, "epic")}`, [
+  return refPage("ep-table", null, "All epics", `${plural(epicRows.length, "epic")}`, [
     dataTable({
       caption: "Every epic: its stages, tickets done and what holds it",
       columns: [
@@ -407,16 +401,16 @@ function seasonTable(seasons) {
       ],
       rows,
       stackOnPhone: true,
-      cls: "ep-season",
+      cls: "ep-all",
     }),
   ]);
 }
 
 /**
- * One campaign: a programme page. The sky block carries its name and how far it
- * has got (a red card when a ticket holds it); then what holds it and the one
- * thing to do about it, the brief, the spec it is played to, the draw (every
- * ticket, round by round, joined by bracket lines), and the next fixture.
+ * One epic: a reference panel. The sky block carries its name and how far it
+ * has got (a red flag when a ticket holds it); then what holds it and the one
+ * thing to do about it, the brief, the spec it is played to, the stages (every
+ * ticket, round by round, joined by bracket lines), and the next up.
  */
 function renderEpicCard(s, ctx, specLink, focused) {
   const { epic, members, byPhase, phases, done, held, waits, needs, nextUp, liveIdx, won } = s;
@@ -427,18 +421,18 @@ function renderEpicCard(s, ctx, specLink, focused) {
     epic.name,
     aux,
     { text: "On the map", href: `#/node/${epic.id}` },
-    // A plain level-2 head: a campaign is a section of the page, not a block the view
+    // A plain level-2 head: an epic is a section of the page, not a block the view
     // leads with (A-03); Held / Needs you ride beside it with their card and word.
     { level: 2 },
   );
   if (held.length)
-    head.appendChild(el("span", { class: "ep-flag" }, [redCard(22), el("span", {}, "Held")]));
+    head.appendChild(el("span", { class: "ep-flag" }, [redFlag(22), el("span", {}, "Held")]));
   else if (needs.length)
-    head.appendChild(el("span", { class: "ep-flag" }, [ycard(22), el("span", {}, "Needs you")]));
+    head.appendChild(el("span", { class: "ep-flag" }, [yflag(22), el("span", {}, "Needs you")]));
   else if (won) head.appendChild(el("span", { class: "ep-flag" }, [glyph("done", 20), "Done"]));
 
   const card = el("article", {
-    class: `card epic-card campaign${held.length ? " is-held" : ""}${focused ? " card-accent" : ""}`,
+    class: `card epic-card${held.length ? " is-held" : ""}${focused ? " card-accent" : ""}`,
     id: `epic-${epic.id}`,
     "aria-labelledby": `epic-h-${epic.id}`,
   });
@@ -496,7 +490,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
         { class: "ep-lede" },
         needs.length
           ? [
-              ycard(16),
+              yflag(16),
               " ",
               el("a", { href: `#/review/${needs[0].id}` }, `#${needs[0].number}`),
               needs[0].status === "in_review"
@@ -507,9 +501,9 @@ function renderEpicCard(s, ctx, specLink, focused) {
             ]
           : won
             ? "Done: every ticket is done, the final stage included."
-            : benchedCampaignLine(members)
+            : notStartedLine(members)
               ? [
-                  benchedCampaignLine(members),
+                  notStartedLine(members),
                   " ",
                   el("a", { href: "#/work?status=draft" }, "Ready them on the Work board"),
                   ` to start stage ${liveIdx + 1}.`,
@@ -553,7 +547,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
             })(),
   ]);
   if (won) {
-    // A won campaign keeps its page short: the draw folds away.
+    // A won epic keeps its page short: the stages folds away.
     card.appendChild(
       el("details", { class: "ep-fold" }, [
         el("summary", {}, `Show the stages (${plural(members.length, "ticket")})`),
@@ -576,8 +570,8 @@ function epicRoundName(byPhase, phases, i) {
 }
 
 /**
- * The draw: one mown lane per round (a column at desktop, stacked on a phone),
- * every ticket a fixture card in its round, ordered so the bracket lines cross
+ * The draw: one concrete lane per round (a column at desktop, stacked on a phone),
+ * every ticket a ticket card in its round, ordered so the bracket lines cross
  * as little as they can. The lines (drawn by drawEpicLines once laid out) join
  * each ticket to what it waits on: solid when met, dashed when not, red dashed
  * out of a held ticket.
@@ -640,17 +634,17 @@ function renderEpicDag(byPhase, phases, ctx) {
         el("span", { class: "dn-top" }, [
           // The one ticket number build, small on a card (A-20, A-21).
           el("span", { class: "dn-num" }, ticketRef(t, { size: "s", link: false })),
-          needs ? ycard(16) : null,
+          needs ? yflag(16) : null,
           statusBadge(t.status, t.landing_state),
         ]),
         el("span", { class: "dn-title" }, t.title),
         el("span", { class: "dn-foot" }, [
           repo
-            ? el("span", { class: "dn-repo" }, [kitShirt(repo, 16), el("span", {}, repo)])
+            ? el("span", { class: "dn-repo" }, [repoCrate(repo, 16), el("span", {}, repo)])
             : null,
           agent
             ? el("span", { class: "dn-agent", title: agentTitle(agent) }, [
-                agentShirt(agent.name, 22, agent.no),
+                clockCard(agent.name, 22, agent.no),
                 el("span", {}, agent.no || agent.name),
               ])
             : null,
@@ -798,4 +792,4 @@ function drawEpicLines(draw) {
   }
 }
 
-export { computePhases, isAcceptanceTicket, redCard, renderEpics, seasonTable };
+export { computePhases, isAcceptanceTicket, redFlag, renderEpics, epicTable };

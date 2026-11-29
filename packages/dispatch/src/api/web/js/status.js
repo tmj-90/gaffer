@@ -67,7 +67,7 @@ function ticketHref(t) {
   return t.status === "in_review" ? `#/review/${t.id}` : `#/ticket/${t.id}`;
 }
 /**
- * A ticket's number, one build everywhere: Big Shoulders in claret ink at `size` "s"
+ * A ticket's number, one build everywhere: Big Shoulders in brand colour ink at `size` "s"
  * (14 px, cards and rows), "m" (20 px) or "l" (26 px, a page head). A link to Review
  * while the ticket is in review, else to the ticket; `link: false` where the number
  * sits inside something that is already the link (a board card's title).
@@ -82,7 +82,7 @@ function ticketRef(t, { size = "m", link = true } = {}) {
 /**
  * A ticket's header, one build for Review and the ticket page: the title first, the
  * meta under it (number, status, then `facts`: strings or nodes), then the `lede`.
- * `mark` (a node: the yellow card, a verdict) rides at the end of the title row.
+ * `mark` (a node: the yellow flag, a verdict) rides at the end of the title row.
  * `level` is the title's heading level (0 for a plain paragraph inside a sheet).
  *   opts: { facts, lede, mark, level = 1, refSize = "m", link = false, cls }
  */

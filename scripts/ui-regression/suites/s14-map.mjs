@@ -1,8 +1,8 @@
-// S14 map scopes. A product ground is made from the Map's New ground; a repo is
-// linked to it from the ground's page and a depends_on connection added to a second
-// ground; a second repo is hidden from the Map, found on #/hidden and unhidden; the
+// S14 map scopes. A product area is made from the Map's New area; a repo is
+// linked to it from the area's page and a depends_on connection added to a second
+// area; a second repo is hidden from the Map, found on #/hidden and unhidden; the
 // repo page's default branch is changed and put back; a ticket scoped only to the
-// ground is refused at Mark ready (the ground's repos are only suggestions) until its
+// area is refused at Mark ready (the area's repos are only suggestions) until its
 // suggested repo is confirmed on the ticket's boundary.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -12,7 +12,7 @@ export default async function s14(t, L) {
   const p = t.page;
   const name = `Task Platform ${L.tag("g")}`;
 
-  // ── New ground from the Map ───────────────────────────────────────────────
+  // ── New area from the Map ───────────────────────────────────────────────
   await t.visit("factory");
   await p.locator('.view button:has-text("New area")').click();
   await p.waitForSelector('input[placeholder="e.g. Trading Platform"]', { timeout: 10000 });
@@ -35,7 +35,7 @@ export default async function s14(t, L) {
   );
   if (!node) return;
 
-  // ── link the sample repo + a depends_on connection, from the ground's page ─
+  // ── link the sample repo + a depends_on connection, from the area's page ─
   const other = (
     await L.api("POST", "/scope/nodes", {
       name: `Billing ${L.tag("g")}`,
@@ -108,7 +108,7 @@ export default async function s14(t, L) {
     ],
     { timeout: 60000 },
   );
-  // Hide and Edit ask in the club's sheet; a native dialog is a regression.
+  // Hide and Edit ask in the factory's sheet; a native dialog is a regression.
   const native = [];
   const onDialog = (d) => {
     native.push(`${d.type()}: ${d.message()}`);
@@ -191,7 +191,7 @@ export default async function s14(t, L) {
     `native dialogs opened: ${native.join(" | ")}`,
   );
 
-  // ── a ticket scoped only to the ground: refused until a repo is confirmed ─
+  // ── a ticket scoped only to the area: refused until a repo is confirmed ─
   const tk = (
     await L.api("POST", "/tickets", {
       title: `Scoped to the ground (${L.tag("s14")})`,

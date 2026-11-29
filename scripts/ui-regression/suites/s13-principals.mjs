@@ -2,7 +2,7 @@
 // S13 principals. Settings → Access mints a full (write) credential and a read-only
 // one, each token shown once. The full principal signs in through ?token= and files
 // a ticket from the Create view, recorded as itself. The read principal signs in, is
-// told who it is, sees the squad and the crest with no editors, sees one read-only
+// told who it is, sees the crew and the badge with no editors, sees one read-only
 // strip with Poll for work and Settings' editors switched off, and a write it sends
 // anyway is refused by the server. A ticket-scoped principal (minted with the Ticket
 // scope field) sees only its ticket on the board and the list, keeps that ticket's
@@ -117,15 +117,15 @@ export default async function s13(t, L) {
       `reader whoami: ${JSON.stringify(who.json).slice(0, 160)}`,
     );
     await L.sleep(1200);
-    const rename = await rp.locator("button.sq-rename").count();
-    const rows = await rp.locator(".sq-table tbody tr").count();
+    const rename = await rp.locator("button.cw-rename").count();
+    const rows = await rp.locator(".cw-table tbody tr").count();
     t.check(
       rename === 0,
       `Crew with a read token: ${rows} agent row(s) shown, no Rename editor`,
       `Crew with a read token offers ${rename} Rename button(s)`,
     );
     await rp
-      .locator(".brand, .club-crest, .brand-name")
+      .locator(".brand, .factory-crest, .brand-name")
       .first()
       .click()
       .catch(() => {});
@@ -133,7 +133,7 @@ export default async function s13(t, L) {
     const editor = await rp.locator('.sheet.open:has-text("Name your factory")').count();
     t.check(
       editor === 0,
-      "the crest with a read token opens no 'Name your factory' editor",
+      "the badge with a read token opens no 'Name your factory' editor",
       "a read token got the factory editor from the badge",
     );
     await rp.goto(`${L.BASE}/#/work`, { waitUntil: "load" });
@@ -152,7 +152,7 @@ export default async function s13(t, L) {
     await rp.goto(`${L.BASE}/#/settings`, { waitUntil: "load" });
     const save = rp.locator('button:has-text("Save changes")').first();
     await save.waitFor({ timeout: 10000 }).catch(() => {});
-    const editors = await rp.locator(".boot-main .setting-row input:enabled").count();
+    const editors = await rp.locator(".ctl-main .setting-row input:enabled").count();
     t.check(
       (await save.isDisabled().catch(() => false)) && editors === 0,
       "Settings with a read token: Save changes and every editor are switched off",

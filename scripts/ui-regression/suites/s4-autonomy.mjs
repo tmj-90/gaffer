@@ -198,7 +198,7 @@ export default async function s4(t, L) {
       `GAFFER_MODE in settings.json: ${L.readSettingsFile().GAFFER_MODE}`,
     );
     await p
-      .locator('.boot-save button:has-text("Discard")')
+      .locator('.ctl-save button:has-text("Discard")')
       .click()
       .catch(() => {});
   } else t.bad("the Standing orders dial has no Autonomous stop");

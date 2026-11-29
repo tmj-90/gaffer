@@ -43,7 +43,7 @@ function mountShell(): void {
       <main id="app" class="app"><p class="loading">Loading…</p></main>
       <nav id="bottomnav" class="bottomnav" hidden></nav>
     </div>`;
-  // Match Day: Running now lives in the Health view (the physio room).
+  // the shift: Running now lives in the Health view (the maintenance board).
   location.hash = "#/health";
 }
 

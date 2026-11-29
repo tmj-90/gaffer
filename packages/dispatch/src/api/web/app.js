@@ -1,9 +1,9 @@
 // Gaffer dashboard — plain ES-module SPA over the Dispatch REST API.
 // No framework, no build step. Every view calls the JSON API via fetch().
 //
-// Presentation: "Match Day". The gaffer is the manager and the factory is the
-// club on match day — a claret club header, a stadium scoreboard, programme
-// pages with kit-colour section blocks, referee's cards for status. The tokens,
+// Presentation: "the shift". The gaffer is the manager and the factory is the
+// factory on the shift — a brand colour factory header, a factory scoreboard, reference panels
+// pages with livery-colour section blocks, status flags for status. The tokens,
 // components and conventions are in css/ (see css/tokens.css) and the shared
 // helpers below (el/field/icon/glyph, viewHead, panelHead, emptyState,
 // skeleton, statCell, charts). Every mark carries data the server gave us.
@@ -13,11 +13,11 @@
 //   js/api.js          API client: token helpers, api()
 //   js/state.js        the few bindings more than one module assigns (appState)
 //   js/dom.js          mount points, el/svgEl/clear, field
-//   js/icons.js        icons, glyphs, kit shirts, agent chips, crest, badges
+//   js/icons.js        icons, glyphs, colours clock cards, agent chips, badge, badges
 //   js/format.js       durations, times, days, money, plurals
-//   js/club.js         the club and its squad (agent names, capability)
+//   js/roster.js         the factory and its crew (agent names, capability)
 //   js/access.js       read-only and scoped access, the locks views draw
-//   js/kit.js          kit colours and contrast
+//   js/livery.js          colours and contrast
 //   js/toast.js        toast and guarded async actions
 //   js/login.js        login gate, logout
 //   js/status.js       status vocabulary and the ticket action sets
@@ -26,27 +26,27 @@
 //   js/sheets.js       the action sheets (confirm, reason, merge, ...)
 //   js/router.js       the view table, hash router, in-page jumps, tab titles
 //   js/freshness.js    the Data as of tracker
-//   js/chrome.js       theme, club header, bottom nav
+//   js/chrome.js       theme, factory header, bottom nav
 //   js/live.js         auto refresh, the live event stream, nav badges
 //   js/palette.js      command palette
-//   js/matchday.js     the home's shared reads and its headline
+//   js/shift.js     the home's shared reads and its headline
 //   js/charts.js       inline SVG chart primitives
 //   js/panels.js       development flow, needs, event vocabulary, feed rows
 //   js/runs.js         Running now: run rows, logs, run detail
 //   js/diff.js         the diff renderer
 //   js/views/          one module per view or view part: overview (the home,
-//                      the factory floor), factory, factory-model, teamsheet,
-//                      programme, fitness, work, board, ticket,
+//                      the factory floor), factory, factory-model, needs-you,
+//                      reference panels, fitness, work, board, ticket,
 //                      ticket-cards, acceptance, repo-panel, create, settings,
-//                      formation, autonomy, autonomy-ladder, health, review,
+//                      shift pattern, autonomy, autonomy-ladder, health, review,
 //                      review-comments, review-packet, map, scope-node, repo,
 //                      epics, plan, spec-build, specs, memory, onboarding,
-//                      squad
+//                      crew
 
 import { learnWhoami } from "./js/access.js";
 import { adoptTokenFromUrl, api, authToken } from "./js/api.js";
 import { buildChrome } from "./js/chrome.js";
-import { squad } from "./js/club.js";
+import { crew } from "./js/roster.js";
 import { clockTime, freshness, paintFreshness } from "./js/freshness.js";
 import { autoRefreshTimer, refreshCurrentView, startLiveStream } from "./js/live.js";
 import { logout, renderLogin } from "./js/login.js";
@@ -119,7 +119,7 @@ async function passGate() {
     if (e && e.code === "UNAUTHORIZED") return false; // api() drew the gate already
     // Slow, failing or unreachable: start anyway (unknown counts as full; the server
     // still refuses a read token's writes), without a second wait for the same answer.
-    squad.whoamiFailed = true;
+    crew.whoamiFailed = true;
   }
   return true;
 }

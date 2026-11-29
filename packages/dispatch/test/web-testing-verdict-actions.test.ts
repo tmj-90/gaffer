@@ -124,8 +124,8 @@ describe("BBT-001 web: recording the tester's verdict from the board", () => {
     document.body.innerHTML = "";
   });
 
-  // Match Day ticket page: PASS used to ask through window.prompt (unthemed, ignores
-  // dark mode). It now asks in the club's reason sheet, like FAIL; the invariant (a
+  // the shift ticket page: PASS used to ask through window.prompt (unthemed, ignores
+  // dark mode). It now asks in the factory's reason sheet, like FAIL; the invariant (a
   // summary is required, and nothing is recorded without one) is unchanged.
   it("an in_testing ticket offers PASS and FAIL actions; PASS records the verdict with a summary", async () => {
     stubFetch(ticket("in_testing"));
@@ -216,12 +216,12 @@ describe("BBT-001 web: recording the tester's verdict from the board", () => {
     await bootDetail();
     const text = document.body.textContent || "";
     expect(text).toContain(`Waived: ${label}`);
-    // The shared callout (needs tone: the yellow card and the mark wash), not an unstyled <p>.
+    // The shared callout (needs tone: the yellow flag and the mark wash), not an unstyled <p>.
     const w = document.querySelector(".tk-waiver")!;
     expect(w.classList.contains("callout")).toBe(true);
     expect(w.classList.contains("callout-needs")).toBe(true);
     expect(w.getAttribute("role")).toBe("note");
-    expect(w.querySelector(".ycard")).not.toBeNull();
+    expect(w.querySelector(".yflag")).not.toBeNull();
     expect(w.querySelector(".callout-title")?.textContent).toBe("Waived:");
     expect(text).toContain("Epic Widgets: accepted with 1 waiver");
   });

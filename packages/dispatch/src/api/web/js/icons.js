@@ -1,4 +1,4 @@
-// Icons and glyphs: the line icons, status glyphs, kit shirts, agent chips, the crest and badges.
+// Icons and glyphs: the line icons, status glyphs, colours clock cards, agent chips, the badge and badges.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { table } from "./lookup.js";
@@ -33,8 +33,7 @@ const ICONS = table({
     '<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><path d="M7.5 7.5l2.5 2.5M14 14l2.5 2.5M16.5 7.5L14 10M10 14l-2.5 2.5"/>',
   send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/>',
   link: '<path d="M9 17H7a5 5 0 0 1 0-10h2M15 7h2a5 5 0 0 1 0 10h-2M8 12h8"/>',
-  squad:
-    '<rect x="6" y="2.5" width="12" height="19" rx="1.5"/><path d="M6 7.5h12M10.5 5h3M9 11.5h6M9 15h6M9 18.5h3"/>',
+  crew: '<rect x="6" y="2.5" width="12" height="19" rx="1.5"/><path d="M6 7.5h12M10.5 5h3M9 11.5h6M9 15h6M9 18.5h3"/>',
   floor: '<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9Z"/><path d="M3.5 7.5 12 12l8.5-4.5M12 12v9"/>',
   memory:
     '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
@@ -159,7 +158,7 @@ function flagSvg(size, cls, fill) {
         d: FLAG_POLE,
         class: "flag-pole",
         fill: "none",
-        stroke: "var(--ycard-edge)",
+        stroke: "var(--flag-edge)",
         "stroke-width": 1.6,
         "stroke-linecap": "round",
       }),
@@ -167,7 +166,7 @@ function flagSvg(size, cls, fill) {
         d: FLAG_PEN,
         class: "flag-pen",
         fill,
-        stroke: "var(--ycard-edge)",
+        stroke: "var(--flag-edge)",
         "stroke-width": 1.2,
         "stroke-linejoin": "round",
       }),
@@ -175,59 +174,59 @@ function flagSvg(size, cls, fill) {
   );
 }
 /** The yellow flag: needs you. Always paired with words on its row. */
-function ycard(size = 14, cls = "") {
-  return flagSvg(size, `ycard ${cls}`.trim(), "var(--yellow)");
+function yflag(size = 14, cls = "") {
+  return flagSvg(size, `yflag ${cls}`.trim(), "var(--yellow)");
 }
 
 // Crate and clock-card drawings. A repo is identified by the PATTERN stencilled on
 // its crate (not a hue), which survives greyscale and forced colours; an agent is
 // its clock card in the factory's colours with its stencil clock number.
-const SHIRT_PATH = "M5 11 H35 V37 H5 Z";
+const CRATE_PATH = "M5 11 H35 V37 H5 Z";
 const CRATE_LID = "M3 5 H37 V11 H3 Z";
-const KIT_PATTERNS = ["stripes", "hoops", "halves", "sash", "quarters"];
+const CRATE_PATTERNS = ["stripes", "hoops", "halves", "sash", "quarters"];
 // Every repo name the server has shown us. Patterns are assigned over the whole
-// roster so no two repos wear the same kit (while there are patterns to go round).
-const kitRoster = new Set();
-let kitAssigned = null;
-function kitHash(name) {
+// roster so no two repos wear the same colours (while there are patterns to go round).
+const crateRoster = new Set();
+let crateAssigned = null;
+function crateHash(name) {
   let h = 0;
   for (const ch of String(name || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return h;
 }
-/** Record repo names so their kits are assigned distinctly. */
-function learnKits(names) {
+/** Record repo names so their themes are assigned distinctly. */
+function learnCrates(names) {
   for (const n of names || []) {
-    if (n && !kitRoster.has(n)) {
-      kitRoster.add(n);
-      kitAssigned = null;
+    if (n && !crateRoster.has(n)) {
+      crateRoster.add(n);
+      crateAssigned = null;
     }
   }
 }
 /**
- * The kit pattern a repo wears. Each repo (in name order) takes its hashed
+ * The colours pattern a repo wears. Each repo (in name order) takes its hashed
  * pattern, or the next one no other repo has taken; adding a repo only moves a
- * later-named repo whose pattern it now takes. Past five repos, kits repeat.
+ * later-named repo whose pattern it now takes. Past five repos, themes repeat.
  */
-function kitPattern(name) {
+function cratePattern(name) {
   const key = String(name || "");
-  if (!kitRoster.has(key)) learnKits([key]);
-  if (!kitAssigned) {
-    kitAssigned = new Map();
+  if (!crateRoster.has(key)) learnCrates([key]);
+  if (!crateAssigned) {
+    crateAssigned = new Map();
     const used = new Set();
-    for (const n of [...kitRoster].sort()) {
-      let i = kitHash(n) % KIT_PATTERNS.length;
-      if (used.size < KIT_PATTERNS.length)
-        while (used.has(KIT_PATTERNS[i])) i = (i + 1) % KIT_PATTERNS.length;
+    for (const n of [...crateRoster].sort()) {
+      let i = crateHash(n) % CRATE_PATTERNS.length;
+      if (used.size < CRATE_PATTERNS.length)
+        while (used.has(CRATE_PATTERNS[i])) i = (i + 1) % CRATE_PATTERNS.length;
       else used.clear();
-      used.add(KIT_PATTERNS[i]);
-      kitAssigned.set(n, KIT_PATTERNS[i]);
+      used.add(CRATE_PATTERNS[i]);
+      crateAssigned.set(n, CRATE_PATTERNS[i]);
     }
   }
-  return kitAssigned.get(key);
+  return crateAssigned.get(key);
 }
-function kitShirt(repoName, size = 18) {
-  const id = "kit" + ++appState.svgUid;
-  const pat = kitPattern(repoName);
+function repoCrate(repoName, size = 18) {
+  const id = "crate" + ++appState.svgUid;
+  const pat = cratePattern(repoName);
   const fill = svgEl("g", { "clip-path": `url(#${id})`, fill: "currentColor" });
   if (pat === "stripes")
     for (let x = 9; x < 34; x += 8)
@@ -247,16 +246,16 @@ function kitShirt(repoName, size = 18) {
       viewBox: "0 0 40 40",
       width: size,
       height: size,
-      class: `kit kit-${pat}`,
+      class: `crate crate-${pat}`,
       "aria-hidden": "true",
       focusable: "false",
     },
     [
-      svgEl("defs", {}, svgEl("clipPath", { id }, svgEl("path", { d: SHIRT_PATH }))),
-      svgEl("path", { d: SHIRT_PATH, fill: "var(--paper)", class: "kit-paper" }),
+      svgEl("defs", {}, svgEl("clipPath", { id }, svgEl("path", { d: CRATE_PATH }))),
+      svgEl("path", { d: CRATE_PATH, fill: "var(--paper)", class: "crate-paper" }),
       fill,
       svgEl("path", {
-        d: SHIRT_PATH,
+        d: CRATE_PATH,
         fill: "none",
         stroke: "currentColor",
         "stroke-width": 2.2,
@@ -272,37 +271,37 @@ function kitShirt(repoName, size = 18) {
     ],
   );
 }
-/** A repo name with its kit, e.g. ▥ billing-api. */
+/** A repo name with its colours, e.g. ▥ billing-api. */
 function repoTag(name, size = 18) {
-  return el("span", { class: "repo" }, [kitShirt(name, size), el("span", {}, name)]);
+  return el("span", { class: "repo" }, [repoCrate(name, size), el("span", {}, name)]);
 }
-/** The squad number an agent wears: the trailing digits of its name (01, 02…). */
-function agentNo(name) {
+/** The crew number an agent wears: the trailing digits of its name (01, 02…). */
+function clockNo(name) {
   const m = String(name || "").match(/(\d+)$/);
   return m ? m[1].slice(-2).padStart(2, "0") : "";
 }
 /**
- * An agent: the club shirt (claret, sky chevron + collar) with its stencil number.
- * `no` is the number it wears (its squad shirt_number, see agentWho); without one
+ * An agent: the factory clock card (brand colour, sky chevron + collar) with its stencil number.
+ * `no` is the number it wears (its crew shirt_number, see agentWho); without one
  * it falls back to the trailing digits of `name` (crew-delivery-02 wears 02).
  */
-function agentShirt(name, size = 24, no) {
+function clockCard(name, size = 24, no) {
   return svgEl(
     "svg",
     {
       viewBox: "0 0 40 40",
       width: size,
       height: size,
-      class: "shirt",
+      class: "clockcard",
       "aria-hidden": "true",
       focusable: "false",
     },
     [
       // The card in the first colour, a header band in the second, the punch slot.
-      svgEl("rect", { x: 8, y: 1.5, width: 24, height: 37, rx: 2, fill: "var(--kit-1)" }),
-      svgEl("rect", { x: 8, y: 1.5, width: 24, height: 9, fill: "var(--kit-2)" }),
-      svgEl("rect", { x: 15, y: 4.5, width: 10, height: 3, rx: 1.5, fill: "var(--shirt-edge)" }),
-      svgEl("path", { d: "M11 14.5 H29", stroke: "var(--kit-2)", "stroke-width": 1.2 }),
+      svgEl("rect", { x: 8, y: 1.5, width: 24, height: 37, rx: 2, fill: "var(--livery-1)" }),
+      svgEl("rect", { x: 8, y: 1.5, width: 24, height: 9, fill: "var(--livery-2)" }),
+      svgEl("rect", { x: 15, y: 4.5, width: 10, height: 3, rx: 1.5, fill: "var(--card-edge)" }),
+      svgEl("path", { d: "M11 14.5 H29", stroke: "var(--livery-2)", "stroke-width": 1.2 }),
       svgEl("rect", {
         x: 8,
         y: 1.5,
@@ -310,25 +309,25 @@ function agentShirt(name, size = 24, no) {
         height: 37,
         rx: 2,
         fill: "none",
-        stroke: "var(--shirt-edge)",
+        stroke: "var(--card-edge)",
         "stroke-width": 1.4,
       }),
       svgEl(
         "text",
-        { x: 20, y: 33, "text-anchor": "middle", class: "shirt-no" },
-        no != null ? String(no) : agentNo(name),
+        { x: 20, y: 33, "text-anchor": "middle", class: "clockcard-no" },
+        no != null ? String(no) : clockNo(name),
       ),
     ],
   );
 }
-/** An agent named on screen: its shirt and its name (`title` adds the number). */
+/** An agent named on screen: its clock card and its name (`title` adds the number). */
 function agentTag(name, size = 22, no, title) {
   return el("span", { class: "agent", title: title || null }, [
-    agentShirt(name, size, no),
+    clockCard(name, size, no),
     el("span", {}, name),
   ]);
 }
-/** The agent with this id as the squad knows it (its shirt and display name). */
+/** The agent with this id as the crew knows it (its clock card and display name). */
 function agentChip(id, fallback, size = 22) {
   const w = agentWho(id, fallback);
   return agentTag(w.name, size, w.no, agentTitle(w));
@@ -338,7 +337,7 @@ function agentChip(id, fallback, size = 22) {
  * It carries the factory's short name (GET /api/club short_name_effective), one to
  * four characters across the plate.
  */
-function crest(cls = "crest", w = 34, h = 40, letters = "G") {
+function badgeMark(cls = "badge-mark", w = 34, h = 40, letters = "G") {
   const t = String(letters || "G").slice(0, 4);
   const fs = [17, 20, 17, 14, 11.5][t.length];
   const rivets = [
@@ -364,13 +363,13 @@ function crest(cls = "crest", w = 34, h = 40, letters = "G") {
         width: 39,
         height: 43,
         rx: 5,
-        fill: "var(--kit-2)",
-        stroke: "var(--crest-edge)",
+        fill: "var(--livery-2)",
+        stroke: "var(--badge-edge)",
         "stroke-width": 2.4,
       }),
-      svgEl("rect", { x: 6, y: 15, width: 32, height: 22, rx: 1.5, fill: "var(--kit-1)" }),
+      svgEl("rect", { x: 6, y: 15, width: 32, height: 22, rx: 1.5, fill: "var(--livery-1)" }),
       ...rivets.map(([cx, cy]) =>
-        svgEl("circle", { cx, cy, r: 1.9, fill: "var(--kit-1)", class: "crest-rivet" }),
+        svgEl("circle", { cx, cy, r: 1.9, fill: "var(--livery-1)", class: "badge-rivet" }),
       ),
       svgEl(
         "text",
@@ -378,7 +377,7 @@ function crest(cls = "crest", w = 34, h = 40, letters = "G") {
           x: 22,
           y: 26 + fs * 0.36,
           "text-anchor": "middle",
-          class: "crest-t",
+          class: "badge-t",
           style: `font-size:${fs}px`,
         },
         t,
@@ -396,15 +395,15 @@ export {
   icon,
   glyph,
   flagSvg,
-  ycard,
-  SHIRT_PATH,
-  learnKits,
-  kitShirt,
+  yflag,
+  CRATE_PATH,
+  learnCrates,
+  repoCrate,
   repoTag,
-  agentNo,
-  agentShirt,
+  clockNo,
+  clockCard,
   agentTag,
   agentChip,
-  crest,
+  badgeMark,
   badge,
 };

@@ -1,22 +1,22 @@
-// The home's reads, shared by the views: the live status sets, ticket details, loadMatchDay and the headline.
+// The home's reads, shared by the views: the live status sets, ticket details, loadShift and the headline.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { api } from "./api.js";
-import { ensureSquad, learnAgents, squad } from "./club.js";
+import { ensureCrew, learnAgents, crew } from "./roster.js";
 import { el, svgEl } from "./dom.js";
 import { plural } from "./format.js";
-import { glyph, learnKits } from "./icons.js";
+import { glyph, learnCrates } from "./icons.js";
 import { routeSignal } from "./router.js";
 
 // ===========================================================================
-//  The home's reads (the factory floor at #/overview): loadMatchDay reads every
+//  The home's reads (the factory floor at #/overview): loadShift reads every
 //  figure the production board, the factory scene, the needs-you rail, the clock
-//  cards and the reference pages draw, once per render. matchHeadline is the board's
+//  cards and the reference pages draw, once per render. shiftHeadline is the board's
 //  sentence. Every mark is a field a server response carried.
 // ===========================================================================
 
 /** The live statuses in lifecycle order, Ready to To merge (the Work tab counts them). */
-const ON_PITCH = new Set([
+const ON_FLOOR = new Set([
   "ready",
   "claimed",
   "in_progress",
@@ -24,16 +24,16 @@ const ON_PITCH = new Set([
   "in_testing",
   "ready_for_merge",
 ]);
-const OFF_PITCH = new Set(["blocked", "paused", "failed"]);
-const ON_BENCH = new Set(["draft", "refining"]);
+const OFF_FLOOR = new Set(["blocked", "paused", "failed"]);
+const STANDING_BY = new Set(["draft", "refining"]);
 /**
- * A campaign whose every unfinished ticket is still a draft (or refining) is not
+ * An epic whose every unfinished ticket is still a draft (or refining) is not
  * being played, it is waiting for someone to ready its tickets: "Nothing is holding
  * it" said the opposite. Answers that sentence, or null when anything is in play.
  */
-function benchedCampaignLine(members) {
+function notStartedLine(members) {
   const left = members.filter((t) => t.status !== "done" && t.status !== "cancelled");
-  if (!left.length || !left.every((t) => ON_BENCH.has(t.status))) return null;
+  if (!left.length || !left.every((t) => STANDING_BY.has(t.status))) return null;
   const drafts = left.filter((t) => t.status === "draft").length;
   return drafts === left.length
     ? `Not started: ${left.length === 1 ? "its ticket is a draft" : `all ${left.length} tickets left are drafts`} nobody has marked ready yet.`
@@ -173,7 +173,7 @@ async function ticketDetails(tickets, signal, include = DETAIL_LINKS) {
   const inc = include.join(",");
   try {
     if (need.length > DETAIL_PAGE / 2) {
-      // Most of the club: page through every ticket instead of naming each one.
+      // Most of the factory: page through every ticket instead of naming each one.
       let offset = 0;
       for (let guard = 0; guard < 1000; guard++) {
         const res = await api(
@@ -235,12 +235,12 @@ async function activeRunDetails(active, signal) {
   return out;
 }
 
-/** How many details the overview may read (the newest first): a big club stays fast. */
+/** How many details the overview may read (the newest first): a big factory stays fast. */
 const OVERVIEW_DETAIL_CAP = 150;
 const TERMINAL = new Set(["done", "cancelled", "failed"]);
 
 /** Everything the Overview draws, read once per render. */
-async function loadMatchDay() {
+async function loadShift() {
   const signal = routeSignal();
   const opt = (p, fb) =>
     api("GET", p, undefined, { signal }).catch((e) => {
@@ -278,7 +278,7 @@ async function loadMatchDay() {
     opt("/api/activity?limit=200", { events: [] }),
     opt("/decisions", { decisions: [] }),
     opt("/scope/nodes", { nodes: [] }),
-    ensureSquad(),
+    ensureCrew(),
   ]);
   const summary = dash.summary || {};
   const claims = (claimsRes && claimsRes.claims) || [];
@@ -328,7 +328,7 @@ async function loadMatchDay() {
     const name = write?.name || t.repos?.[0]?.name || null;
     if (name) repoOf.set(t.id, name);
   }
-  learnKits([...repoOf.values()].sort());
+  learnCrates([...repoOf.values()].sort());
 
   const setting = (k) => {
     const s = (settings?.settings || []).find((x) => x.key === k);
@@ -392,7 +392,7 @@ async function loadMatchDay() {
     autoMerge: (settings?.derived || []).find((x) => x.name === "AUTO_MERGE")?.value ?? undefined,
     decisions: (decs && decs.decisions) || [],
     events: (activity && activity.events) || [],
-    clubName: (squad.club && squad.club.name) || summary.clubName || factoryNode?.name || null,
+    factoryName: (crew.club && crew.club.name) || summary.factoryName || factoryNode?.name || null,
   };
 }
 
@@ -448,7 +448,7 @@ function hlWork(t, fallback = "A ticket") {
  * ■ Webhook delivery for task events #10 is blocked by a failing test." (the number is the muted
  * reference after the title). With nothing parked the first thing waiting leads
  * ("Export to CSV #12 awaits your sign-off."). When nothing needs you, it says what the
- * squad is doing instead.
+ * crew is doing instead.
  *
  * Every number is said once on the production board (A-13), with one exception the
  * owner asked for (backlog 70): how many need you is said in the headline's words and
@@ -457,7 +457,7 @@ function hlWork(t, fallback = "A ticket") {
  * figures, not said again in words. On a phone the count stays and the blocked clauses
  * stop at one, then "and N more" (A-50).
  */
-function matchHeadline(f) {
+function shiftHeadline(f) {
   const items = f.items;
   const kind = (k) => items.filter((i) => i.kind === k);
   const parked = kind("parked");
@@ -467,7 +467,7 @@ function matchHeadline(f) {
   const others = items.filter(
     (i) => !["parked", "review", "decision", "awaiting_merge"].includes(i.kind),
   );
-  const onPitch = f.summary.activeClaims ?? f.claims.length;
+  const onFloor = f.summary.activeClaims ?? f.claims.length;
   const slots = f.slots;
   const sub = [];
   let lead;
@@ -602,7 +602,7 @@ function matchHeadline(f) {
       sub.push(el("a", { href: "#what-i-own" }, plural(others.length, "other call")));
   } else {
     lead = [el("span", { class: "hl-count hl-calm" }, "Nothing needs you.")];
-    // What the squad is on, by the work (the number after it): at most two named. How
+    // What the crew is on, by the work (the number after it): at most two named. How
     // many are working is the Agents working counter's figure, not repeated here.
     const on = f.claims
       .filter((c) => c.ticket_number != null)
@@ -612,7 +612,7 @@ function matchHeadline(f) {
       .map((c) =>
         hlWork({ number: c.ticket_number, title: c.ticket_title || "" }, `#${c.ticket_number}`),
       );
-    const free = slots ? Math.max(0, slots - onPitch) : null;
+    const free = slots ? Math.max(0, slots - onFloor) : null;
     const parts = [
       ...(named.length
         ? [
@@ -651,18 +651,18 @@ function usualDelivered(health) {
 }
 
 export {
-  ON_PITCH,
-  OFF_PITCH,
-  ON_BENCH,
-  benchedCampaignLine,
+  ON_FLOOR,
+  OFF_FLOOR,
+  STANDING_BY,
+  notStartedLine,
   svgS,
   allTickets,
   boardAll,
   DETAIL_FULL,
   ticketDetails,
   TERMINAL,
-  loadMatchDay,
+  loadShift,
   hlWork,
-  matchHeadline,
+  shiftHeadline,
   usualDelivered,
 };

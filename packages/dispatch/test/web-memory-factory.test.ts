@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// DOM test for the Memory view's club-wide read (src/api/web/app.js): with no
+// DOM test for the Memory view's factory-wide read (src/api/web/app.js): with no
 // repo in the address it opens the repo whose lore draft is newest (not simply
 // the first repo), every repo tab with drafts carries its count, the drafts are
 // grouped first under "Awaiting your signature" with only the first Approve as
@@ -71,7 +71,7 @@ function stubFetch(): void {
 
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-describe("web: Memory view, the club-wide read", () => {
+describe("web: Memory view, the factory-wide read", () => {
   beforeEach(() => {
     vi.resetModules();
     loreCalls.length = 0;
@@ -93,7 +93,7 @@ describe("web: Memory view, the club-wide read", () => {
   it("opens the repo with the newest draft and counts drafts on every tab", async () => {
     await import(`${pathToFileURL(APP_JS).href}?t=${Date.now()}`);
     for (let i = 0; i < 4; i++) await tick();
-    // One club-wide drafts read, then the card's read for the chosen repo.
+    // One factory-wide drafts read, then the card's read for the chosen repo.
     expect(loreCalls[0]).toContain("status=draft");
     expect(loreCalls.at(-1)).toContain("repo=web-shop");
     const current = document.querySelector(".mem-repo[aria-current='page']");
@@ -107,7 +107,7 @@ describe("web: Memory view, the club-wide read", () => {
     const cell = document.querySelector(".mem-stats .kpi") as HTMLElement;
     expect(cell.querySelector(".kpi-val")?.textContent).toBe("2");
     expect(cell.textContent).toContain("1 more waiting in other repos");
-    // Two sized figures; the scouting report's date is a line, not a stat (A-33).
+    // Two sized figures; the survey's date is a line, not a stat (A-33).
     const cells = Array.from(document.querySelectorAll(".mem-stats .kpi"));
     expect(cells.map((c) => c.querySelector(".kpi-label")?.textContent)).toEqual([
       "Drafts await you",

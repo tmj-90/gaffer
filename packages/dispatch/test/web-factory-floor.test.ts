@@ -351,10 +351,10 @@ describe("web: the factory floor on the home", () => {
     expect(parcel(3)?.getAttribute("aria-label")).toBe(
       "#3 Wire the invoice totals, in progress, Kev (No. 9) on it",
     );
-    // The robots wear the factory's own colours, through the kit's contrast guards.
+    // The robots wear the factory's own colours, through the colours' contrast guards.
     const css = readFileSync(path.join(WEB, "css/views/factory.css"), "utf8");
-    expect(/\.fx-bot-plate\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/fill:\s*var\(--claret\)/);
-    expect(/\.fx-arm-in\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/stroke:\s*var\(--sky\)/);
+    expect(/\.fx-bot-plate\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/fill:\s*var\(--brand\)/);
+    expect(/\.fx-arm-in\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/stroke:\s*var\(--trim\)/);
 
     vi.resetModules();
     document.body.innerHTML = "";
@@ -783,7 +783,7 @@ function world(
     budget: opts.budget === undefined ? 10 : opts.budget,
     lifetimeBudget: opts.lifetime ?? null,
     health: opts.health || null,
-    clubName: "Northwind Works",
+    factoryName: "Northwind Works",
   };
 }
 const many = (n: number, status: string, from = 1) =>
@@ -1147,7 +1147,7 @@ describe("web: the factory scene, model in, DOM out", () => {
 
   it("the roof sign shows the factory's own name as text", () => {
     const f = world([]);
-    f.clubName = `<b>Evil</b> Works`;
+    f.factoryName = `<b>Evil</b> Works`;
     const { sc } = make(f);
     expect(sc.root.querySelector(".fx-sign-t")?.textContent).toBe("<B>EVIL</B> WORKS");
     expect(sc.root.querySelector(".fx-sign-t b")).toBeNull();

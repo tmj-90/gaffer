@@ -8,13 +8,13 @@ import { button, emptyState, panelHead, viewHead } from "../components.js";
 import { el } from "../dom.js";
 import { fmtRelative, plural } from "../format.js";
 import { badge, glyph, icon, repoTag } from "../icons.js";
-import { TERMINAL, allTickets } from "../matchday.js";
+import { TERMINAL, allTickets } from "../shift.js";
 import { navigate, routeSignal, router } from "../router.js";
 import { statusLabel } from "../status.js";
 import { runAsyncAction, toast } from "../toast.js";
 import { backLink } from "./map.js";
 import { openPlanBuild } from "./plan.js";
-import { progPage } from "./programme.js";
+import { refPage } from "./reference.js";
 import { openSpecBuild } from "./spec-build.js";
 
 // --- Specs (Spec-Driven Development, Phase 3: coverage & traceability) -------
@@ -86,7 +86,7 @@ function clauseState(c) {
 const INTENT_KINDS = new Set(["non-goal", "decision"]);
 
 /**
- * A spec not built yet: a draft, or a frozen spec with no campaign playing it and
+ * A spec not built yet: a draft, or a frozen spec with no epic playing it and
  * no criterion naming any clause (the state between "Freeze spec" and "Plan a
  * build from it"). Its clauses read "not covered yet" everywhere (the squares,
  * the board line, the lede and the list), never as gaps: nothing has failed.
@@ -118,7 +118,7 @@ function specGapCount(coverage, status) {
 }
 
 /**
- * The form guide: one square per clause, in the order written — filled when
+ * The flow panel: one square per clause, in the order written — filled when
  * every criterion is met, outlined with a filled corner when some are, outlined
  * when covered but none is met yet, red when it is a gap, dashed when it has no
  * criterion and is not a gap (a spec not built yet, a non-goal, a decision).
@@ -197,8 +197,8 @@ async function renderSpecList() {
   );
 
   if (specs.length === 0) {
-    // What is on the pitch without a written play: the campaigns and live tickets,
-    // so the empty page still says something true about this club.
+    // What is on the floor without a written play: the epics and live tickets,
+    // so the empty page still says something true about this factory.
     const [nodesRes, ticketsRes] = await Promise.all([
       api("GET", "/scope/nodes", undefined, { signal }).catch(() => ({ nodes: [] })),
       allTickets("", { signal }).catch(() => ({ tickets: [] })),
@@ -229,7 +229,7 @@ async function renderSpecList() {
   }
 
   // Coverage per spec (best-effort: a failed read shows "Coverage unavailable" on
-  // that row, never a broken page) and the campaign names the specs are played in.
+  // that row, never a broken page) and the epic names the specs are played in.
   const [coverages, nodesRes] = await Promise.all([
     Promise.all(
       specs.map((s) =>
@@ -257,14 +257,14 @@ async function renderSpecList() {
         renderSpecCard(spec, {
           coverage: covById.get(spec.id),
           isPrimary: spec.id === newestId,
-          campaign: spec.scope_node_id ? nodeName.get(spec.scope_node_id) : null,
+          epicName: spec.scope_node_id ? nodeName.get(spec.scope_node_id) : null,
         }),
       ),
     );
   wrap.appendChild(
-    el("section", { class: "card prog spec-plays", "aria-labelledby": "spec-plays-h" }, [
+    el("section", { class: "card refp spec-plays", "aria-labelledby": "spec-plays-h" }, [
       (() => {
-        // The view's lead section: a reference block, not claret (nothing here waits
+        // The view's lead section: a reference block, not brand colour (nothing here waits
         // on the viewer, A-02).
         const h = panelHead("The specs", `${plural(specs.length, "spec")}, as written`, null, {
           tone: "reference",
@@ -323,8 +323,8 @@ function specCoverageRollup(coverage) {
   return { total, covered, satisfied, partial: 0, orphans };
 }
 
-/** One spec = one line of the playbook, linking to its clause-by-clause trace. */
-function renderSpecCard(spec, { coverage, isPrimary = false, campaign = null } = {}) {
+/** One spec = one line of the spec list, linking to its clause-by-clause trace. */
+function renderSpecCard(spec, { coverage, isPrimary = false, epicName = null } = {}) {
   const count = specClauseCount(spec);
   const rollup = specCoverageRollup(coverage);
   const clauses = coverage && Array.isArray(coverage.clauses) ? coverage.clauses : [];
@@ -337,7 +337,7 @@ function renderSpecCard(spec, { coverage, isPrimary = false, campaign = null } =
       class: `spec-card${isPrimary ? " spec-card--primary" : ""}${gaps ? " has-gaps" : ""}`,
       href: `#/specs/${encodeURIComponent(spec.id)}`,
       dataset: { specId: spec.id, status: spec.status },
-      "aria-label": `${spec.title}: ${statusLabel}, ${plural(count, "clause")}, ${words}${campaign ? `, built in ${campaign}` : ""}`,
+      "aria-label": `${spec.title}: ${statusLabel}, ${plural(count, "clause")}, ${words}${epicName ? `, built in ${epicName}` : ""}`,
     },
     [
       el("span", { class: "spec-card-lead" }, [
@@ -350,7 +350,7 @@ function renderSpecCard(spec, { coverage, isPrimary = false, campaign = null } =
         el("span", { class: "spec-card-meta" }, [
           el("span", {}, plural(count, "clause")),
           spec.target_repo ? repoTag(spec.target_repo, 16) : null,
-          campaign ? el("span", {}, `Epic: ${campaign}`) : null,
+          epicName ? el("span", {}, `Epic: ${epicName}`) : null,
           spec.updated_at ? el("span", {}, `updated ${fmtRelative(spec.updated_at)}`) : null,
         ]),
       ]),
@@ -400,14 +400,14 @@ async function renderSpecDetail(specId) {
   r.satisfied = r.satisfied || 0;
   const status = cov.status || (spec && spec.status) || "";
   const targetRepo = (spec && spec.target_repo) || cov.target_repo || null;
-  const campaign = cov.scope_node_id
+  const epicNode = cov.scope_node_id
     ? ((nodesRes && nodesRes.nodes) || []).find((n) => n.id === cov.scope_node_id)
     : null;
   const brief = (spec && spec.brief) || cov.brief || null;
 
   // The lede: where the spec stands, from its coverage. A gap is a requirement
   // nothing proves while it is built (clauseIsGap); a spec not built yet (a draft,
-  // or frozen with no campaign and nothing covering it) reads as one calm "not
+  // or frozen with no epic and nothing covering it) reads as one calm "not
   // covered yet" in the squares, the board, the lede and the list, never as red.
   const unbuilt = specUnbuilt(status, clauses, cov.scope_node_id);
   const gapClauses = clauses.filter((c) => clauseIsGap(c, status, unbuilt));
@@ -504,7 +504,7 @@ async function renderSpecDetail(specId) {
       ),
     );
   } else if (status === "frozen" && !cov.scope_node_id && clauses.length) {
-    // A frozen spec with no campaign yet: build one from it, clause provenance and all.
+    // A frozen spec with no epic yet: build one from it, clause provenance and all.
     actions.unshift(
       el(
         "button",
@@ -536,11 +536,11 @@ async function renderSpecDetail(specId) {
       el("p", { class: "spec-meta" }, [
         specStatusMark(status),
         targetRepo ? repoTag(targetRepo, 20) : el("span", {}, "Every repo"),
-        campaign
+        epicNode
           ? el(
               "a",
-              { href: `#/epics/${encodeURIComponent(campaign.id)}` },
-              `Epic: ${campaign.name}`,
+              { href: `#/epics/${encodeURIComponent(epicNode.id)}` },
+              `Epic: ${epicNode.name}`,
             )
           : null,
         el("span", {}, plural(r.total, "clause")),
@@ -649,7 +649,7 @@ async function renderSpecDetail(specId) {
     clauses.map((c, i) => el("li", { id: `clause-${i + 1}` }, renderClauseTrace(c, i + 1, opts))),
   );
   wrap.appendChild(
-    progPage(
+    refPage(
       "spec-clauses",
       null,
       "The clauses",

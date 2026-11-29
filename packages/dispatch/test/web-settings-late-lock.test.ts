@@ -28,7 +28,7 @@ import {
 const WEB = path.resolve(process.cwd(), "src/api/web");
 const APP_JS = pathToFileURL(path.join(WEB, "app.js")).href;
 const AUTONOMY_JS = pathToFileURL(path.join(WEB, "js/views/autonomy.js")).href;
-const CLUB_JS = pathToFileURL(path.join(WEB, "js/club.js")).href;
+const CLUB_JS = pathToFileURL(path.join(WEB, "js/roster.js")).href;
 
 /** A ladder with a stepped-down row (a lift form) and unsigned rows (sign buttons). */
 function stagedLadder(): unknown {
@@ -180,15 +180,15 @@ describe("web: Settings controls mounted after the first render are locked too",
       }),
     );
     // The same module instances the panel imports (vi.resetModules gave fresh ones).
-    const { squad } = await import(CLUB_JS);
+    const { crew } = await import(CLUB_JS);
     const { accessPanel } = await import(AUTONOMY_JS);
-    squad.capability = "full";
+    crew.capability = "full";
     const card = accessPanel({ capability: "full", actor: { type: "system", id: "op" } }, []);
     document.body.appendChild(card);
     (card.querySelector("input[name=principal-name]") as HTMLInputElement).value = "carol";
     (card.querySelector("form.access-form") as HTMLFormElement).requestSubmit();
     // The capability turns out read-only while the request is in flight.
-    squad.capability = "read";
+    crew.capability = "read";
     for (let i = 0; i < 6; i += 1) await tick();
     const revoke = [...card.querySelectorAll(".access-list button")];
     expect(revoke.length).toBeGreaterThan(0);

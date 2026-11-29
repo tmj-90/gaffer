@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 //
-// DOM test for the Health view's physio room (src/api/web/app.js renderHealth):
-//   - the Fitness test reads the squad's slots (claims vs GAFFER_CONCURRENCY), the
-//     wage bill (today vs GAFFER_DAILY_BUDGET_USD) and the delivery line, each
+// DOM test for the Health view's maintenance board (src/api/web/app.js renderHealth):
+//   - the plant check reads the crew's slots (claims vs GAFFER_CONCURRENCY), the
+//     running costs (today vs GAFFER_DAILY_BUDGET_USD) and the delivery line, each
 //     number with its words;
-//   - all-OK collapses to one sentence: "Running well." and no treatment table;
+//   - all-OK collapses to one sentence: "Running well." and no maintenance list;
 //   - something on the table leads the page and is listed as linked clauses.
 
 import path from "node:path";
@@ -113,7 +113,7 @@ describe("web: Health — the physio room", () => {
     ];
     stubFetch({ ticketsByStatus: {}, staleClaims: 0, blocked: 0, openDecisions: 0 });
     await loadApp();
-    const injury = document.querySelector(".health-view a.is-injury") as HTMLElement;
+    const injury = document.querySelector(".health-view a.is-breakdown") as HTMLElement;
     expect(injury?.textContent).toBe("Webhook delivery for task events #4 keeps coming back");
     expect(injury.querySelector(".hl-ref")?.textContent).toBe("#4");
   });
@@ -134,7 +134,7 @@ describe("web: Health — the physio room", () => {
     // One day in the ledger went past $25.
     expect(ftCell("Running costs", "Days over")?.querySelector(".ft-v")?.textContent).toBe("1");
     expect(ftCell("Deliveries", "Rate")?.querySelector(".ft-v")?.textContent).toBe("3");
-    // Says its window, so it never reads against the referee's 30-day rework rate (F-A5).
+    // Says its window, so it never reads against the inspection 30-day rework rate (F-A5).
     expect(ftCell("Deliveries", "Sent back (all time)")?.querySelector(".ft-v")?.textContent).toBe(
       "1",
     );
@@ -186,15 +186,15 @@ describe("web: Health — the physio room", () => {
       ["1 blocked task", "#/work?status=blocked"],
       ["2 changes to review", "#/review"],
     ]);
-    // Referee's marks, not line icons: a red square and a yellow card.
+    // Inspection marks, not line icons: a red square and a yellow flag.
     expect(document.querySelector('.needs-item[data-sev="critical"] .g-blocked')).not.toBeNull();
-    expect(document.querySelector('.needs-item[data-sev="waiting"] .ycard')).not.toBeNull();
+    expect(document.querySelector('.needs-item[data-sev="waiting"] .yflag')).not.toBeNull();
   });
 
   it("counts each ticket once, under its worst complaint, with its tickets as links", async () => {
     // #6 is blocked and also held too long; #9 is only held (in progress for days).
     // The table must not count #6 twice. (#9 was a draft here; a draft that waits is
-    // now a queue, not an injury: see the next test.)
+    // now a queue, not an breakdown: see the next test.)
     tickets = [
       { id: "t6", number: 6, title: "Six", status: "blocked", updated_at: "2026-10-29T09:00:00Z" },
       {
@@ -228,10 +228,10 @@ describe("web: Health — the physio room", () => {
       ["1 blocked task", ["#/ticket/t6"]],
       ["1 held too long", ["#/ticket/t9"]],
     ]);
-    // Held too long is not a yellow card: yellow is "waits on your sign-off" only.
-    expect(document.querySelector('.needs-item[data-sev="held"] .ycard')).toBeNull();
-    // A full squad with work queued is not a yellow card either.
-    expect(ftCell("Crew", "Waiting")?.querySelector(".ycard")).toBeNull();
+    // Held too long is not a yellow flag: yellow is "waits on your sign-off" only.
+    expect(document.querySelector('.needs-item[data-sev="held"] .yflag')).toBeNull();
+    // A full crew with work queued is not a yellow flag either.
+    expect(ftCell("Crew", "Waiting")?.querySelector(".yflag")).toBeNull();
     tickets = [];
   });
 
@@ -271,11 +271,11 @@ describe("web: Health — the physio room", () => {
     const line = document.querySelector(".hx-unmeasured")?.textContent || "";
     expect(line).toMatch(/^Not measured yet: Skill hit-rate/);
     expect(line).toContain("Recall effectiveness");
-    // The duplicates are gone: one cycle-time chart (inside the form guide), no
+    // The duplicates are gone: one cycle-time chart (inside the flow panel), no
     // separate Flow efficiency or Progress by repository pages.
     expect(document.querySelectorAll(".form-guide .fg-chart").length).toBe(1);
-    // Section heads only (a card's own head): the Form guide's level-3 sub-heads are part
-    // of the form guide, not pages of their own.
+    // Section heads only (a card's own head): the flow panel's level-3 sub-heads are part
+    // of the flow panel, not pages of their own.
     const titles = Array.from(document.querySelectorAll(".card > .panel-head .panel-title")).map(
       (h) => h.firstChild?.textContent?.trim(),
     );

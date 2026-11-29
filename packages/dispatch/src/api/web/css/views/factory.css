@@ -1,7 +1,7 @@
 /* The home's factory: the production board, the cutaway scene (inline SVG drawn by
    js/views/factory.js), the needs-you tickets on their rail, the clock cards, the
    shift log and the station list. Colours are tokens only (tokens.css: --fx-*, the
-   station hues --fl-*, the referee's cards). Yellow appears only on what needs a
+   station hues --fl-*, the status flags). Yellow appears only on what needs a
    person; red only on what is blocked or failed. Every motion here is a keyframe
    or transition the model switches on: none of it moves a parcel by itself. */
 
@@ -450,11 +450,11 @@
   .fx-sign-plate {
     fill: var(--fx-line);
   }
-  /* The factory's colours through the kit's guarded role tokens: a club colour too
-     close to a referee's card falls back to the house colour, so a robot or the sign
+  /* The factory's colours through the colours' guarded role tokens: a factory colour too
+     close to a status flag falls back to the house colour, so a robot or the sign
      is never mistaken for a yellow "needs you" flag or a red one. */
   .fx-sign-stripe {
-    fill: var(--claret);
+    fill: var(--brand);
   }
   .fx-sign-t {
     font: 900 56px var(--f-stencil);
@@ -677,7 +677,7 @@
     outline: none;
   }
   /* A ring clear of the box: the thicker box stroke alone was ink on ink in the day
-     kit (--focus is the ink there), and could not be seen. */
+     colours (--focus is the ink there), and could not be seen. */
   .fx-parcel:focus-visible,
   .fx-crate:focus-visible {
     outline: 3px solid var(--focus);
@@ -688,7 +688,7 @@
     stroke: var(--focus);
     stroke-width: 4;
   }
-  /* Hover is not focus: in the night kit --focus is yellow, and yellow is "needs you". */
+  /* Hover is not focus: in the night colours --focus is yellow, and yellow is "needs you". */
   .fx-parcel:hover .fx-box,
   .fx-crate:hover .fx-crate-box {
     stroke-width: 4;
@@ -720,7 +720,7 @@
     stroke-linejoin: round;
   }
   .fx-arm-in {
-    stroke: var(--sky);
+    stroke: var(--trim);
     stroke-width: 6;
     fill: none;
     stroke-linecap: round;
@@ -743,13 +743,13 @@
     opacity: 0;
   }
   .fx-bot-plate {
-    fill: var(--claret);
+    fill: var(--brand);
     stroke: var(--fx-line);
     stroke-width: 3;
   }
   .fx-bot-no {
     font: 800 14px var(--f-stencil);
-    fill: var(--on-claret);
+    fill: var(--on-brand);
   }
   .fx-swing {
     transform-origin: 0 16px;
@@ -1174,8 +1174,8 @@
     place-items: center;
     width: 40px;
     height: 36px;
-    background: var(--claret);
-    color: var(--on-claret);
+    background: var(--brand);
+    color: var(--on-brand);
     border: 2px solid var(--fx-line);
     font: 800 var(--t20) / 1 var(--f-stencil);
   }

@@ -164,7 +164,7 @@ describe("web: the ticket page updates live when a landing completes (explorator
     expect(document.querySelector(".tk-head")?.textContent).not.toContain("Approved");
     expect(buttons()).not.toContain("Merge now");
     expect(buttons()).not.toContain("Mark merged");
-    expect(document.querySelector(".tk-ft")).not.toBeNull(); // the Full time card
+    expect(document.querySelector(".tk-ft")).not.toBeNull(); // the Despatched card
   });
 
   it("an event that does not change the ticket leaves the page as it is", async () => {

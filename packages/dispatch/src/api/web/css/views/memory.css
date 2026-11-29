@@ -1,11 +1,11 @@
-/* Memory — the club history. Lore first (the drafts wait for the gaffer's
-   signature, each with its yellow card), the scouting report (Repo Digest) as a
-   calm document beside it, and the honours board (Feature ledger) as one mown
+/* Memory — the factory history. Lore first (the drafts wait for the gaffer's
+   signature, each with its yellow flag), the survey (Repo Digest) as a
+   calm document beside it, and the product line (Feature ledger) as one mown
    band per stage. Layout only: the blocks, cards and tags are components. */
 
 @layer views {
-  /* The repos as a row of kits; the one being read is marked, and a repo whose
-     lore waits for you carries its yellow card and count. */
+  /* The repos as a row of themes; the one being read is marked, and a repo whose
+     lore waits for you carries its yellow flag and count. */
   .mem-repos {
     display: flex;
     flex-wrap: wrap;
@@ -29,7 +29,7 @@
   }
   .mem-repo[aria-current="page"] {
     border-color: var(--ink);
-    background: var(--sky-wash);
+    background: var(--trim-wash);
     box-shadow: inset 0 -4px 0 var(--ink);
   }
   .mem-repo-n {
@@ -38,7 +38,7 @@
     gap: 4px;
     font: 800 var(--t16) / 1 var(--f-display);
   }
-  /* One repo control per width: the kits on a desk, the dropdown on a phone. */
+  /* One repo control per width: the themes on a desk, the dropdown on a phone. */
   .mem-pick.is-solo {
     display: none;
   }
@@ -124,8 +124,8 @@
     flex: 0 1 320px;
   }
 
-  /* The strip: this repo's numbers on the stadium board (always dark, both
-     kits), big numerals, the drafts that wait for you lit in yellow. */
+  /* The strip: this repo's numbers on the board (always dark, both
+     themes), big numerals, the drafts that wait for you lit in yellow. */
   .view > .kpi-row.mem-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     background: var(--board);
@@ -168,13 +168,13 @@
     outline-color: var(--yellow);
     box-shadow: none;
   }
-  /* The lore block is the board's own black: on the floodlit ground it carries
+  /* The lore block is the board's own black: on the night area it carries
      the board's yellow edge so it never melts into the page. */
   .mem-lore > .panel-head.block-ink {
     border-bottom: 4px solid var(--yellow);
   }
   /* Lore on the left (wide rows with their actions), the report and the
-     honours board stacked on the right. One column on a phone, lore first. */
+     product line stacked on the right. One column on a phone, lore first. */
   .mem-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
@@ -212,7 +212,7 @@
     align-items: center;
   }
 
-  /* Club lore. */
+  /* Factory lore. */
   .lore-filters {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -228,7 +228,7 @@
     margin-top: var(--s4);
     padding-bottom: 6px;
     border-bottom: var(--frame);
-    /* A level-3 head under the Club lore section (A-10, A-15). */
+    /* A level-3 head under the Factory lore section (A-10, A-15). */
     font: 800 var(--t20) / 1 var(--f-display);
     text-transform: uppercase;
   }
@@ -401,7 +401,7 @@
     margin-right: auto;
   }
 
-  /* The scouting report: a calm document on a readable measure. */
+  /* The survey: a calm document on a readable measure. */
   .scout {
     display: grid;
     gap: var(--s4);
@@ -414,7 +414,7 @@
     font: 700 var(--t14) / 1 var(--f-cond);
     text-transform: uppercase;
     letter-spacing: 0.06em;
-    color: var(--claret-ink);
+    color: var(--brand-ink);
   }
   .scout dd {
     margin: 0;
@@ -440,7 +440,7 @@
     border-top: var(--hair);
   }
 
-  /* The honours board: one mown band per stage, the count as a big numeral. */
+  /* The product line: one concrete band per stage, the count as a big numeral. */
   .ledger {
     display: grid;
     border: var(--frame);
@@ -452,14 +452,14 @@
     grid-template-columns: 132px minmax(0, 1fr);
     gap: var(--s3);
     padding: var(--s3) var(--s4) var(--s4);
-    background: var(--lane-a);
+    background: var(--bay-a);
     border-top: var(--hair);
   }
   .ledger-lane:first-child {
     border-top: 0;
   }
   .ledger-lane:nth-child(even) {
-    background: var(--lane-b);
+    background: var(--bay-b);
   }
   .ledger-head {
     display: grid;

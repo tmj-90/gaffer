@@ -98,7 +98,7 @@ describe("web: login gate", () => {
     await boot();
     const gate = document.querySelector(".login-gate");
     expect(gate).not.toBeNull();
-    // The match-ticket gate names the club on its stub and heads the form
+    // The match-ticket gate names the factory on its stub and heads the form
     // "Members’ entrance"; the point is that it says Gaffer, never Dispatch.
     expect(gate!.querySelector("h1")).not.toBeNull();
     expect(gate!.textContent ?? "").toContain("Gaffer");

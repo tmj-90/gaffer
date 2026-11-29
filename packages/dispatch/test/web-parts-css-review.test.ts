@@ -75,7 +75,7 @@ describe("statCell sizes keep proportional figures", () => {
 
 describe("Work board card", () => {
   it("a needs card's status word clears the yellow card pinned at its top right", () => {
-    // The 14px ticketRef made the top row short, so "Paused" rose under the yellow card;
+    // The 14px ticketRef made the top row short, so "Paused" rose under the yellow flag;
     // the tags already kept 14px clear of it, the status beside the number did not.
     const hit = rules("views/work.css").find(
       (r) =>
@@ -87,9 +87,9 @@ describe("Work board card", () => {
 });
 
 describe("the reason sheet's ticket", () => {
-  it("sits on --paper, the ground the kit's claret-ink is made readable on", () => {
-    // kit.js steps --claret-ink to 4.5:1 against --paper; the 14px ticketRef on the
-    // --paper-2 wash read 4.48:1 in dark mode with the demo club's kit (axe, serious).
+  it("sits on --paper, the ground the livery's brand-ink is made readable on", () => {
+    // colours.js steps --brand-ink to 4.5:1 against --paper; the 14px ticketRef on the
+    // --paper-2 wash read 4.48:1 in dark mode with the demo factory's colours (axe, serious).
     const hit = rules("components.css").filter((r) => r.selectors.includes(".rs-ticket"));
     expect(hit.map((r) => r.decls.background).filter(Boolean)).toEqual(["var(--paper)"]);
   });

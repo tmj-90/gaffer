@@ -6,7 +6,7 @@ import { api } from "../api.js";
 import { emptyState, panelHead, statCell, viewHead } from "../components.js";
 import { app, clear, el, field } from "../dom.js";
 import { fmtDay, fmtTime, plural } from "../format.js";
-import { badge, icon, kitShirt, repoTag, ycard } from "../icons.js";
+import { badge, icon, repoCrate, repoTag, yflag } from "../icons.js";
 import {
   carryOpenForms,
   disposeView,
@@ -102,8 +102,8 @@ async function renderMemory(param) {
   memoryState.node = query.get("node") || "";
   const signal = routeSignal();
 
-  // The repos, and every draft across the club in one read: the drafts say which
-  // repo needs the gaffer (its tab carries a yellow card), and which repo to open
+  // The repos, and every draft across the factory in one read: the drafts say which
+  // repo needs the gaffer (its tab carries a yellow flag), and which repo to open
   // when the address names none (the one whose draft is newest).
   const [reposRes, draftsRes] = await Promise.all([
     api("GET", "/repositories", undefined, { signal }),
@@ -139,7 +139,7 @@ async function renderMemory(param) {
       ])
     : [null, null];
 
-  const clubDrafts = allDrafts ? allDrafts.length : null;
+  const factoryDrafts = allDrafts ? allDrafts.length : null;
   // Whether the repo on show already has a digest, so the onboard sheet knows a
   // re-onboard without asking the server again (unknown when memory is off).
   const onboarded =
@@ -150,10 +150,10 @@ async function renderMemory(param) {
       "Factory history",
       [
         plural(repos.length, "repo") + " on the books",
-        clubDrafts == null
+        factoryDrafts == null
           ? null
-          : clubDrafts
-            ? `${plural(clubDrafts, "lore draft")} across the factory ${clubDrafts === 1 ? "awaits" : "await"} your signature`
+          : factoryDrafts
+            ? `${plural(factoryDrafts, "lore draft")} across the factory ${factoryDrafts === 1 ? "awaits" : "await"} your signature`
             : "no lore drafts waiting",
       ]
         .filter(Boolean)
@@ -162,7 +162,7 @@ async function renderMemory(param) {
     ),
   );
 
-  // The squad of repos: one kit per repo, the one being read marked, a yellow
+  // The crew of repos: one colours per repo, the one being read marked, a yellow
   // card on every repo whose lore drafts wait for you.
   if (repos.length > 1) {
     wrap.appendChild(
@@ -180,10 +180,10 @@ async function renderMemory(param) {
               "aria-label": n ? `${r.name}, ${plural(n, "lore draft")} waiting` : null,
             },
             [
-              kitShirt(r.name, 22),
+              repoCrate(r.name, 22),
               el("span", {}, r.name),
               n
-                ? el("span", { class: "mem-repo-n" }, [ycard(14), el("span", {}, String(n))])
+                ? el("span", { class: "mem-repo-n" }, [yflag(14), el("span", {}, String(n))])
                 : null,
             ],
           );
@@ -192,7 +192,7 @@ async function renderMemory(param) {
     );
   }
 
-  // Repo picker for a phone (the kits fold away there) — drives the page.
+  // Repo picker for a phone (the themes fold away there) — drives the page.
   const repoSel = el(
     "select",
     {
@@ -228,7 +228,7 @@ async function renderMemory(param) {
   if (repo) wrap.append(...memoryStats(repo, digestRes, featuresRes, allDrafts, draftsFor));
 
   // Lore first (the drafts are the one thing here that needs you), the report
-  // and the honours board beside it. The lore card mounts into a slot so a
+  // and the product line beside it. The lore card mounts into a slot so a
   // filter change re-fetches ONLY that card, not the whole view.
   const loreSlot = el("div", { class: "lore-slot" });
   const side = el("div", { class: "mem-side" });
@@ -266,9 +266,9 @@ function memorySignature(base, loreRes) {
 }
 
 /**
- * The club's numbers for this repo, on the stadium board: drafts that wait
+ * The factory's numbers for this repo, on the board: drafts that wait
  * for you (lit yellow when any), the honours (features shipped of all), and the
- * date of the scouting report. Every figure is one the responses gave us.
+ * date of the survey. Every figure is one the responses gave us.
  */
 function memoryStats(repo, digestRes, featuresRes, allDrafts, draftsFor) {
   const drafts = allDrafts ? draftsFor(repo) : null;
@@ -277,7 +277,7 @@ function memoryStats(repo, digestRes, featuresRes, allDrafts, draftsFor) {
   const by = (s) => (feats ? feats.filter((f) => f.status === s).length : 0);
   const digest = digestRes && digestRes.available !== false ? digestRes.digest : null;
   const meta = (digest && digest.meta) || {};
-  // Two figures on the board, each a sized statCell (A-33); the scouting report's date
+  // Two figures on the board, each a sized statCell (A-33); the survey's date
   // is a line under them, not a stat: a date is not a number to compare.
   const strip = el(
     "div",
@@ -491,7 +491,7 @@ function provenanceNodes(text) {
 }
 
 /**
- * The scouting report (Repo Digest): the factory's read of a repo, set as a calm
+ * The survey (Repo Digest): the factory's read of a repo, set as a calm
  * document. The overview is the lede; structure, conventions and stack follow as
  * labelled paragraphs; the freshness line and the CLI's caveat close it.
  */
@@ -556,15 +556,15 @@ function renderDigestCard(repo, res, repos = []) {
 }
 
 /**
- * The honours board (Feature ledger): what has shipped, what is building and what
- * waits in the backlog, one mown band per stage, each feature grouped under its
+ * The product line (Feature ledger): what has shipped, what is building and what
+ * waits in the backlog, one concrete band per stage, each feature grouped under its
  * scope node and linked to the ticket its provenance names.
  */
 function renderFeatureLedger(repo, res) {
   const ok = res && res.available !== false;
   const features = ok ? res.features || [] : [];
   const card = el("section", {
-    class: "card mem-page mem-honours",
+    class: "card mem-page mem-products",
     dataset: { section: "features" },
     "aria-label": "Product line",
   });
@@ -702,7 +702,7 @@ function renderLoreList(res, repo, opts = {}) {
           ]
         : null,
       null,
-      // Claret only while drafts wait for the viewer's Approve or Reject (A-02).
+      // Brand colour only while drafts wait for the viewer's Approve or Reject (A-02).
       { tone: draftCount > 0 ? "needs" : null, level: 2 },
     ),
   );
@@ -909,7 +909,7 @@ function renderLoreList(res, repo, opts = {}) {
       },
       [
         el("div", { class: "lore-mark" }, [
-          isDraft || l.flagged ? ycard(26, "lore-card") : null,
+          isDraft || l.flagged ? yflag(26, "lore-card") : null,
           l.kind ? el("span", { class: "lore-kind" }, l.kind) : null,
         ]),
         el("div", { class: "lore-body" }, [

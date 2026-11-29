@@ -1,15 +1,15 @@
-// The programme pages: cup runs, injuries, league table, wage bill, form, full time, fixtures, match report.
+// The reference panels: production runs, breakdowns, output by repo, running costs, clocked in, despatched, order book, shift log.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
 import { table } from "../lookup.js";
 import { agentTitle, agentWho, roLock } from "../access.js";
-import { actorName, agentNames, squad } from "../club.js";
+import { actorName, agentNames, crew } from "../roster.js";
 import { dataTable, emptyState, panelHead } from "../components.js";
 import { el } from "../dom.js";
 import { WEEKDAYS, fmtDay, fmtTime, money, moneyW, parseJsonSafe, pct, plural } from "../format.js";
 import { clockTime } from "../freshness.js";
-import { agentShirt, glyph, repoTag } from "../icons.js";
-import { OFF_PITCH, benchedCampaignLine, svgS } from "../matchday.js";
+import { clockCard, glyph, repoTag } from "../icons.js";
+import { OFF_FLOOR, notStartedLine, svgS } from "../shift.js";
 import { humanizeEvent, renderFeedRow } from "../panels.js";
 import { statusBadge, statusLabel, ticketRef } from "../status.js";
 import { computePhases } from "./epics.js";
@@ -17,16 +17,16 @@ import { openPlanBuild } from "./plan.js";
 import { pausedInfo } from "./review-comments.js";
 import { repoRelative } from "./ticket.js";
 
-// --- The programme pages -----------------------------------------------------
+// --- The reference panels -----------------------------------------------------
 
 /**
- * A programme page: a level-2 head over a 2px ink frame. `tone` (a panelHead tone:
+ * A reference panels: a level-2 head over a 2px ink frame. `tone` (a panelHead tone:
  * "needs" | "reference" | "drawing" | "broken") paints the head as a block; most pages
- * pass null, since a view leads with at most two blocks and claret is only for what
+ * pass null, since a view leads with at most two blocks and brand colour is only for what
  * the viewer must act on (A-02, A-03, A-10).
  */
-function progPage(cls, tone, title, aux, body) {
-  return el("section", { class: `card prog ${cls}`, "aria-label": title }, [
+function refPage(cls, tone, title, aux, body) {
+  return el("section", { class: `card refp ${cls}`, "aria-label": title }, [
     panelHead(title, aux, null, { tone: tone || undefined, level: 2 }),
     ...[].concat(body),
   ]);
@@ -47,10 +47,10 @@ function acceptedChangeNote(ac) {
     .join(" · ");
 }
 
-/** Cup runs: every epic as rounds (dependency depth); the acceptance ticket is the Final. */
-function cupRuns(f) {
+/** production run: every epic as rounds (dependency depth); the acceptance ticket is the Final. */
+function productionRuns(f) {
   if (!f.epics.length) {
-    return progPage("campaigns", null, "Production runs", "epics, by stage", [
+    return refPage("runs", null, "Production runs", "epics, by stage", [
       el("p", { class: "quiet" }, [
         "No production runs yet. ",
         roLock(
@@ -64,14 +64,14 @@ function cupRuns(f) {
       ]),
     ]);
   }
-  return progPage(
-    "campaigns",
+  return refPage(
+    "runs",
     null,
     "Production runs",
     "epics, by stage",
-    // A held campaign leads: it is the one that needs a look.
+    // A held epic leads: it is the one that needs a look.
     f.epics
-      .map((e, i) => ({ e, i, held: e.members.some((t) => OFF_PITCH.has(t.status)) }))
+      .map((e, i) => ({ e, i, held: e.members.some((t) => OFF_FLOOR.has(t.status)) }))
       .sort((a, b) => b.held - a.held || a.i - b.i)
       .map(({ e }) => {
         const deps = new Map(
@@ -83,7 +83,7 @@ function cupRuns(f) {
         const byPhase = computePhases(e.members, deps);
         const phases = [...byPhase.keys()].sort((a, b) => a - b).map((p) => byPhase.get(p));
         const held = e.members
-          .filter((t) => OFF_PITCH.has(t.status))
+          .filter((t) => OFF_FLOOR.has(t.status))
           .sort((a, b) => a.number - b.number);
         const heldIds = new Set(held.map((t) => t.id));
         const waits = e.members
@@ -91,17 +91,17 @@ function cupRuns(f) {
           .sort((a, b) => a.number - b.number);
         const done = e.members.filter((t) => t.status === "done").length;
         return el("article", { class: `cup${held.length ? " is-held" : ""}` }, [
-          el("header", { class: "cup-head" }, [
+          el("header", { class: "run-head" }, [
             el("h3", {}, el("a", { href: `#/epics/${e.node.id}` }, e.node.name)),
             el(
               "p",
-              { class: held.length ? "cup-why is-red" : "cup-why" },
+              { class: held.length ? "run-why is-red" : "run-why" },
               held.length
                 ? [
                     glyph("blocked", 16),
                     `Held at #${held[0].number}${waits.length ? `: ${waits.map((t) => "#" + t.number).join(", ")} wait on it.` : "."}`,
                   ]
-                : `${done} of ${e.members.length} done. ${benchedCampaignLine(e.members) || "Nothing is holding it."}`,
+                : `${done} of ${e.members.length} done. ${notStartedLine(e.members) || "Nothing is holding it."}`,
             ),
           ]),
           el(
@@ -150,7 +150,7 @@ function cupRuns(f) {
 }
 
 /** Why a failed or paused ticket is out: the pause event, or the last failing gate. */
-function injuryWhy(f, t) {
+function breakdownWhy(f, t) {
   const d = f.details.get(t.id);
   if (t.status === "paused") {
     const p = d ? pausedInfo(d.events || []) : {};
@@ -179,26 +179,26 @@ function injuryWhy(f, t) {
   }
   return "Failed its gates.";
 }
-function injuryList(f) {
+function breakdowns(f) {
   const list = f.tickets.filter((t) => t.status === "failed" || t.status === "paused");
-  return progPage(
-    "injuries",
+  return refPage(
+    "breakdowns",
     null,
     "Breakdowns",
     "failed or paused",
     list.length
       ? el(
           "ul",
-          { class: "inj-list" },
+          { class: "bd-list" },
           list.map((t) =>
             el("li", {}, [
-              el("p", { class: "inj-top" }, [
+              el("p", { class: "bd-top" }, [
                 statusBadge(t.status, t.landing_state),
                 el("a", { href: `#/ticket/${t.id}` }, `#${t.number} ${t.title}`),
               ]),
-              el("p", { class: "inj-why" }, injuryWhy(f, t)),
+              el("p", { class: "bd-why" }, breakdownWhy(f, t)),
               f.repoOf.get(t.id)
-                ? el("p", { class: "inj-meta" }, repoTag(f.repoOf.get(t.id), 18))
+                ? el("p", { class: "bd-meta" }, repoTag(f.repoOf.get(t.id), 18))
                 : null,
             ]),
           ),
@@ -207,13 +207,13 @@ function injuryList(f) {
   );
 }
 
-function leagueTable(f) {
+function outputByRepo(f) {
   const spend = new Map(((f.cost && f.cost.by_repo) || []).map((r) => [r.repo, r.total_cost_usd]));
   const rows = (f.summary.repoProgress || [])
     .slice()
     .sort((a, b) => b.pct - a.pct || b.done - a.done);
-  return progPage(
-    "league",
+  return refPage(
+    "output",
     null,
     "Output by repo",
     "repos by share done",
@@ -222,7 +222,7 @@ function leagueTable(f) {
         // is pct() with its count (A-32).
         dataTable({
           caption: "Repos by share of their tickets done",
-          cls: "lt-table",
+          cls: "obr-table",
           stackOnPhone: true,
           columns: [
             { key: "repo", label: "Repo" },
@@ -232,7 +232,7 @@ function leagueTable(f) {
             { key: "spend", label: "Spend", numeric: true, missing: "no spend recorded" },
             { key: "done", label: "Done", numeric: true },
           ],
-          // The rows run in league order; the position needs no column of its own.
+          // The rows run in output order; the position needs no column of its own.
           rows: rows.map((r) => ({
             repo: repoTag(r.repo, 20),
             total: r.total,
@@ -242,7 +242,7 @@ function leagueTable(f) {
               : 0,
             spend: spend.has(r.repo) ? money(spend.get(r.repo)) : null,
             // The count and the share; a bar beside them did not fit the card's column.
-            done: el("span", { class: "lt-done" }, `${r.done} of ${r.total} · ${pct(r.pct)}`),
+            done: el("span", { class: "obr-done" }, `${r.done} of ${r.total} · ${pct(r.pct)}`),
           })),
         })
       : emptyState("No repos with tickets yet.", null, null, null, { inline: true }),
@@ -260,7 +260,7 @@ function wageSvg(f, W) {
   const startKey = daily[0]?.date || todayKey;
   const start = new Date(startKey + "T00:00:00Z");
   const end = new Date(todayKey + "T00:00:00Z");
-  // At most the last 21 days, so a long season stays readable.
+  // At most the last 21 days, so a long epics stays readable.
   for (
     let d = new Date(Math.max(start.getTime(), end.getTime() - 20 * 864e5));
     d <= end;
@@ -282,7 +282,7 @@ function wageSvg(f, W) {
     viewBox: `0 0 ${W} ${H}`,
     width: W,
     height: H,
-    class: "wage-chart",
+    class: "cost-chart",
     role: "img",
     "aria-label": `Daily spend from ${fmtDay(days[0] + "T12:00:00Z", { weekday: false })} to today: ${days
       .map(
@@ -373,9 +373,9 @@ function wageSvg(f, W) {
   });
   return svg;
 }
-function wageBill(f) {
+function runningCosts(f) {
   const h = f.health || {};
-  const host = el("div", { class: "wage-host" });
+  const host = el("div", { class: "cost-host" });
   let lastW = 0;
   const fit = () => {
     const w = Math.floor(host.clientWidth);
@@ -393,8 +393,8 @@ function wageBill(f) {
   const cov =
     h.coverage && typeof h.coverage.coverage_pct === "number" ? h.coverage.coverage_pct : null;
   const est = f.cost && f.cost.estimated_usd > 0 ? f.cost.estimated_usd : 0;
-  const sec = progPage(
-    "wage",
+  const sec = refPage(
+    "costs",
     null,
     "Running costs",
     f.cost && typeof f.cost.total_usd === "number" ? `${money(f.cost.total_usd)} in all` : null,
@@ -402,10 +402,10 @@ function wageBill(f) {
       host,
       el(
         "p",
-        { class: "wage-note" },
+        { class: "cost-note" },
         `Days with no spend recorded show a dash. API-equivalent cost from the usage ledger${cov != null ? ` (${cov}% of calls measured)` : ""}${est ? `; ${money(est)} is a labelled estimate for killed calls` : ""}.`,
       ),
-      el("dl", { class: "wage-facts" }, [
+      el("dl", { class: "cost-facts" }, [
         el("div", {}, [
           el("dt", {}, "Per shipped ticket"),
           el("dd", {}, [
@@ -507,7 +507,7 @@ function clockedIn(f, m) {
     });
   }
   const claimByAgent = new Map(f.claims.map((c) => [c.agent_id, c]));
-  // In shirt order (numbered first), then by name.
+  // In clock card order (numbered first), then by name.
   const agents = f.agents
     .filter((a) => a.agent_type !== "human")
     .map((a) => ({ a, w: agentWho(a.id, a.display_name) }))
@@ -517,7 +517,7 @@ function clockedIn(f, m) {
         x.w.name.localeCompare(y.w.name),
     );
   const onClaim = f.claims.length;
-  const sec = progPage(
+  const sec = refPage(
     "crew",
     null,
     "Clocked in",
@@ -526,7 +526,7 @@ function clockedIn(f, m) {
       ? [
           el(
             "ul",
-            { class: "sq-list clock-list" },
+            { class: "cw-list clock-list" },
             agents.map(({ a, w }) => {
               const claim = claimByAgent.get(a.id);
               const t = claim ? f.byId.get(claim.ticket_id) : null;
@@ -540,20 +540,20 @@ function clockedIn(f, m) {
               const form = (history.get(a.id) || [])
                 .sort((x, y) => x.at.localeCompare(y.at))
                 .slice(-6);
-              return el("li", { class: `sq-row clock${claim ? " is-on" : " is-idle"}` }, [
+              return el("li", { class: `cw-row clock${claim ? " is-on" : " is-idle"}` }, [
                 el(
                   "span",
                   { class: "clock-no tabnum", "aria-hidden": "true" },
                   w.no ? String(Number(w.no)) : String(w.name || "?").slice(0, 1),
                 ),
-                el("div", { class: "sq-body" }, [
-                  el("p", { class: "sq-name", title: agentTitle(w) }, [
+                el("div", { class: "cw-body" }, [
+                  el("p", { class: "cw-name", title: agentTitle(w) }, [
                     w.name,
-                    w.no ? el("span", { class: "sq-no tabnum" }, ` No. ${Number(w.no)}`) : null,
+                    w.no ? el("span", { class: "cw-no tabnum" }, ` No. ${Number(w.no)}`) : null,
                   ]),
                   el(
                     "p",
-                    { class: "sq-now" },
+                    { class: "cw-now" },
                     claim
                       ? [
                           t
@@ -576,8 +576,8 @@ function clockedIn(f, m) {
                       : `Idle. Last seen ${a.last_seen_at ? fmtTime(a.last_seen_at) : "never"}.`,
                   ),
                   form.length
-                    ? el("p", { class: "sq-form" }, [
-                        el("span", { class: "sq-form-l" }, "Record"),
+                    ? el("p", { class: "cw-form" }, [
+                        el("span", { class: "cw-form-l" }, "Record"),
                         el(
                           "span",
                           { class: "form-row" },
@@ -622,7 +622,7 @@ function clockedIn(f, m) {
   return sec;
 }
 
-function fullTime(f) {
+function despatched(f) {
   const done = f.tickets
     .filter((t) => t.status === "done")
     .sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)))
@@ -630,7 +630,7 @@ function fullTime(f) {
   const spend = new Map(
     ((f.cost && f.cost.top_tickets) || []).map((t) => [t.ticket, t.total_cost_usd]),
   );
-  return progPage(
+  return refPage(
     "results",
     null,
     "Despatched",
@@ -641,7 +641,7 @@ function fullTime(f) {
           { class: "res-list" },
           done.map((t) =>
             el("li", {}, [
-              el("span", { class: "res-ft", "aria-hidden": "true" }, "OUT"),
+              el("span", { class: "res-out", "aria-hidden": "true" }, "OUT"),
               el("time", { datetime: t.updated_at }, fmtDay(t.updated_at, { weekday: false })),
               el("a", { href: `#/ticket/${t.id}` }, [
                 ticketRef(t, { size: "s", link: false }),
@@ -660,12 +660,12 @@ function fullTime(f) {
   );
 }
 
-function fixtures(f) {
+function orderBook(f) {
   const ready = f.tickets
     .filter((t) => t.status === "ready")
     .sort((a, b) => (b.priority || 0) - (a.priority || 0) || a.number - b.number);
-  return progPage(
-    "fixtures",
+  return refPage(
+    "orders",
     null,
     "Order book",
     `${ready.length} ready`,
@@ -677,7 +677,7 @@ function fixtures(f) {
             const deps = (f.details.get(t.id)?.dependencies || []).filter(
               (d) => !d.satisfied && d.status !== "done",
             );
-            const red = deps.some((d) => OFF_PITCH.has(d.status));
+            const red = deps.some((d) => OFF_FLOOR.has(d.status));
             return el("li", {}, [
               glyph("ready", 16),
               el("a", { href: `#/ticket/${t.id}` }, [
@@ -700,9 +700,9 @@ function fixtures(f) {
 }
 
 /**
- * The match report: the latest moves as commentary, minute by minute. Each line
+ * The shift log: the latest moves as commentary, minute by minute. Each line
  * is one real event: when (HH:MM), the state it left the ticket in (§6 glyph),
- * who did it (an agent's shirt and name, priya.raman, the runner) and what, with
+ * who did it (an agent's clock card and name, priya.raman, the runner) and what, with
  * the from → to read from the ticket's own event payload when the detail cache
  * has it. Book-keeping (evidence rows, criteria added, repo links) is left off
  * the commentary but kept, every event, in the folded full log beneath.
@@ -777,7 +777,7 @@ function reportLine(f, e) {
       return { st: null, say: humanizeEvent(e.event_type).toLowerCase() };
   }
 }
-function matchReport(f) {
+function shiftLog(f) {
   // A claim writes two events in the same instant (the claim and the move to
   // Claimed): the report says it once, as the move.
   const movedAt = new Set(
@@ -802,7 +802,7 @@ function matchReport(f) {
     const agent =
       e.actor_type === "agent" &&
       e.actor_id &&
-      (squad.byId.has(e.actor_id) || agentNames.has(e.actor_id))
+      (crew.byId.has(e.actor_id) || agentNames.has(e.actor_id))
         ? agentWho(e.actor_id)
         : null;
     const who = actorName(e.actor_type, e.actor_id);
@@ -833,14 +833,14 @@ function matchReport(f) {
         el("span", { class: "mr-what" }, [" ", say]),
       ]),
       el("span", { class: "mr-who", title: agent ? agentTitle(agent) : who }, [
-        agent ? agentShirt(agent.name, 26, agent.no) : null,
+        agent ? clockCard(agent.name, 26, agent.no) : null,
         // A 40-character display name gives way (ellipsis) before the row does.
         el("span", { class: "mr-who-name" }, who),
       ]),
     ]);
   });
   const evs = f.events.slice(0, 30);
-  return progPage(
+  return refPage(
     "report",
     null,
     "Shift log",
@@ -864,13 +864,13 @@ function matchReport(f) {
 }
 
 export {
-  progPage,
-  cupRuns,
-  injuryList,
-  leagueTable,
-  wageBill,
+  refPage,
+  productionRuns,
+  breakdowns,
+  outputByRepo,
+  runningCosts,
   clockedIn,
-  fullTime,
-  fixtures,
-  matchReport,
+  despatched,
+  orderBook,
+  shiftLog,
 };

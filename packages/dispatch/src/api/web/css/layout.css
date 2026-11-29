@@ -1,6 +1,6 @@
 /* ===========================================================================
    Layout — the main column and the page-level grids views compose with. The
-   shell chrome (club header, nav, bottom nav) is in shell.css. Three
+   shell chrome (factory header, nav, bottom nav) is in shell.css. Three
    breakpoints only:
      ≤ 760px  phone (16px gutter, bottom nav, 44px targets)
      761–1180 narrow desktop / tablet (nav collapses into "More" by measurement)
@@ -11,7 +11,7 @@
   /* --- main column ------------------------------------------------------- */
   /* #app is full width; each view is a full-bleed grid whose content track is
      1392px (1440 less the gutters), so a scoreboard can run edge to edge at any
-     width (.bleed) while everything else keeps the programme measure. */
+     width (.bleed) while everything else keeps the reference panels measure. */
   .app {
     flex: 1 0 auto;
     width: 100%;

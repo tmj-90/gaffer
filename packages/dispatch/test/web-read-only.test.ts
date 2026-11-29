@@ -3,8 +3,8 @@
 // A read token (GET /api/whoami capability "read") can look at everything and
 // change nothing: the server refuses every write. So the dashboard does not offer
 // one. One strip under the header says so; Settings' editors and Save, Poll for
-// work, a card's Move and by-hand buttons, a ticket's actions and the Team Sheet's
-// act buttons are switched off with a title that says why (the Squad page already
+// work, a card's Move and by-hand buttons, a ticket's actions and the needs-you rail's
+// act buttons are switched off with a title that says why (the Crew page already
 // hid its editors). A full token sees none of it. Found by the browser suite S13.
 
 import path from "node:path";
@@ -196,7 +196,7 @@ describe("web: a read token sees read-only controls", () => {
       '#app .setting-row input:not([type="search"])',
     );
     expect(editor?.disabled).toBe(true);
-    const find = document.querySelector<HTMLInputElement>(".boot-index input");
+    const find = document.querySelector<HTMLInputElement>(".ctl-index input");
     expect(find?.disabled).toBe(false);
   });
 

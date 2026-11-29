@@ -30,7 +30,7 @@
     animation-timing-function: var(--ease-move);
   }
   .appbar {
-    view-transition-name: club-header;
+    view-transition-name: factory-header;
   }
   .bottomnav {
     view-transition-name: bottom-nav;
@@ -68,11 +68,11 @@
     .btn.ok {
       border-color: ButtonText;
     }
-    .ycard .flag-pen {
+    .yflag .flag-pen {
       fill: Mark;
       stroke: CanvasText;
     }
-    .ycard .flag-pole {
+    .yflag .flag-pole {
       stroke: CanvasText;
     }
     .nav-link.active::after,

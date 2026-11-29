@@ -64,13 +64,13 @@
     font: 400 var(--t16) / 1.5 var(--f-text);
     font-variant-numeric: tabular-nums;
     min-height: 100vh;
-    caret-color: var(--claret);
+    caret-color: var(--brand);
     accent-color: var(--ink);
     overflow-wrap: break-word;
   }
   ::selection {
-    background: var(--sky);
-    color: var(--on-sky);
+    background: var(--trim);
+    color: var(--on-trim);
   }
   a {
     color: inherit;
@@ -109,7 +109,7 @@
     letter-spacing: -0.005em;
   }
   /* Element headings are mixed case (ticket titles live in h2/h3); the caps
-     programme-section look comes from .panel-title / .block-h, never the element. */
+     reference panels-section look comes from .panel-title / .block-h, never the element. */
   h2 {
     font: 800 var(--t26) / 1.05 var(--f-display);
   }

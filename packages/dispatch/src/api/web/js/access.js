@@ -1,9 +1,9 @@
 // Read-only and scoped access: what this token may do, and the locks the views draw for it.
 // Moved verbatim from app.js (the entry); the module map is in app.js.
 
-import { agentNames, squad } from "./club.js";
+import { agentNames, crew } from "./roster.js";
 import { appbar, clear, el } from "./dom.js";
-import { agentNo, icon } from "./icons.js";
+import { clockNo, icon } from "./icons.js";
 
 // --- Read-only access ---------------------------------------------------------
 // A read token (GET /api/whoami capability "read") may look at everything and
@@ -13,19 +13,19 @@ import { agentNo, icon } from "./icons.js";
 // here (the server still refuses), so a slow whoami never greys out a full token.
 const READ_ONLY_TITLE = "Read-only access: this token can look, not change anything.";
 function readOnly() {
-  return squad.capability === "read";
+  return crew.capability === "read";
 }
 /** Take a whoami answer: the capability, and a scoped principal's scope. */
 function learnWhoami(who) {
-  if (who.capability) squad.capability = who.capability;
-  else if (!squad.capability) squad.capability = "full";
-  squad.scope = who.scope && (who.scope.repos || who.scope.tickets) ? who.scope : null;
-  squad.admin = Boolean(who.actor && who.actor.type === "admin");
-  squad.principal = Boolean(who.principal);
+  if (who.capability) crew.capability = who.capability;
+  else if (!crew.capability) crew.capability = "full";
+  crew.scope = who.scope && (who.scope.repos || who.scope.tickets) ? who.scope : null;
+  crew.admin = Boolean(who.actor && who.actor.type === "admin");
+  crew.principal = Boolean(who.principal);
 }
 /** A named principal that is not an admin: repository-level writes are refused. */
 function needsAdmin() {
-  return squad.principal && !squad.admin;
+  return crew.principal && !crew.admin;
 }
 const ADMIN_TITLE =
   "Admin access: repository and settings changes need an admin credential (Settings → Access, Acts as admin).";
@@ -37,11 +37,11 @@ const ADMIN_TITLE =
 // control off with a title naming the scope, and says so in one strip under the
 // header. The ticket controls on a ticket it holds stay live: they are in scope.
 function scoped() {
-  return squad.scope !== null;
+  return crew.scope !== null;
 }
 /** "repos app, svc and tickets #4" — the scope in words. */
 function scopeWords() {
-  const sc = squad.scope || {};
+  const sc = crew.scope || {};
   const parts = [];
   if (sc.repos && sc.repos.length)
     parts.push(
@@ -65,7 +65,7 @@ function scopeRefuses(method, path) {
   if (method === "GET" || method === "HEAD") {
     if (head === "tickets" || head === "claims" || head === "decisions") return false;
     if ((head === "repositories" || head === "agents") && seg.length === 1) return false;
-    // Every repo's grounds in one read: the server filters it to the repos in scope.
+    // Every repo's areas in one read: the server filters it to the repos in scope.
     if (head === "scope" && second === "repos" && seg.length === 2 && /[?&]all=1(&|$)/.test(path))
       return false;
     if (
@@ -78,14 +78,14 @@ function scopeRefuses(method, path) {
     return true;
   }
   if (head === "tickets") {
-    if (["repo-access", "work-repos", "mono-fallback"].includes(third)) return !squad.admin;
+    if (["repo-access", "work-repos", "mono-fallback"].includes(third)) return !crew.admin;
     // Epic and map membership is the operator's (it rewires the epic's other tickets).
     if (third === "scopes" || third === "primary-scope") return true;
     return false;
   }
   if (head === "claims" || head === "decisions") return false;
-  if (head === "repos" && second && second !== "onboard" && squad.admin) {
-    return !(squad.scope.repos || []).some((r) => r.id === second || r.name === second);
+  if (head === "repos" && second && second !== "onboard" && crew.admin) {
+    return !(crew.scope.repos || []).some((r) => r.id === second || r.name === second);
   }
   return true;
 }
@@ -164,23 +164,23 @@ function paintReadOnly() {
   document.body.classList.toggle("is-scoped", scoped());
 }
 /**
- * An agent as the squad knows it: { id, name, no, reg, role }. `name` is the
+ * An agent as the crew knows it: { id, name, no, reg, role }. `name` is the
  * display name (the server's display_name_effective), else `fallback` (the
- * registered label a payload carried); `no` is its shirt number, else the
+ * registered label a payload carried); `no` is its clock card number, else the
  * trailing digits of its registered name (the old index scheme: 01, 02…).
  */
 function agentWho(id, fallback) {
-  const d = id ? squad.byId.get(id) : null;
+  const d = id ? crew.byId.get(id) : null;
   const reg = (d && d.registered_name) || (id && agentNames.get(id)) || fallback || null;
   const name =
     (d && d.display_name_effective) ||
     fallback ||
     reg ||
     (id ? `an agent (${String(id).slice(0, 8)})` : "an agent");
-  const no = d && d.shirt_number != null ? String(d.shirt_number) : agentNo(reg || name);
+  const no = d && d.shirt_number != null ? String(d.shirt_number) : clockNo(reg || name);
   return { id, name, no, reg, role: (d && d.role) || null };
 }
-/** "Kev, No. 9 (crew-delivery-02)": the hover text for a shirt. */
+/** "Kev, No. 9 (crew-delivery-02)": the hover text for a clock card. */
 function agentTitle(w) {
   const num = w.no ? `, No. ${Number(w.no)}` : "";
   return `${w.name}${num}${w.reg && w.reg !== w.name ? ` (${w.reg})` : ""}`;

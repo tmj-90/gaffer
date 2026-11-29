@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 //
-// The club and the squad in the dashboard (src/api/web/app.js): the header crest
-// carries the club's short name and its name from /api/club and, with a full
+// The factory and the crew in the dashboard (src/api/web/app.js): the header badge
+// carries the factory's short name and its name from /api/club and, with a full
 // token, opens "Name your factory", whose Save PATCHes /api/club (a 422 is shown in
-// the form); the tactics board's shirt wears the agent's shirt number and is
-// labelled with its display name; the Squad page renames an agent in place and
-// says who holds a taken number (409); a read token sees the crest and the squad
+// the form); the board's clock card wears the agent's clock card number and is
+// labelled with its display name; the Crew page renames an agent in place and
+// says who holds a taken number (409); a read token sees the badge and the crew
 // but no editor at all.
 
 import path from "node:path";
@@ -111,7 +111,7 @@ function stubFetch(capability: "full" | "read", extra: (url: string) => unknown 
 
 /**
  * Mount the shell at `hash` and wait for the hashchange it fires: the app's own
- * hashchange handler closes an open sheet, so a late event would shut the club
+ * hashchange handler closes an open sheet, so a late event would shut the factory
  * sheet under the test (a flake seen under a loaded suite).
  */
 async function mountShell(hash: string): Promise<void> {
@@ -139,7 +139,7 @@ async function until<T>(fn: () => T | null | undefined | false, n = 60): Promise
 }
 const boot = () => import(`${pathToFileURL(APP_JS).href}?t=${Date.now()}-${Math.random()}`);
 
-describe("web: the club and the squad", () => {
+describe("web: the factory and the crew", () => {
   beforeEach(() => {
     vi.resetModules();
     writes = {};
@@ -150,43 +150,43 @@ describe("web: the club and the squad", () => {
     document.body.innerHTML = "";
   });
 
-  it("the crest shows the club from /api/club, wears its kit, and its editor PATCHes the club", async () => {
+  it("the badge shows the factory from /api/club, wears its colours, and its editor PATCHes it", async () => {
     stubFetch("full");
     await mountShell("#/crew");
     await boot();
-    const btn = await until(() => document.querySelector<HTMLButtonElement>("button.crest-btn"));
+    const btn = await until(() => document.querySelector<HTMLButtonElement>("button.badge-btn"));
     expect(document.querySelector(".brand-name")?.textContent).toBe("Factory FC");
-    expect(btn.querySelector(".crest-t")?.textContent).toBe("FFC");
+    expect(btn.querySelector(".badge-t")?.textContent).toBe("FFC");
     expect(btn.getAttribute("aria-label")).toContain("Name your factory");
-    // The club's kit drives the kit tokens; a dark blue keeps white text on it.
+    // The factory's colours drives the colours tokens; a dark blue keeps white text on it.
     const root = document.documentElement.style;
-    expect(root.getPropertyValue("--claret")).toBe("#1d4ed8");
-    expect(root.getPropertyValue("--sky")).toBe("#ffffff");
-    expect(root.getPropertyValue("--on-claret")).toBe("");
+    expect(root.getPropertyValue("--brand")).toBe("#1d4ed8");
+    expect(root.getPropertyValue("--trim")).toBe("#ffffff");
+    expect(root.getPropertyValue("--on-brand")).toBe("");
 
     btn.click();
     const sheet = await until(() => document.querySelector(".sheet.open"));
     expect(sheet.querySelector("#sheet-title")?.textContent).toBe("Name your factory");
-    const name = sheet.querySelector<HTMLInputElement>("input.club-name-in")!;
-    const short = sheet.querySelector<HTMLInputElement>("input.club-short-in")!;
-    const prim = sheet.querySelectorAll<HTMLInputElement>("input.club-kit-in")[0]!;
+    const name = sheet.querySelector<HTMLInputElement>("input.factory-name-in")!;
+    const short = sheet.querySelector<HTMLInputElement>("input.factory-short-in")!;
+    const prim = sheet.querySelectorAll<HTMLInputElement>("input.factory-kit-in")[0]!;
     expect(name.value).toBe("Factory FC");
     name.value = "Real Factory FC";
     name.dispatchEvent(new Event("input"));
     short.value = "RFC";
     short.dispatchEvent(new Event("input"));
-    // A kit too light for white text: the preview flips the text on it to ink. (A pale
-    // blue: a light yellow would now be the yellow card and keep to shirts and crest.)
+    // A colours too light for white text: the preview flips the text on it to ink. (A pale
+    // blue: a light yellow would now be the yellow flag and keep to clock cards and badge.)
     prim.value = "#e8eefc";
     prim.dispatchEvent(new Event("input"));
-    const preview = sheet.querySelector<HTMLElement>(".club-preview")!;
-    expect(preview.style.getPropertyValue("--claret")).toBe("#e8eefc");
-    expect(preview.style.getPropertyValue("--on-claret")).toBe("var(--counter-ink)");
+    const preview = sheet.querySelector<HTMLElement>(".factory-preview")!;
+    expect(preview.style.getPropertyValue("--brand")).toBe("#e8eefc");
+    expect(preview.style.getPropertyValue("--on-brand")).toBe("var(--counter-ink)");
     expect(preview.querySelector(".cp-name")?.textContent).toBe("Real Factory FC");
-    expect(preview.querySelector(".crest-t")?.textContent).toBe("RFC");
-    expect(sheet.querySelector(".club-note")?.textContent).toMatch(/light colours/i);
+    expect(preview.querySelector(".badge-t")?.textContent).toBe("RFC");
+    expect(sheet.querySelector(".factory-note")?.textContent).toMatch(/light colours/i);
 
-    const form = sheet.querySelector("form.club-form")!;
+    const form = sheet.querySelector("form.factory-form")!;
     // A refusal is shown in the form, and nothing closes.
     writes["PATCH /api/club"] = [
       {
@@ -211,7 +211,7 @@ describe("web: the club and the squad", () => {
     ];
     form.dispatchEvent(new Event("submit", { cancelable: true }));
     const err = await until(() => {
-      const e = sheet.querySelector<HTMLElement>(".club-err");
+      const e = sheet.querySelector<HTMLElement>(".factory-err");
       return e && !e.hidden ? e : null;
     });
     expect(err.textContent).toBe("name must be at most 60 characters");
@@ -221,42 +221,42 @@ describe("web: the club and the squad", () => {
     await until(() => !document.querySelector(".sheet.open"));
     const patches = calls.filter((c) => c.method === "PATCH");
     expect(patches).toHaveLength(2);
-    // Only what the operator touched: the secondary kit is left as it was.
+    // Only what the operator touched: the secondary colours is left as it was.
     expect(patches[1]?.body).toEqual({
       name: "Real Factory FC",
       short_name: "RFC",
       kit_primary: "#e8eefc",
     });
     expect(document.querySelector(".brand-name")?.textContent).toBe("Real Factory FC");
-    expect(document.querySelector(".brand .crest-t")?.textContent).toBe("RFC");
-    expect(root.getPropertyValue("--claret")).toBe("#e8eefc");
-    expect(root.getPropertyValue("--on-claret")).toBe("var(--counter-ink)");
+    expect(document.querySelector(".brand .badge-t")?.textContent).toBe("RFC");
+    expect(root.getPropertyValue("--brand")).toBe("#e8eefc");
+    expect(root.getPropertyValue("--on-brand")).toBe("var(--counter-ink)");
   });
 
-  it("a kit colour too close to a referee's card keeps to shirts and the crest, and the editor says why", async () => {
+  it("a colour too close to a status flag keeps to clock cards and the badge, and the editor says why", async () => {
     stubFetch("full");
     await mountShell("#/crew");
     await boot();
-    const btn = await until(() => document.querySelector<HTMLButtonElement>("button.crest-btn"));
+    const btn = await until(() => document.querySelector<HTMLButtonElement>("button.badge-btn"));
     btn.click();
     const sheet = await until(() => document.querySelector(".sheet.open"));
-    const clash = sheet.querySelector<HTMLElement>(".club-clash")!;
+    const clash = sheet.querySelector<HTMLElement>(".factory-clash")!;
     expect(clash.textContent).toBe("");
-    // The docs club's gold: 4.6 from the yellow card ("needs you").
-    const sec = sheet.querySelectorAll<HTMLInputElement>("input.club-kit-in")[1]!;
+    // The docs factory's gold: 4.6 from the yellow flag ("needs you").
+    const sec = sheet.querySelectorAll<HTMLInputElement>("input.factory-kit-in")[1]!;
     sec.value = "#f2c14e";
     sec.dispatchEvent(new Event("input"));
-    const preview = sheet.querySelector<HTMLElement>(".club-preview")!;
-    // The crest and shirts wear the gold; the header hoop and sky blocks keep the house sky.
-    expect(preview.style.getPropertyValue("--kit-2")).toBe("#f2c14e");
-    expect(preview.style.getPropertyValue("--sky")).not.toBe("#f2c14e");
-    expect(preview.style.getPropertyValue("--sky-block")).not.toContain("#f2c14e");
+    const preview = sheet.querySelector<HTMLElement>(".factory-preview")!;
+    // The badge and clock cards wear the gold; the header stripe and sky blocks keep the house sky.
+    expect(preview.style.getPropertyValue("--livery-2")).toBe("#f2c14e");
+    expect(preview.style.getPropertyValue("--trim")).not.toBe("#f2c14e");
+    expect(preview.style.getPropertyValue("--trim-block")).not.toContain("#f2c14e");
     expect(clash.textContent).toMatch(/second colour is close to the yellow flag/);
     expect(clash.textContent).toMatch(/house second colour/);
     // A safe colour clears the line again.
     sec.value = "#ffffff";
     sec.dispatchEvent(new Event("input"));
-    expect(preview.style.getPropertyValue("--sky")).toBe("#ffffff");
+    expect(preview.style.getPropertyValue("--trim")).toBe("#ffffff");
     expect(clash.textContent).toBe("");
   });
 
@@ -292,7 +292,7 @@ describe("web: the club and the squad", () => {
     await mountShell("#/overview");
     await boot();
     const arm = await until(() => document.querySelector(".fx-arm.is-working"));
-    // The squad says No. 9 "Kev", not the index scheme's 02 from crew-delivery-02.
+    // The crew says No. 9 "Kev", not the index scheme's 02 from crew-delivery-02.
     expect(arm.querySelector(".fx-bot-no")?.textContent).toBe("9");
     expect(arm.querySelector("title")?.textContent).toBe("Kev (No. 9) on #12 Invoice totals");
     // Its parcel says who is on it.
@@ -300,7 +300,7 @@ describe("web: the club and the squad", () => {
       "Kev (No. 9) on it",
     );
     // Clocked in names the agent the same way.
-    const sq = document.querySelector("#clocked-in .sq-name");
+    const sq = document.querySelector("#clocked-in .cw-name");
     expect(sq?.textContent).toContain("Kev");
   });
 
@@ -308,7 +308,7 @@ describe("web: the club and the squad", () => {
     stubFetch("full");
     await mountShell("#/squad");
     await boot();
-    await until(() => document.querySelectorAll(".sq-table tbody tr").length === 2 || null);
+    await until(() => document.querySelectorAll(".cw-table tbody tr").length === 2 || null);
     expect(document.getElementById("app")?.dataset.view).toBe("crew");
     expect(document.querySelector(".view h1")?.textContent).toBe("Crew");
     expect(document.title).toContain("Crew");
@@ -319,30 +319,30 @@ describe("web: the club and the squad", () => {
     await mountShell("#/crew");
     await boot();
     const rows = await until(() => {
-      const r = document.querySelectorAll(".sq-table tbody tr");
+      const r = document.querySelectorAll(".cw-table tbody tr");
       return r.length === 2 ? r : null;
     });
     const row = rows[0] as HTMLElement;
     expect(row.dataset.id).toBe("ag-1");
     // A default name is a placeholder until renamed.
-    const dn = row.querySelector(".sq-dn")!;
+    const dn = row.querySelector(".cw-dn")!;
     expect(dn.classList.contains("is-default")).toBe(true);
     expect(dn.textContent).toContain("Delivery 1");
     expect(row.querySelector(".c-reg")?.textContent).toBe("crew-delivery-01");
-    expect(rows[1]!.querySelector(".sq-num")?.textContent).toBe("9");
+    expect(rows[1]!.querySelector(".cw-num")?.textContent).toBe("9");
 
-    row.querySelector<HTMLButtonElement>("button.sq-rename")!.click();
-    const nameIn = row.querySelector<HTMLInputElement>("input.sq-name-in")!;
-    const noIn = row.querySelector<HTMLInputElement>("input.sq-no-in")!;
+    row.querySelector<HTMLButtonElement>("button.cw-rename")!.click();
+    const nameIn = row.querySelector<HTMLInputElement>("input.cw-name-in")!;
+    const noIn = row.querySelector<HTMLInputElement>("input.cw-no-in")!;
     expect(nameIn.value).toBe("");
     expect(nameIn.placeholder).toBe("Delivery 1");
     expect(nameIn.maxLength).toBe(40);
 
     // Out of range never leaves the page.
     noIn.value = "120";
-    row.querySelector<HTMLButtonElement>("button.sq-save")!.click();
+    row.querySelector<HTMLButtonElement>("button.cw-save")!.click();
     await tick();
-    expect(row.querySelector(".sq-err")?.textContent).toMatch(/1 to 99/);
+    expect(row.querySelector(".cw-err")?.textContent).toMatch(/1 to 99/);
     expect(calls.filter((c) => c.method === "PATCH")).toHaveLength(0);
 
     // 9 is Kev's: the 409 names him, in the row.
@@ -371,16 +371,16 @@ describe("web: the club and the squad", () => {
     ];
     nameIn.value = "Alan";
     noIn.value = "9";
-    row.querySelector<HTMLButtonElement>("button.sq-save")!.click();
+    row.querySelector<HTMLButtonElement>("button.cw-save")!.click();
     const err = await until(() => {
-      const e = row.querySelector<HTMLElement>(".sq-err");
+      const e = row.querySelector<HTMLElement>(".cw-err");
       return e && !e.hidden && /taken/.test(e.textContent || "") ? e : null;
     });
     expect(err.textContent).toBe("That number is taken by Kev.");
     expect(noIn.getAttribute("aria-invalid")).toBe("true");
 
     noIn.value = "7";
-    row.querySelector<HTMLButtonElement>("button.sq-save")!.click();
+    row.querySelector<HTMLButtonElement>("button.cw-save")!.click();
     await until(() => !row.classList.contains("is-editing"));
     const patches = calls.filter((c) => c.method === "PATCH");
     expect(patches.map((p) => new URL(p.url, "http://x").pathname)).toEqual([
@@ -388,25 +388,25 @@ describe("web: the club and the squad", () => {
       "/api/squad/agents/ag-1",
     ]);
     expect(patches[1]?.body).toEqual({ display_name: "Alan", shirt_number: 7 });
-    expect(row.querySelector(".sq-dn")?.textContent).toBe("Alan");
-    expect(row.querySelector(".sq-num")?.textContent).toBe("7");
-    expect(row.querySelector(".shirt-no")?.textContent).toBe("7");
+    expect(row.querySelector(".cw-dn")?.textContent).toBe("Alan");
+    expect(row.querySelector(".cw-num")?.textContent).toBe("7");
+    expect(row.querySelector(".clockcard-no")?.textContent).toBe("7");
   });
 
-  it("a read token sees the crest and the squad, but no editor anywhere", async () => {
+  it("a read token sees the badge and the crew, but no editor anywhere", async () => {
     stubFetch("read");
     await mountShell("#/crew");
     await boot();
-    await until(() => document.querySelectorAll(".sq-table tbody tr").length === 2);
+    await until(() => document.querySelectorAll(".cw-table tbody tr").length === 2);
     await until(() => document.querySelector(".brand-name")?.textContent === "Factory FC");
-    expect(document.querySelector(".brand .crest-t")?.textContent).toBe("FFC");
-    expect(document.querySelector("button.crest-btn")).toBeNull();
-    expect(document.querySelector(".crest-btn.is-static")).not.toBeNull();
-    expect(document.querySelector(".sq-rename")).toBeNull();
-    expect(document.querySelector(".sq-club-btn")).toBeNull();
-    expect(document.querySelector(".sq-readonly")?.textContent).toMatch(/read token/);
+    expect(document.querySelector(".brand .badge-t")?.textContent).toBe("FFC");
+    expect(document.querySelector("button.badge-btn")).toBeNull();
+    expect(document.querySelector(".badge-btn.is-static")).not.toBeNull();
+    expect(document.querySelector(".cw-rename")).toBeNull();
+    expect(document.querySelector(".cw-factory-btn")).toBeNull();
+    expect(document.querySelector(".cw-readonly")?.textContent).toMatch(/read token/);
     // Clicking the badge opens nothing; no write is ever attempted.
-    (document.querySelector(".crest-btn") as HTMLElement).click();
+    (document.querySelector(".badge-btn") as HTMLElement).click();
     await tick();
     expect(document.querySelector(".sheet.open")).toBeNull();
     expect(calls.filter((c) => c.method !== "GET")).toHaveLength(0);

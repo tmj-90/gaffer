@@ -171,15 +171,15 @@ describe("web: Specs view", () => {
     mountShell("#/specs");
     await boot();
 
-    // Match Day: the KPI tile row (TOTAL SPECS / COVERAGE / GAPS / LAST UPDATED) is
+    // the shift: the KPI tile row (TOTAL SPECS / COVERAGE / GAPS / LAST UPDATED) is
     // gone. It repeated the head's counts in tracked-caps eyebrows (TOKENS §2) and
     // its COVERAGE was a client-side mean the server never gave.
     expect(document.querySelector(".spec-stats")).toBeNull();
     expect(document.querySelector(".view-specs .kpi")).toBeNull();
 
-    // Match Day: the scanner-frame thumbnail (an icon tile, BRIEF §5) and the status
+    // the shift: the scanner-frame thumbnail (an icon tile, BRIEF §5) and the status
     // dot are gone. Each row now leads with the status mark + word and carries a
-    // form guide: one square per clause, in order, coloured by its coverage state,
+    // flow panel: one square per clause, in order, coloured by its coverage state,
     // beside the sentence that states the same counts.
     const card = document.querySelector(".spec-card[data-spec-id='spec-1']")!;
     expect(card.querySelector(".spec-card-status")?.textContent).toContain("Frozen");
@@ -261,7 +261,7 @@ describe("web: Specs view", () => {
     mountShell("#/specs/spec-1");
     await boot();
     // The lede states covered / satisfied / gaps once; the KPI tiles that repeated
-    // it are gone. The action says "campaign", as the page's meta line does.
+    // it are gone. The action says "epic", as the page's meta line does.
     expect(document.querySelector(".spec-rollup")).toBeNull();
     expect(document.querySelector(".spec-lede")?.textContent || "").toContain(
       "2 of its 3 clauses are covered by acceptance criteria, 1 already satisfied.",
@@ -364,7 +364,7 @@ describe("web: Specs view", () => {
   });
 
   it("reads a frozen spec not built yet as 'not covered yet' everywhere, never as gaps", async () => {
-    // Frozen, no campaign, nothing covering it: between "Freeze spec" and "Plan a
+    // Frozen, no epic, nothing covering it: between "Freeze spec" and "Plan a
     // build from it". The squares, the board line, the lede and the list agree.
     const fresh = JSON.parse(JSON.stringify(COVERAGE));
     fresh.coverage.scope_node_id = null;

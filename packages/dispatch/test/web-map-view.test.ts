@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 //
-// DOM test for the Map (src/api/web/app.js renderFactory): the scouting map's live
-// overlay. Each ground shows the repos that play there and its live tickets as
+// DOM test for the Map (src/api/web/app.js renderFactory): the site plan's live
+// overlay. Each area shows the repos that play there and its live tickets as
 // counters, read from the board (repos per ticket), each repo's scope links and,
-// for tickets linked to a ground directly (campaign members), the ticket detail.
+// for tickets linked to an area directly (epic members), the ticket detail.
 // Below it, "Who plays where" tallies each mapped repo and "Free agents" lists the
 // unmapped repos with the onboarding entry.
 
@@ -77,7 +77,7 @@ function stubFetch(unmapped: unknown[]): void {
         if (url.includes("/scope/repos")) return json({ scopes: [] });
         if (url.includes("/repositories")) return json({ repositories: REPOS });
         if (url.includes("/api/board")) return json(BOARD);
-        // #4 has no repo but belongs to the campaign directly.
+        // #4 has no repo but belongs to the epic directly.
         const m = url.match(/\/tickets\/(t\d)$/);
         if (m)
           return json({
@@ -109,7 +109,7 @@ async function loadApp(): Promise<void> {
   for (let i = 0; i < 8; i++) await tick();
 }
 
-/** The desktop graph's card for a ground. */
+/** The desktop graph's card for an area. */
 function ground(name: string): Element | undefined {
   return Array.from(document.querySelectorAll(".graph .scope-gnode")).find(
     (n) => n.querySelector(".sg-name")?.textContent === name,
@@ -131,16 +131,16 @@ describe("web: Map view (the scouting map)", () => {
     await loadApp();
     const pay = ground("Payments");
     expect(pay).toBeDefined();
-    // billing-api plays at Payments: its kit is on the card.
+    // billing-api plays at Payments: its colours is on the card.
     expect(pay!.querySelector(".sg-repos")?.textContent).toContain("billing-api");
     // Live: #3 blocked first, then #2 in progress; the draft and the done ticket are not shown.
     const nums = Array.from(pay!.querySelectorAll(".mag .mag-n")).map((n) => n.textContent);
     expect(nums).toEqual(["3", "2"]);
     expect(pay!.querySelector(".mag.is-red .mag-red")).not.toBeNull();
     expect(pay!.querySelector(".sg-words")?.textContent).toBe("1 blocked · 1 on the floor");
-    // The ground's name links to its page. Each counter is its own link to the
+    // The area's name links to its page. Each counter is its own link to the
     // ticket (siblings, never nested), with a label that says what it is: the
-    // review asked for this, as the tactics board's counters on the Overview are
+    // review asked for this, as the board's counters on the Overview are
     // links, and a title= alone left touch and keyboard users at a dead end.
     expect(pay!.querySelector("a.sg-name")?.getAttribute("href")).toBe("#/node/n-pay");
     const mags = Array.from(pay!.querySelectorAll("a.mag"));
@@ -156,16 +156,16 @@ describe("web: Map view (the scouting map)", () => {
     const mag = epic!.querySelector(".mag");
     expect(mag?.textContent).toBe("4");
     expect(mag?.classList.contains("is-yellow")).toBe(true);
-    expect(mag?.querySelector(".ycard")).not.toBeNull();
+    expect(mag?.querySelector(".yflag")).not.toBeNull();
     // A change waiting on you opens in Review.
     expect(mag?.getAttribute("href")).toBe("#/review/t4");
     // Each ticket is counted once, so the words add up to the counters: the review
     // ticket is "to review", not also "in play" (it used to read "1 in play · 1 to
     // review" for one counter).
     expect(epic!.querySelector(".sg-words")?.textContent).toBe("1 to review");
-    // The club holds everything live (3 tickets), without counters, and its words add up.
+    // The factory holds everything live (3 tickets), without counters, and its words add up.
     const club = ground("Fernhill");
-    expect(club!.querySelector(".sg-club b")?.textContent).toBe("3");
+    expect(club!.querySelector(".sg-factory b")?.textContent).toBe("3");
     expect(club!.querySelectorAll(".mag").length).toBe(0);
     expect(club!.querySelector(".sg-words")?.textContent).toBe(
       "1 blocked · 1 to review · 1 on the floor",
@@ -188,7 +188,7 @@ describe("web: Map view (the scouting map)", () => {
     expect(reg!.querySelector("table.data-table caption")).not.toBeNull();
     const numCells = Array.from(row!.querySelectorAll("td.dt-num")).map((n) => n.textContent);
     expect(numCells).toEqual(["1", "0", "1"]);
-    // The unmapped repo is a free agent, not in the register.
+    // The unmapped repo is an unplaced repo, not in the register.
     expect(reg!.querySelector('[data-repo-id="r-free"]')).toBeNull();
     const free = document.querySelector("[data-section='unmapped']");
     expect(free!.querySelector('[data-repo-id="r-free"]')).not.toBeNull();
@@ -255,7 +255,7 @@ describe("web: Map view (the scouting map)", () => {
     const input = document.querySelector('input[aria-label="Search the Map"]') as HTMLInputElement;
     input.value = "billing";
     input.dispatchEvent(new Event("input"));
-    // Payments matches by the repo that plays there; the campaign does not.
+    // Payments matches by the repo that plays there; the epic does not.
     expect(ground("Payments")!.classList.contains("is-dim")).toBe(false);
     expect(ground("Repeat orders")!.classList.contains("is-dim")).toBe(true);
     const free = document.querySelector('[data-section="unmapped"] tr.repo-row') as HTMLElement;
@@ -272,7 +272,7 @@ describe("web: Map view (the scouting map)", () => {
   });
 
   it("counts a ground's own page from the same source as its card on the Map", async () => {
-    // The campaign holds #4 only through the ticket's own scope link (no repo plays
+    // The epic holds #4 only through the ticket's own scope link (no repo plays
     // there). Its page used to read /tickets?repo= for its repos, found none, and
     // showed zeros while its card showed #4 to review.
     stubFetch([]);
@@ -300,7 +300,7 @@ describe("web: Map view (the scouting map)", () => {
       (k) =>
         `${k.querySelector(".kpi-label")?.textContent} ${k.querySelector(".kpi-val")?.textContent}`,
     );
-    // live 3 = #3 blocked + #4 to review + #2 in play; #5 done; #1 on the bench.
+    // live 3 = #3 blocked + #4 to review + #2 in play; #5 done; #1 standing by.
     expect(vals).toEqual([
       "Live 3",
       "Blocked 1",

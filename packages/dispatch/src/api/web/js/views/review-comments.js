@@ -4,12 +4,12 @@
 import { table } from "../lookup.js";
 import { agentWho, readOnly, roLock } from "../access.js";
 import { api } from "../api.js";
-import { agentNames, squad } from "../club.js";
+import { agentNames, crew } from "../roster.js";
 import { safeHttpUrl, splitDiffFiles } from "../diff.js";
 import { el } from "../dom.js";
 import { fmtTime, money, plural } from "../format.js";
 import { clockTime } from "../freshness.js";
-import { agentChip, badge, ycard } from "../icons.js";
+import { agentChip, badge, yflag } from "../icons.js";
 import { appState } from "../state.js";
 import { verdictMark } from "../status.js";
 import { toast } from "../toast.js";
@@ -37,12 +37,12 @@ const ANCHOR_TAGS = table({
 });
 
 /**
- * Who someone is, the one way: a known agent wears its shirt (agentChip), anyone else is
+ * Who someone is, the one way: a known agent wears its clock card (agentChip), anyone else is
  * their name as text (A-26). `fallback` names an id nobody registered.
  */
 function whoChip(id, fallback) {
   const raw = id == null ? "" : String(id);
-  if (raw && (squad.byId.has(raw) || agentNames.has(raw))) return agentChip(raw, null, 20);
+  if (raw && (crew.byId.has(raw) || agentNames.has(raw))) return agentChip(raw, null, 20);
   return el("span", { class: "who-name" }, fallback || raw || "someone");
 }
 
@@ -84,7 +84,7 @@ function reviewCommentItem(c, { attempt = 0, onAct } = {}) {
         // Must fix is something the reviewer sends back: the needs treatment (the yellow
         // card and the mark wash); Consider is a plain note.
         c.severity === "must_fix"
-          ? el("span", { class: "badge needs rc-sev rc-sev-must" }, [ycard(12), "Must fix"])
+          ? el("span", { class: "badge needs rc-sev rc-sev-must" }, [yflag(12), "Must fix"])
           : badge("Consider", "no-dot rc-sev"),
         " ",
         el("code", { class: "mono rc-id" }, c.short_id || String(c.id).slice(0, 8)),
@@ -420,7 +420,7 @@ function reviewEvidenceList(evidence, acList, { repos, asks, onRawOpen } = {}) {
       // inferred from an absence, and no "trusted" label is fabricated. `created_by`
       // renders through el() as a text node, so it can never inject markup.
       const raw = ev.created_by ? String(ev.created_by) : "—";
-      // A known agent wears its shirt (agentChip); the runner and people are words.
+      // A known agent wears its clock card (agentChip); the runner and people are words.
       const who = whoChip(raw, raw === "system" ? "the runner" : raw);
       const provBadge =
         ev.recorded_by_agent === true ? badge("agent-reported", "no-dot prov-agent") : null;
@@ -553,7 +553,7 @@ function isModalOpen() {
 /** Who delivered a ticket: the agent on its latest claim ({ id, name, no } or null). */
 function deliveredBy(events) {
   const c = (events || []).filter((e) => e.event_type === "claim.created" && e.actor_id).pop();
-  if (!c || !(squad.byId.has(c.actor_id) || agentNames.has(c.actor_id))) return null;
+  if (!c || !(crew.byId.has(c.actor_id) || agentNames.has(c.actor_id))) return null;
   return agentWho(c.actor_id);
 }
 /**
@@ -562,11 +562,11 @@ function deliveredBy(events) {
  */
 function reviewedBy(ticket, events) {
   const rid = ticket && ticket.reviewer;
-  if (rid && squad.byId.has(rid)) return agentWho(rid);
+  if (rid && crew.byId.has(rid)) return agentWho(rid);
   const REVIEW_ROLES = new Set(["reviewer", "security_reviewer"]);
   const e = (events || [])
     .filter((x) => x.actor_type === "agent" && x.actor_id)
-    .filter((x) => REVIEW_ROLES.has(squad.byId.get(x.actor_id)?.role))
+    .filter((x) => REVIEW_ROLES.has(crew.byId.get(x.actor_id)?.role))
     .pop();
   return e ? agentWho(e.actor_id) : null;
 }
@@ -699,7 +699,7 @@ function markOutsideFiles(box, outside) {
     if (!set.has(p) || jump.classList.contains("has-risk")) continue;
     jump.classList.add("has-risk");
     const flag = jump.querySelector(".dfj-flag");
-    if (flag && !flag.firstChild) flag.appendChild(ycard(14, "diff-file-risk"));
+    if (flag && !flag.firstChild) flag.appendChild(yflag(14, "diff-file-risk"));
     jump.setAttribute(
       "aria-label",
       `${jump.getAttribute("aria-label")}, flagged (outside the stated change)`,
@@ -711,7 +711,7 @@ function markOutsideFiles(box, outside) {
         .querySelector(".diff-file-summary")
         ?.after(
           el("p", { class: "diff-file-flag" }, [
-            ycard(14),
+            yflag(14),
             "Not in the agent's smallest-change note (derived; see the flag on the left).",
           ]),
         );

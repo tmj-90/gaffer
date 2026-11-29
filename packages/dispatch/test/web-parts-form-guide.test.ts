@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // The shared chart parts proven in a real view (dashboard visual pass, package P2): the
-// Health form guide's cycle-time chart is a chartFigure + barChart (bars capped at 24px,
+// Health flow panel's cycle-time chart is a chartFigure + barChart (bars capped at 24px,
 // nice ticks in a unit that fits: a 2-to-28-minute cycle reads in minutes, not "0.0
 // days"; focusable bars; a table view), its Cycle time and Throughput cells carry the
 // {t, v} sparkline at statCell size "row", and flow efficiency is a meter with no limit

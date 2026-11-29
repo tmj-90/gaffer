@@ -202,7 +202,7 @@ describe("web: Memory view", () => {
     expect(text).toMatch(/verify it against the code/);
   });
 
-  // The shipped stage reads "Shipped" on the honours board ("Current" read oddly).
+  // The shipped stage reads "Shipped" on the product line ("Current" read oddly).
   it("splits the feature ledger into Shipped / Building / Backlog and groups by scope node", async () => {
     stubFetch();
     mountShell("#/memory/sample-repo");

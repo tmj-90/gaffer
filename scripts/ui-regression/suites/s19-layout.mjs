@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions -- `cond ? ok(…) : bad(…)` is the assertion idiom of this harness */
 // S19 layout, keyboard and contrast with a busy world (exploratory findings
 // ui-explore/F-02, F-06, F-08 to F-14). The world holds what broke the pages: a live
-// claim (the Work board's On-the-pitch table), an agent with a 39-character name (the
+// claim (the Work board's On-the-deck table), an agent with a 39-character name (the
 // Shift log), a 200-character title (a board card), a delivered ticket in review
 // (the verdict strip's gates) and one approved and waiting for Merge now (its card's
 // long status). Then:
@@ -13,7 +13,7 @@
 //   - the header's More menu closes when keyboard focus leaves it, and a mouse click
 //     on an item still lands where the click gives it no focus (Safari);
 //   - Tab on the factory floor walks the parcels station by station, in lifecycle order;
-//   - a `.btn-link` is no native grey button and reads at 4.5:1 in both kits;
+//   - a `.btn-link` is no native grey button and reads at 4.5:1 in both themes;
 //   - the Health flow strip is a list of links (no role=listitem on a link);
 //   - a passing gate's note is not red and a gate's note never breaks mid-word.
 import { revokeHeld, seedWorld } from "./s18-read-only.mjs";
@@ -43,8 +43,8 @@ const VIEWS = (w, t) =>
   ].filter(Boolean);
 
 // The block budget (audit A-02, A-03): a view leads with at most two block heads
-// (claret, ink, sky or red panel heads), and a
-// claret head, "needs you", sits only on a section with something to act on. Every
+// (brand colour, ink, sky or red panel heads), and a
+// brand colour head, "needs you", sits only on a section with something to act on. Every
 // view is held to it (Health, Review and Ticket too, since their packages merged).
 const BLOCK_BUDGET_SKIP = new Set([]);
 function blockAudit() {
@@ -52,8 +52,8 @@ function blockAudit() {
     (h) => h.getBoundingClientRect().width > 0,
   );
   const said = (h) => (h.textContent || "").replace(/\s+/g, " ").trim().slice(0, 32);
-  const idleClaret = heads
-    .filter((h) => h.classList.contains("block-claret"))
+  const idleBrand = heads
+    .filter((h) => h.classList.contains("block-brand"))
     .filter((h) => {
       const sec = h.closest("section, article, .card") || h.parentElement;
       return !sec.querySelector(
@@ -61,11 +61,11 @@ function blockAudit() {
       );
     })
     .map(said);
-  return { heads: heads.map(said), idleClaret };
+  return { heads: heads.map(said), idleBrand };
 }
 
 // A head, a table or an empty line that sits straight in a card keeps the card's inset: its first
-// text starts at least 8 px inside the card's border (a programme card has no padding
+// text starts at least 8 px inside the card's border (a reference panel card has no padding
 // of its own, so a plain level-2 head once ran flush against the frame).
 function insetAudit() {
   const out = [];
@@ -144,8 +144,10 @@ export default async function s19(t, L) {
         const b = await pg.evaluate(blockAudit);
         if (b.heads.length > 2)
           budget.push(`${label}: ${b.heads.length} block heads (${b.heads.join(" | ")})`);
-        if (b.idleClaret.length)
-          budget.push(`${label}: claret with nothing to act on (${b.idleClaret.join(" | ")})`);
+        if (b.idleBrand.length)
+          budget.push(
+            `${label}: a brand block with nothing to act on (${b.idleBrand.join(" | ")})`,
+          );
         budgetViews += 1;
       }
       const m = await pg.evaluate((heldId) => {
@@ -203,7 +205,7 @@ export default async function s19(t, L) {
   budget.length
     ? t.bad(`block budget @1280: ${budget.join("; ").slice(0, 1200)}`)
     : t.ok(
-        `block budget @1280: ${budgetViews} views lead with at most two block heads, and every claret head sits on a section with an action`,
+        `block budget @1280: ${budgetViews} views lead with at most two block heads, and every brand head sits on a section with an action`,
       );
 
   flush.length
@@ -238,7 +240,7 @@ export default async function s19(t, L) {
     // The unsaved bar's count, Discard and Save changes sit side by side or wrap,
     // never on top of each other ("1 unsaDiscard" at 320 px).
     const clash = await pg.evaluate(() => {
-      const bar = document.querySelector(".boot-save");
+      const bar = document.querySelector(".ctl-save");
       if (!bar || !bar.getBoundingClientRect().width) return "no unsaved bar";
       const box = (e) => {
         const r = document.createRange();
@@ -410,7 +412,7 @@ export default async function s19(t, L) {
     `factory floor Tab order: ${seq.join(" → ").slice(0, 400)}`,
   );
 
-  // ── .btn-link in both kits (F-08) ──────────────────────────────────────────
+  // ── .btn-link in both themes (F-08) ──────────────────────────────────────────
   const btnLink = [];
   for (const scheme of ["light", "dark"]) {
     const pg = await L.openPage(t.browser, { width: 1280, height: 800 });
@@ -418,9 +420,9 @@ export default async function s19(t, L) {
     await pg.goto(`${L.BASE}/#/overview`, { waitUntil: "load" });
     await L.sleep(900);
     const st = await pg.evaluate(() => {
-      // A sentence on a programme page, where the Cup runs' "Plan a build" sits.
+      // A sentence on a reference panel, where the production run' "Plan a build" sits.
       const host =
-        document.querySelector(".prog.campaigns p") ||
+        document.querySelector(".refp.runs p") ||
         document.querySelector("#app .card p.quiet, #app .card p");
       const b = document.createElement("button");
       b.className = "btn-link";

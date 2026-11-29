@@ -3,7 +3,7 @@
 // Lookup tables in the dashboard are read with keys the page does not control (a status,
 // a reason code, a view name from the address bar). A plain object literal answers
 // "constructor", "toString" or "__proto__" through its prototype, so a label lookup with
-// a `||` fallback rendered a function and the Team sheet threw on a ticket whose reason
+// a `||` fallback rendered a function and the needs-you rail threw on a ticket whose reason
 // code was "constructor". Every such map is a table() (js/lookup.js): no prototype.
 
 import fs from "node:fs";

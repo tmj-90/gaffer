@@ -1,10 +1,10 @@
 /* Ticket: one object page. The head is the shared ticket head (as on Review):
-   the title first, the meta under it, the yellow card only when it waits on you
+   the title first, the meta under it, the yellow flag only when it waits on you
    (review, a capped or parked delivery, a merge only you can start). Then the one next move
-   (or the full-time result), the failing test as a scoreline, the attempts as a
-   penalty shootout, the diff, the runner's logs, the boundary, testing and the
-   scouting report. The side column holds the cup run, the brief, the criteria,
-   the minute-by-minute match report and the record. */
+   (or the despatched result), the failing test as a headline, the attempts as a
+   test rig, the diff, the runner's logs, the boundary, testing and the
+   survey. The side column holds the production run, the brief, the criteria,
+   the minute-by-minute shift log and the record. */
 
 @layer views {
   /* The head: the shared ticket head; its stage pips run the full width under it. */
@@ -15,30 +15,30 @@
     display: block;
     margin-top: 2px;
   }
-  .ref-yellow .ref-card-face {
+  .ref-yellow .flag-card-face {
     fill: var(--yellow);
-    stroke: var(--ycard-edge);
+    stroke: var(--flag-edge);
     stroke-width: 2;
   }
-  .ref-card {
+  .flag-card {
     margin-top: 6px;
   }
-  .ref-card-pole {
+  .flag-card-pole {
     fill: var(--fx-steel-dark);
-    stroke: var(--ycard-edge);
+    stroke: var(--flag-edge);
     stroke-width: 2;
   }
-  .ref-card-shadow {
+  .flag-card-shadow {
     fill: rgb(0 0 0 / 0.22);
   }
-  .ref-red .ref-card-face {
+  .ref-red .flag-card-face {
     fill: var(--red);
-    stroke: var(--ycard-edge);
+    stroke: var(--flag-edge);
     stroke-width: 2;
   }
-  /* the glyph is knocked out of the card: paper-white in the day kit, the
+  /* the glyph is knocked out of the card: paper-white in the day theme, the
      board's dark under floodlights (the comp's --glyph-knock) */
-  .ref-card-glyph {
+  .flag-card-glyph {
     fill: var(--glyph-knock);
   }
   .tk-epic-link {
@@ -86,7 +86,7 @@
     padding-bottom: 2px;
   }
 
-  /* Full time: the result in words, then the numbers as league-table cells. */
+  /* Despatched: the result in words, then the numbers as output table cells. */
   .tk-ft .kpi-row {
     grid-template-columns: none;
     grid-auto-flow: column;
@@ -122,7 +122,7 @@
   }
   .tk-deps b {
     font: 800 var(--t16) / 1 var(--f-display);
-    color: var(--claret-ink);
+    color: var(--brand-ink);
   }
   .tk-blocker-list li {
     display: grid;
@@ -134,7 +134,7 @@
   .tk-blocker-list li:first-child {
     border-top: 0;
   }
-  .tk-blocker-list .ycard {
+  .tk-blocker-list .yflag {
     transform: rotate(-8deg);
     margin-top: 2px;
   }
@@ -155,7 +155,7 @@
     vertical-align: middle;
   }
   .card.tk-move {
-    border-color: var(--claret);
+    border-color: var(--brand);
   }
   .tk-move > div:empty {
     display: none;
@@ -168,12 +168,12 @@
     white-space: pre-wrap;
   }
 
-  /* The failing test: file › name, then Expected v Received as a scoreline. */
+  /* The failing test: file › name, then Expected v Received as a headline. */
   .ftest-name {
     font-size: var(--t14);
     overflow-wrap: anywhere;
   }
-  .scoreline {
+  .fail-headline {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: stretch;
@@ -219,7 +219,7 @@
     overflow-wrap: anywhere;
   }
 
-  /* The epic as a cup run, in the side column. */
+  /* The epic as a production run, in the side column. */
   .tk-rounds {
     display: grid;
     gap: 10px;
@@ -233,7 +233,7 @@
     gap: 6px;
   }
   .tie.is-here a {
-    outline: 3px solid var(--sky);
+    outline: 3px solid var(--trim);
     outline-offset: 1px;
   }
   .tk-waits {
@@ -277,7 +277,7 @@
     content: "□ ";
     color: var(--ink-2);
   }
-  /* The acceptance ticket's plaque: the Final, as the season names it. */
+  /* The acceptance ticket's plaque: the Final, as the epics names it. */
   .tk-final {
     padding: 2px 8px 1px;
     background: var(--board);
@@ -359,7 +359,7 @@
     font-size: var(--t14);
   }
 
-  /* The boundary (repo panel): grouped by access, each repo in its kit. */
+  /* The boundary (repo panel): grouped by access, each repo in its colours. */
   .repo-panel-body,
   .repo-group {
     display: grid;
@@ -423,7 +423,7 @@
     font: 600 var(--t12) var(--f-cond);
   }
 
-  /* Attempts: a penalty shootout, oldest first; each attempt's output folds away. */
+  /* Attempts: a test rig, oldest first; each attempt's output folds away. */
   .failure-history {
     display: grid;
     gap: var(--s3);
@@ -443,37 +443,37 @@
     align-content: start;
     min-width: 0;
   }
-  .shoot {
+  .rig {
     width: 100%;
     max-width: 220px;
     height: auto;
     border-radius: var(--r);
   }
-  .shoot-grass {
-    fill: var(--pitch);
+  .rig-floor {
+    fill: var(--deck);
   }
-  .shoot-post {
+  .rig-frame {
     fill: none;
-    stroke: var(--chalk);
+    stroke: var(--paint);
     stroke-width: 5;
     stroke-linejoin: round;
   }
-  .shoot-head {
+  .rig-head {
     fill: var(--fx-steel);
-    stroke: var(--chalk);
+    stroke: var(--paint);
     stroke-width: 2;
   }
-  .shoot-net {
-    stroke: var(--chalk);
+  .rig-mesh {
+    stroke: var(--paint);
     stroke-width: 1;
     opacity: 0.4;
   }
-  .shoot-ball {
-    fill: var(--chalk);
-    stroke: var(--ink-on-pitch);
+  .rig-part {
+    fill: var(--paint);
+    stroke: var(--ink-on-deck);
     stroke-width: 1.5;
   }
-  .shoot-x {
+  .rig-x {
     stroke: var(--board-red);
     stroke-width: 4;
     stroke-linecap: round;
@@ -545,10 +545,10 @@
     min-width: 0;
     color: var(--ink-2);
   }
-  .shoot.is-untaken {
+  .rig.is-untaken {
     opacity: 0.45;
   }
-  .shoot-ball.is-spot {
+  .rig-part.is-spot {
     stroke-dasharray: 3 2;
   }
   .failure-more > summary {
@@ -569,7 +569,7 @@
     outline: 3px solid var(--focus);
   }
 
-  /* The scouting report: memory primed for this delivery. */
+  /* The survey: memory primed for this delivery. */
   .mem-primed-item {
     display: flex;
     align-items: baseline;
@@ -602,7 +602,7 @@
     color: var(--ink-2);
   }
 
-  /* The match report: minute · mark · what happened (who, tick), grouped by day. */
+  /* The shift log: minute · mark · what happened (who, tick), grouped by day. */
   .tk-report .panel-head {
     align-items: center;
   }
@@ -730,11 +730,11 @@
     .tk-ft .kpi-row > .kpi:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
-    .ref-card {
+    .flag-card {
       width: 60px;
       height: 75px;
     }
-    .scoreline {
+    .fail-headline {
       grid-template-columns: minmax(0, 1fr);
     }
     .sl-v-sep {

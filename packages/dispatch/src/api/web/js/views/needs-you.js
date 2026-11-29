@@ -6,8 +6,8 @@ import { roLock } from "../access.js";
 import { emptyState, panelHead } from "../components.js";
 import { el } from "../dom.js";
 import { fmtDuration, fmtTime, plural } from "../format.js";
-import { agentChip, glyph, icon, ycard } from "../icons.js";
-import { ON_BENCH } from "../matchday.js";
+import { agentChip, glyph, icon, yflag } from "../icons.js";
+import { STANDING_BY } from "../shift.js";
 import {
   answerSheet,
   mergeSheet,
@@ -33,7 +33,7 @@ const OWN_VERB = table({
   paused: "Continue…",
   lore_drafts: "Open Memory",
 });
-/** The word each kind of row leads with (the referee's call, not the queue's jargon). */
+/** The word each kind of row leads with (the inspection call, not the queue's jargon). */
 const OWN_WORD = table({
   parked: "Blocked",
   decision: "Decision",
@@ -69,15 +69,15 @@ function whatIOwnPanel(queue, f) {
   );
   if (!items.length) {
     // Nothing needs you: say so, then the one thing a gaffer can do with a quiet
-    // hour (the bench: drafts and refining tickets wait for criteria), when any.
-    const bench = f ? f.tickets.filter((t) => ON_BENCH.has(t.status)) : [];
-    const drafts = bench.filter((t) => t.status === "draft").length;
+    // hour (standing by: drafts and refining tickets wait for criteria), when any.
+    const standingBy = f ? f.tickets.filter((t) => STANDING_BY.has(t.status)) : [];
+    const drafts = standingBy.filter((t) => t.status === "draft").length;
     card.appendChild(
       emptyState(
         "Nothing needs you. Every ticket on the floor is with an agent or the queue.",
-        bench.length
+        standingBy.length
           ? [
-              `Standing by: ${[drafts ? `${drafts} draft` : "", bench.length - drafts ? `${bench.length - drafts} refining` : ""].filter(Boolean).join(", ")}. `,
+              `Standing by: ${[drafts ? `${drafts} draft` : "", standingBy.length - drafts ? `${standingBy.length - drafts} refining` : ""].filter(Boolean).join(", ")}. `,
               el("a", { href: "#/work?status=draft" }, "Pick one to sharpen"),
               " and it joins the order book.",
             ]
@@ -259,7 +259,7 @@ function renderOwnedItem(it, i = 0, f = null) {
     el("div", { class: "own-body" }, [
       el("p", { class: "own-head" }, [
         el("span", { class: `own-kind own-kind--${it.kind}` }, [
-          ycard(16, "ycard-row"),
+          yflag(16, "yflag-row"),
           OWN_GLYPH[it.kind] ? glyph(OWN_GLYPH[it.kind], 16) : null,
           // An approved change says where its landing is (the ticket page's own words).
           (landing && landing.label) || OWN_WORD[it.kind] || it.label,
@@ -299,7 +299,7 @@ function renderOwnedItem(it, i = 0, f = null) {
               [icon("alert", "", 14), "Tests changed"],
             )
           : null,
-        // The server's structured code and its advice, as the referee's notebook:
+        // The server's structured code and its advice, as the inspection notebook:
         // one group, so the advice never wraps onto a line of its own.
         it.reasonCode != null || it.suggestedAction
           ? el("span", { class: "own-note" }, [

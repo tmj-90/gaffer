@@ -4,7 +4,7 @@
 import { table } from "../lookup.js";
 import { roLockAll } from "../access.js";
 import { api } from "../api.js";
-import { actorName } from "../club.js";
+import { actorName } from "../roster.js";
 import { callout, emptyState, meterRow, panelHead } from "../components.js";
 import { clear, el, field } from "../dom.js";
 import { pct } from "../format.js";
@@ -12,7 +12,7 @@ import { icon } from "../icons.js";
 import { router } from "../router.js";
 import { reasonText } from "../status.js";
 import { runAsyncAction, toast } from "../toast.js";
-import { autonomyGateLabel, isPolicyActive, submitAutonomyPolicy } from "./formation.js";
+import { autonomyGateLabel, isPolicyActive, submitAutonomyPolicy } from "./shift-pattern.js";
 import { resolveTargetRepos, targetPicker } from "./plan.js";
 
 /** Confidence is full once a bucket holds twice the server's 10-decision floor. */
@@ -28,7 +28,7 @@ function autonomyRecommendationsPanel(recs, policies, { inert = false } = {}) {
   if (!Array.isArray(recs) || recs.length === 0) return null;
   return el("div", { class: "card panel autonomy-recs" }, [
     panelHead("Autonomy suggestions", "from your review track record", null, {
-      // A suggestion waits for the viewer's Turn on: the one claret block (A-02).
+      // A suggestion waits for the viewer's Turn on: the one brand colour block (A-02).
       tone: "needs",
       level: 2,
     }),

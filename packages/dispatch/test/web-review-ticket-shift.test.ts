@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// Review + Ticket (Match Day views): the logic behind what the pages now say.
+// Review + Ticket (the shift views): the logic behind what the pages now say.
 //  - A done ticket's boundary is read-only (no access selects, no Add repo form).
 //  - A live delivery links to its run log: run rows carry no ticket number, so the
 //    ticket page reads it from the run detail (before, it compared a field the list

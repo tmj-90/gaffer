@@ -28,8 +28,8 @@
 //   3. the history spread over the last few weeks: every timestamp the run wrote (the
 //      databases, the usage ledger, the replay manifests) is moved onto a demo timeline
 //      ending now, and the event log's hash chain is recomputed over the moved rows;
-//   4. what a person adds by hand: approved lore, the Factory Map's scopes, the club and
-//      squad names, open decisions, agents holding claims, and ledger rows for the call
+//   4. what a person adds by hand: approved lore, the Factory Map's scopes, the factory and
+//      crew names, open decisions, agents holding claims, and ledger rows for the call
 //      kinds the run made too few of for the routing scorecard to compare;
 //   5. the captures: 1440x900 at device scale 2, fonts loaded, animations stopped,
 //      cropped to the content, palette PNGs through sharp when it resolves (installed
@@ -680,7 +680,7 @@ async function handWork() {
   for (const t of ALL().filter((x) => x.flow === "done_reviewed" && byKey[x.key]))
     if (!["done", "ready_for_merge"].includes((await ticketOf(byKey[t.key].id)).status))
       await drive(t.key);
-  // The once-only part (lore, digests, the map, the club, the squad's names) is marked
+  // The once-only part (lore, digests, the map, the factory, the crew's names) is marked
   // done in the out dir, so a run picked up again with --from hand does not repeat it.
   const once = `${OUT}/hand-once.done`;
   if (!existsSync(once)) {
@@ -795,7 +795,7 @@ async function handOnce() {
     kit_secondary: "#f2c14e",
   });
 
-  // The squad: the runner's own agents get names, and three more agents hold claims.
+  // The crew: the runner's own agents get names, and three more agents hold claims.
   const squadNames = [
     ["Kev", 9],
     ["Rosie", 4],
@@ -1067,7 +1067,7 @@ async function capture() {
   await browser.close();
 }
 
-/** Plan a build with the stub planner: a brief, its questions, an answer, the draw. */
+/** Plan a build with the stub planner: a brief, its questions, an answer, the stages. */
 async function planBuild(page, go, save) {
   await go("epics");
   const open = page.locator("button", { hasText: /Plan a build/ }).first();

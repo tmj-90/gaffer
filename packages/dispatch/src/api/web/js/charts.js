@@ -1,6 +1,6 @@
 // Inline SVG chart primitives (no libraries; axes always drawn).
 // sparkline(), barChart() and chartFigure() are the chart parts every view uses: marks
-// on the --viz-* tokens (never the club kit), a readout on hover AND keyboard focus,
+// on the --viz-* tokens (never the factory colours), a readout on hover AND keyboard focus,
 // and a table view for every chart. svgSpark() and svgBars() are the older markup
 // builders, kept for the views not yet moved onto them.
 

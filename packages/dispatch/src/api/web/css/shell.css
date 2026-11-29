@@ -13,15 +13,15 @@
   }
 
   /* --- the header: a steel girder with rivets along both flanges ----------
-     The header's parts were drawn on the club block; inside the girder the
+     The header's parts were drawn on the factory block; inside the girder the
      block's role tokens point at the steel, so every part keeps its contrast.
-     The crest keeps the club's own colours (--kit-1 is resolved on :root). */
+     The badge keeps the factory's own colours (--livery-1 is resolved on :root). */
   .appbar {
     position: relative;
     z-index: 40;
-    --claret: var(--girder);
-    --on-claret: var(--girder-ink);
-    --on-claret-2: var(--girder-ink-2);
+    --brand: var(--girder);
+    --on-brand: var(--girder-ink);
+    --on-brand-2: var(--girder-ink-2);
     background: var(--girder);
     color: var(--girder-ink);
     border-top: 7px solid var(--girder-edge);
@@ -44,7 +44,7 @@
   .appbar::after {
     bottom: -7px;
   }
-  .club-in {
+  .factory-in {
     max-width: 1440px;
     margin: 0 auto;
     padding: 0 var(--gut);
@@ -58,19 +58,19 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    color: var(--on-claret);
+    color: var(--on-brand);
     flex: none;
     min-width: 0;
   }
-  .crest {
+  .badge-mark {
     flex: none;
   }
-  .crest-t {
+  .badge-t {
     font: 900 var(--t15) var(--f-display);
-    fill: var(--on-kit-1);
+    fill: var(--on-livery-1);
   }
-  /* The crest is the club's badge: with a full token it opens "Name your club". */
-  .crest-btn {
+  /* The badge is the factory's badge: with a full token it opens "Name your factory". */
+  .badge-btn {
     display: inline-flex;
     flex: none;
     padding: 0;
@@ -79,14 +79,14 @@
     color: inherit;
     border-radius: var(--r);
   }
-  button.crest-btn {
+  button.badge-btn {
     cursor: pointer;
   }
   .brand-t {
     display: grid;
     line-height: 1;
     min-width: 0;
-    color: var(--on-claret);
+    color: var(--on-brand);
     text-decoration: none;
   }
   .brand-name {
@@ -100,7 +100,7 @@
   }
   .brand-sub {
     font: 600 var(--t12) / 1.2 var(--f-cond);
-    color: var(--on-claret-2);
+    color: var(--on-brand-2);
     letter-spacing: 0.02em;
     max-width: 18ch;
     overflow: hidden;
@@ -121,7 +121,7 @@
     flex: 1 1 auto;
     min-width: 0;
     /* Clip sideways only: the active tab's bar hangs 6px below the rail, over the
-       sky hoop, and must not be cut off (overflow: hidden clipped it away). */
+       sky stripe, and must not be cut off (overflow: hidden clipped it away). */
     overflow-x: clip;
     overflow-y: visible;
   }
@@ -133,7 +133,7 @@
     padding: 0 12px;
     margin: 10px 0;
     flex: none;
-    color: var(--on-claret-2);
+    color: var(--on-brand-2);
     font: 700 var(--t15) var(--f-cond);
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -143,7 +143,7 @@
     border: 0;
   }
   .nav-link:hover {
-    color: var(--on-claret);
+    color: var(--on-brand);
   }
   /* The active tab is a plate bolted to the girder. */
   .nav-link.active,
@@ -163,9 +163,9 @@
     right: 6px;
     bottom: -6px;
     height: 6px;
-    background: var(--on-claret);
+    background: var(--on-brand);
   }
-  /* A count is real data: yellow = it needs you (a referee's card), plain = load. */
+  /* A count is real data: yellow = it needs you (a status flag), plain = load. */
   .nav-count {
     display: inline-grid;
     place-items: center;
@@ -174,8 +174,8 @@
     padding: 0 6px;
     border-radius: var(--r);
     font: 800 var(--t15) / 1 var(--f-display);
-    background: color-mix(in srgb, var(--on-claret) 14%, transparent);
-    color: var(--on-claret);
+    background: color-mix(in srgb, var(--on-brand) 14%, transparent);
+    color: var(--on-brand);
   }
   .nav-count.urgent {
     background: var(--yellow);
@@ -187,7 +187,7 @@
     gap: 4px;
     padding: 0 10px;
     flex: none;
-    color: var(--on-claret-2);
+    color: var(--on-brand-2);
     font: 700 var(--t15) var(--f-cond);
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -196,13 +196,13 @@
   }
   .nav-more:hover,
   .nav-more[aria-expanded="true"] {
-    color: var(--on-claret);
+    color: var(--on-brand);
   }
   .nav-more {
     position: relative;
   }
   .nav-more.active {
-    color: var(--on-claret);
+    color: var(--on-brand);
     font-weight: 800;
   }
   .nav-more .nav-count {
@@ -212,15 +212,15 @@
   .appbar.nav-tight .rs-prefix {
     display: none;
   }
-  .appbar.nav-tight .club-in {
+  .appbar.nav-tight .factory-in {
     gap: 12px;
   }
-  /* fitNav() moves the kit switch and Logout into More before any tab. */
-  .club-end [data-folded] {
+  /* fitNav() moves the colours switch and Logout into More before any tab. */
+  .factory-end [data-folded] {
     display: none;
   }
 
-  .club-end {
+  .factory-end {
     margin-left: auto;
     display: flex;
     align-items: center;
@@ -234,11 +234,11 @@
     align-items: center;
     gap: 6px;
     font: 600 var(--t14) / 1.1 var(--f-cond);
-    color: var(--on-claret-2);
+    color: var(--on-brand-2);
     white-space: nowrap;
   }
   .rail-status time {
-    color: var(--on-claret);
+    color: var(--on-brand);
   }
   .rail-status[data-state="offline"],
   .rail-status[data-state="auth"] {
@@ -254,7 +254,7 @@
   .rail-status-glyph {
     flex: none;
   }
-  .btn-club {
+  .btn-bar {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -262,35 +262,35 @@
     height: 40px;
     padding: 0 12px;
     background: transparent;
-    border: 2px solid color-mix(in srgb, var(--on-claret) 55%, transparent);
-    color: var(--on-claret);
+    border: 2px solid color-mix(in srgb, var(--on-brand) 55%, transparent);
+    color: var(--on-brand);
     border-radius: var(--r);
     font: 700 var(--t15) var(--f-text);
     text-decoration: none;
     white-space: nowrap;
   }
-  .btn-club:hover {
-    border-color: var(--on-claret);
+  .btn-bar:hover {
+    border-color: var(--on-brand);
   }
-  .btn-club .kbd {
+  .btn-bar .kbd {
     font: 600 var(--t12) var(--f-cond);
-    color: var(--on-claret-2);
+    color: var(--on-brand-2);
     border: 0;
     background: none;
     padding: 0;
   }
-  .btn-club.btn-new {
-    background: var(--on-claret);
-    color: var(--claret);
-    border-color: var(--on-claret);
+  .btn-bar.btn-new {
+    background: var(--on-brand);
+    color: var(--brand);
+    border-color: var(--on-brand);
   }
-  .btn-club.icon-only {
+  .btn-bar.icon-only {
     width: 40px;
     padding: 0;
   }
   .appbar :focus-visible {
-    outline-color: var(--on-claret);
-    box-shadow: 0 0 0 2px var(--claret);
+    outline-color: var(--on-brand);
+    box-shadow: 0 0 0 2px var(--brand);
   }
 
   /* More menu (header, 761px+) — a plain list under the More button. */
@@ -301,7 +301,7 @@
     background: var(--paper);
     color: var(--ink);
     border: var(--frame);
-    border-top: 6px solid var(--sky);
+    border-top: 6px solid var(--trim);
     border-radius: var(--r);
     padding: 4px;
     display: grid;
@@ -325,10 +325,10 @@
   .nav-menu a:hover,
   .nav-menu a:focus-visible,
   .nav-menu button:hover {
-    background: var(--sky-wash);
+    background: var(--trim-wash);
   }
   .nav-menu [aria-current="page"] {
-    box-shadow: inset 4px 0 0 var(--claret);
+    box-shadow: inset 4px 0 0 var(--brand);
     font-weight: 800;
   }
   .nav-menu .nav-count {
@@ -356,7 +356,7 @@
   }
   /* Read-only strip: a read token looks, never changes; it says so once. */
   .ro-strip {
-    background: var(--sky-wash);
+    background: var(--trim-wash);
     color: var(--ink);
     border-bottom: 1px solid var(--rule);
     font: 600 var(--t14) / 1.35 var(--f-text);
@@ -392,7 +392,7 @@
   }
 
   @media (max-width: 760px) {
-    .club-in {
+    .factory-in {
       gap: 10px;
     }
     /* On a phone the name gives way to the controls (Search, New, Logout). */
@@ -414,7 +414,7 @@
     .rail-status[data-state="auth"] {
       font-size: var(--t12);
     }
-    .btn-club {
+    .btn-bar {
       height: 44px;
       min-width: 44px;
     }
@@ -427,7 +427,7 @@
       right: 0;
       bottom: 0;
       background: var(--board);
-      border-top: 4px solid var(--sky);
+      border-top: 4px solid var(--trim);
       padding-bottom: env(safe-area-inset-bottom);
     }
     .bottomnav[hidden] {

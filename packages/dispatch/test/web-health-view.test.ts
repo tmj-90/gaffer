@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 //
 // DOM test for the SPA Health / ROI view (src/api/web/app.js renderHealth):
-//   - renders the wage bill's quiet row of ledger figures from /api/health (skill
+//   - renders the running costs's quiet row of ledger figures from /api/health (skill
 //     hit-rate, spend-by-kind, rework-cost share, measured-coverage %; the cost per
 //     shipped ticket is gone: the accepted-change tile carries the price, F-A4),
 //   - surfaces the two newly-wired sources (skill hit-rate detail + recall trend),
@@ -154,16 +154,16 @@ describe("web: Health view", () => {
     await loadApp();
 
     // The view header names the surface.
-    // Match Day: the physio board's headline is the fitness verdict, one sentence.
+    // the shift: the maintenance board's headline is the fitness verdict, one sentence.
     expect(document.querySelector(".health-view h1")?.textContent).toMatch(
       /running well|in for maintenance|ledger/i,
     );
 
-    // The ledger figures left the scoreboard (F-A1): one quiet row in "Where the wages
+    // The ledger figures left the scoreboard (F-A1): one quiet row in "Where the running costs
     // go", no sparkline (they are categories, not time: F-B1), no cost per shipped (F-A4).
-    const row = document.querySelector(".wages-panel .roi-row")!;
+    const row = document.querySelector(".costs-panel .roi-row")!;
     expect(row).not.toBeNull();
-    expect(document.querySelector(".physio-board .kpi")).toBeNull();
+    expect(document.querySelector(".maint-board .kpi")).toBeNull();
     expect(kpiValue("Cost / feature")).toBeNull();
     expect(document.body.textContent).not.toContain("per shipped");
     expect(kpiValue("Skill hit-rate")).toBe("70%");

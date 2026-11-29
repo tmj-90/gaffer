@@ -1,21 +1,21 @@
 // The shared view parts: view and panel heads, empty states, skeletons, stat cells and
 // the measure tile, meters (meter, meterRow, segBar), the data table, callouts and the
 // one button set. Views compose these; their CSS lives in css/components.css and view
-// sheets lay them out without restyling them. Older APIs (panelHead's `kit`, kpiCard,
+// sheets lay them out without restyling them. Older APIs (panelHead's `colours`, kpiCard,
 // band) are thin wrappers kept for the views not yet moved.
 
 import { table } from "./lookup.js";
 import { sparkline, svgSpark } from "./charts.js";
 import { el } from "./dom.js";
 import { MISSING, pct } from "./format.js";
-import { glyph, ycard } from "./icons.js";
+import { glyph, yflag } from "./icons.js";
 import { delta as periodDelta, wilson } from "./stats.js";
 import { overviewSkeleton } from "./views/overview.js";
 
 // --- View scaffolding -------------------------------------------------------
 
 /**
- * A view's programme-page header: the title in Big Shoulders (mixed case — it is
+ * A view's reference panels-page header: the title in Big Shoulders (mixed case — it is
  * a name, not an eyebrow), one line of real counts beneath it, and the view's
  * actions on the right. No hero bands, no slogans. `sub` may be a string or a node.
  */
@@ -71,22 +71,22 @@ function skeleton(kind = "list") {
   return wrap;
 }
 
-/** The old `kit` values, as tones (what the block MEANS, not what colour it is). */
-const KIT_TONE = table({ claret: "needs", ink: "reference", sky: "drawing", red: "broken" });
-const TONE_BLOCK = table({ needs: "claret", reference: "ink", drawing: "sky", broken: "red" });
+/** The old `block` values, as tones (what the block MEANS, not what colour it is). */
+const BLOCK_TONE = table({ brand: "needs", ink: "reference", trim: "drawing", red: "broken" });
+const TONE_BLOCK = table({ needs: "brand", reference: "ink", drawing: "trim", broken: "red" });
 
 /**
- * A section header on a programme page, on the one heading scale: `level` 2 | 3 | 4
+ * A section header on a reference panel, on the one heading scale: `level` 2 | 3 | 4
  * sets the tag and the size (26 / 20 / 16 px, Big Shoulders caps), with a condensed
  * count/aux or a link beside it. `tone` paints it as a block across the top of its
- * .card, by meaning: "needs" (claret: something the viewer must act on), "reference"
- * (the scoreboard black), "drawing" (sky), "broken" (red). A block is for at most the
- * two sections a view leads with; no tone is a plain heading. The old `kit` option
- * (claret / ink / sky / red) maps onto the tones; an old string `level` ("h3") sets
+ * .card, by meaning: "needs" (brand colour: something the viewer must act on), "reference"
+ * (the scoreboard black), "drawing" (trim), "broken" (red). A block is for at most the
+ * two sections a view leads with; no tone is a plain heading. The old `block` option
+ * (brand / ink / trim / red) maps onto the tones; an old string `level` ("h3") sets
  * the tag only, and a head with no level keeps the old sizes.
  */
 function panelHead(title, aux, link, opts = {}) {
-  const tone = opts.tone || KIT_TONE[opts.kit];
+  const tone = opts.tone || BLOCK_TONE[opts.block];
   const block = tone ? TONE_BLOCK[tone] : null;
   const num = typeof opts.level === "number" ? opts.level : null;
   const tag = num ? `h${num}` : opts.level || "h2";
@@ -120,7 +120,7 @@ function splitPct(unit) {
 }
 
 /**
- * A stat cell (scoreboard / league-table typography): condensed caps label, the
+ * A stat cell (scoreboard / output table typography): condensed caps label, the
  * number the server gave us, its unit, an optional sub line and an optional
  * sparkline. `size` "hero" | "row" | "inline" owns the figure's size (52 / 34 px Big
  * Shoulders, 20 px Sofia Sans; smaller steps on a phone); no view sheet may restyle a
@@ -642,13 +642,13 @@ function dataTable({
 // --- callouts and buttons ------------------------------------------------------
 
 /**
- * A callout inside a page, by tone: "needs" (the yellow card and the mark wash:
+ * A callout inside a page, by tone: "needs" (the yellow flag and the mark wash:
  * something the viewer must act on or check), "bad" (the red failed glyph and the red
  * wash: broken or failed), "info" (no glyph, no wash). `title` leads in bold.
  *   opts: { tone = "info", title, body, role = "note", cls }
  */
 function callout({ tone = "info", title, body, role = "note", cls }) {
-  const mark = tone === "needs" ? ycard(16) : tone === "bad" ? glyph("failed", 16) : null;
+  const mark = tone === "needs" ? yflag(16) : tone === "bad" ? glyph("failed", 16) : null;
   return el("div", { class: ["callout", `callout-${tone}`, cls].filter(Boolean).join(" "), role }, [
     mark,
     el("p", { class: "callout-text" }, [

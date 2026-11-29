@@ -4,12 +4,12 @@
 import { table } from "../lookup.js";
 import { readOnly, roLock } from "../access.js";
 import { api } from "../api.js";
-import { ensureSquad, learnAgents } from "../club.js";
+import { ensureCrew, learnAgents } from "../roster.js";
 import { viewHead } from "../components.js";
 import { el, field } from "../dom.js";
 import { moneyW, plural } from "../format.js";
 import { busyEditing } from "../live.js";
-import { allTickets } from "../matchday.js";
+import { allTickets } from "../shift.js";
 import { navigate, parseHash, routeSignal, router } from "../router.js";
 import { closeSheet, openSheet } from "../sheet.js";
 import { appState } from "../state.js";
@@ -450,15 +450,15 @@ async function workReference() {
   return appState.workRefCache;
 }
 
-// --- View: Work (the board on mown lanes, and the list as a league table) ----
+// --- View: Work (the board on concrete lanes, and the list as an output table) ----
 //
 // The comp's Work board: scoreboard-black lane heads with their true counts over
-// mown-grass lanes, paper cards with a hard counter shadow, a yellow card on what
+// mown-grass lanes, paper cards with a hard counter shadow, a yellow flag on what
 // waits on you and a red frame on what is blocked. A card is an <article>: its
 // title is the link (stretched over the card), so Move, the repo and the by-hand
 // actions are real buttons beside it, never inside a link. On a phone the lanes
 // stack in urgency order and fold, and the fold a viewer chose survives the 9s
-// refresh. The list is a league table, most urgent first.
+// refresh. The list is an output table, most urgent first.
 
 /** Urgency, the list's sort (the phone's lane order is the same, in CSS): paused with blocked, refining with draft … */
 const STATUS_URGENCY = table({
@@ -539,7 +539,7 @@ async function renderWork() {
   // The board endpoint powers the board; the filtered /tickets list powers list
   // mode (list mode does not fetch the board at all). Repos + scope nodes feed the
   // "Suggest work" target picker (Feature B) and the repo filter. The human queue
-  // says which cards wait on you; the claims say who is on the pitch.
+  // says which cards wait on you; the claims say who is on the floor.
   // The board is fetched as a VISIBLE WINDOW (WORK_BOARD_WINDOW cards per lane, Done
   // newest first) plus whole-board counts: a factory with tens of thousands of
   // historical tickets once shipped every card to render ~60 per lane (and the
@@ -562,7 +562,7 @@ async function renderWork() {
       if (e && e.code === "ABORTED") throw e;
       return null;
     }),
-    ensureSquad(),
+    ensureCrew(),
   ]);
   const { repos, nodes } = ref;
   const counts = (board && board.counts) || null;

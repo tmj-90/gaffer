@@ -6,7 +6,7 @@ import { api } from "../api.js";
 import { emptyState, panelHead, statCell, viewHead } from "../components.js";
 import { clear, el, field } from "../dom.js";
 import { fmtTime, plural } from "../format.js";
-import { kitShirt, learnKits } from "../icons.js";
+import { repoCrate, learnCrates } from "../icons.js";
 import { navigate, routeSignal, router, setDocTitle } from "../router.js";
 import { confirmSheet } from "../sheets.js";
 import { accessBadge, riskBadge, statusBadge, ticketRef } from "../status.js";
@@ -18,7 +18,7 @@ import {
   SCOPE_REPO_ACCESS,
   SCOPE_REPO_RELATIONS,
   backToMap,
-  groundBook,
+  areaBook,
   isImplicitScope,
   mapCounter,
   mapOverlay,
@@ -33,10 +33,10 @@ import { RISK_LEVELS } from "./work.js";
 // --- View: Scope node editor + detail (UI-001) ------------------------------
 
 /**
- * Fixtures or results: each ticket a row with its counter (carded when it needs
+ * Order book or results: each ticket a row with its counter (carded when it needs
  * you), its title and its status. Links to the ticket.
  */
-function fixtureList(list, { empty, limit = 8, byTime = false } = {}) {
+function ticketRows(list, { empty, limit = 8, byTime = false } = {}) {
   if (!list || !list.length) return emptyState(empty, null, null, null, { inline: true });
   const rows = byTime
     ? [...list].sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || "")))
@@ -83,8 +83,8 @@ function fixtureList(list, { empty, limit = 8, byTime = false } = {}) {
   ]);
 }
 
-/** The stat strip a ground or repo page opens on: the Map's counts, nothing else. */
-function groundStats(t) {
+/** The stat strip an area or repo page opens on: the Map's counts, nothing else. */
+function areaStats(t) {
   return el("div", { class: `kpi-row gr-stats${t.paused ? " has-paused" : ""}` }, [
     statCell({
       label: "Live",
@@ -100,29 +100,29 @@ function groundStats(t) {
         : "waits on your sign-off",
       needs: t.yellow > 0,
     }),
-    // Paused is rare: its cell shows only when something sits in the dugout.
+    // Paused is rare: its cell shows only when something sits in the holding bay.
     t.paused ? statCell({ label: "Paused", value: String(t.paused), sub: "held aside" }) : null,
     statCell({ label: "On the floor", value: String(t.play), sub: "the rest of the live work" }),
     statCell({ label: "Done", value: String(t.done), sub: "shipped" }),
-    statCell({ label: "Standing by", value: String(t.bench), sub: "drafts and refining" }),
+    statCell({ label: "Standing by", value: String(t.standby), sub: "drafts and refining" }),
   ]);
 }
 
 /** One line from the same counts: "13 live here: 2 blocked · 3 to review · 8 in play. 6 done." */
-function groundCountLine(t, { club = false, where = "here" } = {}) {
-  if (!t.live && !t.done && !t.bench)
+function areaCountLine(t, { whole = false, where = "here" } = {}) {
+  if (!t.live && !t.done && !t.standby)
     return el(
       "p",
       { class: "gr-count is-quiet" },
-      club ? "No ticket in the factory yet." : `No ticket works ${where} yet.`,
+      whole ? "No ticket in the factory yet." : `No ticket works ${where} yet.`,
     );
   return el("p", { class: "gr-count" }, [
     el("b", { class: "tabnum" }, String(t.live)),
-    club ? " live across the factory" : ` live ${where}`,
+    whole ? " live across the factory" : ` live ${where}`,
     t.live ? [": ", ...tallyWords(t)] : null,
     ". ",
     `${t.done} done`,
-    t.bench ? ` · ${t.bench} standing by` : null,
+    t.standby ? ` · ${t.standby} standing by` : null,
     ".",
   ]);
 }
@@ -140,7 +140,7 @@ async function renderNode(id) {
   const allNodes = nodesRes.nodes || [];
   const allEdges = edgesRes.edges || [];
   const allRepos = reposRes.repositories || [];
-  learnKits(allRepos.map((r) => r.name));
+  learnCrates(allRepos.map((r) => r.name));
 
   if (!id) return renderNewGround(allNodes);
 
@@ -149,18 +149,18 @@ async function renderNode(id) {
   if (node?.name) setDocTitle("node", node.name, id);
   const repos = view.repos || [];
 
-  // The ground's tickets, counted exactly as its card on the Map counts them.
+  // The area's tickets, counted exactly as its card on the Map counts them.
   const ov = await mapOverlay(allNodes, allRepos, signal, { all: true }).catch((e) => {
     if (e && e.code === "ABORTED") throw e;
     return null;
   });
-  const isClub = node.type === "factory";
-  const book = ov && ov.board ? groundBook(node, ov, { live: false }) : null;
+  const isFactory = node.type === "factory";
+  const book = ov && ov.board ? areaBook(node, ov, { live: false }) : null;
   const t = book ? mapTally(book) : null;
   const live = book ? book.filter((c) => mapTone(c.status)) : [];
   const results = book ? book.filter((c) => c.status === "done") : [];
 
-  const wrap = el("div", { class: "view view-ground" });
+  const wrap = el("div", { class: "view view-area" });
   wrap.appendChild(backToMap());
 
   const tags = parseTags(node.tags_json);
@@ -216,7 +216,7 @@ async function renderNode(id) {
             : null,
         ]),
         el("h1", { class: "detail-title" }, node.name),
-        t ? groundCountLine(t, { club: isClub }) : null,
+        t ? areaCountLine(t, { whole: isFactory }) : null,
         node.description
           ? el("p", { class: "gr-lede desc" }, node.description)
           : el("p", { class: "gr-lede dim" }, "No description yet."),
@@ -248,9 +248,9 @@ async function renderNode(id) {
       ]),
     );
   }
-  if (t) wrap.appendChild(groundStats(t));
+  if (t) wrap.appendChild(areaStats(t));
 
-  const fixtures = el("section", { class: "card gr-card", "aria-label": "On the floor" }, [
+  const floorCard = el("section", { class: "card gr-card", "aria-label": "On the floor" }, [
     panelHead(
       "On the floor",
       book ? (live.length ? `${live.length} live, worst first` : "nothing live") : "",
@@ -258,9 +258,9 @@ async function renderNode(id) {
       { tone: "reference", level: 2 },
     ),
     book
-      ? fixtureList(live, {
+      ? ticketRows(live, {
           limit: 12,
-          empty: isClub
+          empty: isFactory
             ? "Nothing on the floor anywhere in the factory."
             : repos.length
               ? "Nothing on the floor here. The repos that work here have no live ticket."
@@ -284,13 +284,13 @@ async function renderNode(id) {
           null,
           { level: 2 },
         ),
-        fixtureList(results, { byTime: true, empty: "Nothing shipped from here yet." }),
+        ticketRows(results, { byTime: true, empty: "Nothing shipped from here yet." }),
       ])
     : null;
 
   const repoCard = el("section", { class: "card gr-card", "aria-label": "Who works here" }, [
     panelHead("Who works here", plural(repos.length, "repo"), null, { level: 2 }),
-    isClub
+    isFactory
       ? el(
           "p",
           { class: "gr-note" },
@@ -307,7 +307,7 @@ async function renderNode(id) {
               {},
               el("div", { class: "assoc-row" }, [
                 el("a", { class: "assoc-name gr-repo", href: `#/repo/${r.id}` }, [
-                  kitShirt(r.name || r.id, 22),
+                  repoCrate(r.name || r.id, 22),
                   el("span", {}, r.name || r.id),
                 ]),
                 el("div", { class: "assoc-meta" }, [
@@ -327,18 +327,18 @@ async function renderNode(id) {
 
   wrap.appendChild(
     el("div", { class: "detail-grid" }, [
-      el("div", { class: "stack" }, [fixtures, resultsCard]),
+      el("div", { class: "stack" }, [floorCard, resultsCard]),
       el("div", { class: "stack" }, [repoCard, connCard]),
     ]),
   );
   return wrap;
 }
 
-/** A new ground: what it is, where it stands, then the form. */
+/** A new area: what it is, where it stands, then the form. */
 function renderNewGround(allNodes) {
-  const wrap = el("div", { class: "view view-ground view-new-ground" });
+  const wrap = el("div", { class: "view view-area view-new-area" });
   wrap.appendChild(backToMap());
-  const hasClub = allNodes.some((n) => n.type === "factory");
+  const hasFactory = allNodes.some((n) => n.type === "factory");
   wrap.appendChild(
     viewHead(
       "New area",
@@ -361,7 +361,7 @@ function renderNewGround(allNodes) {
           [
             [
               "Factory",
-              hasClub ? "The factory itself. You have one already." : "The factory itself.",
+              hasFactory ? "The factory itself. You have one already." : "The factory itself.",
             ],
             ["Product", "Something customers use: Checkout, Catalogue."],
             ["Service", "Something products lean on: Payments, Stock sync."],
@@ -382,13 +382,13 @@ function renderNewGround(allNodes) {
 
 function renderNodeForm(node, allNodes = []) {
   const isEdit = !!node;
-  // An existing ground keeps its own type, even one this list does not offer (epic).
+  // An existing area keeps its own type, even one this list does not offer (epic).
   const types =
     node && node.type && !SCOPE_NODE_TYPES.includes(node.type)
       ? [node.type, ...SCOPE_NODE_TYPES]
       : SCOPE_NODE_TYPES;
-  const hasClub = allNodes.some((n) => n.type === "factory");
-  const typeNow = node ? node.type : hasClub ? "product" : "factory";
+  const hasFactory = allNodes.some((n) => n.type === "factory");
+  const typeNow = node ? node.type : hasFactory ? "product" : "factory";
   const name = el("input", {
     type: "text",
     required: "",
@@ -646,4 +646,4 @@ function renderLinkRepoForm(nodeId) {
   return form;
 }
 
-export { fixtureList, groundStats, groundCountLine, renderNode };
+export { ticketRows, areaStats, areaCountLine, renderNode };

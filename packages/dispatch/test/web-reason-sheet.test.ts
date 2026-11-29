@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// Match Day: every reason is collected in the club's reason sheet, never in a
+// the shift: every reason is collected in the factory's reason sheet, never in a
 // native window.prompt, and the sheet behaves like a dialog.
 //  - Won't do / Send back to rework / Stop / Reject repo on the ticket page open the
 //    sheet; it names the ticket and confirms with the verb that opened it.

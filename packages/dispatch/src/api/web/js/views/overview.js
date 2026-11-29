@@ -7,22 +7,22 @@ import { el, svgEl } from "../dom.js";
 import { fmtDay, money, moneyW, pct, plural } from "../format.js";
 import { clockTime, freshness } from "../freshness.js";
 import { glyph } from "../icons.js";
-import { loadMatchDay, matchHeadline, usualDelivered } from "../matchday.js";
+import { loadShift, shiftHeadline, usualDelivered } from "../shift.js";
 import { router } from "../router.js";
 import { autonomyStepDownLine } from "./autonomy-ladder.js";
 import { factoryModel, stationWhat } from "./factory-model.js";
 import { lineWords, mountScene, sceneContinues, stationList } from "./factory.js";
 import {
   clockedIn,
-  cupRuns,
-  fixtures,
-  fullTime,
-  injuryList,
-  leagueTable,
-  matchReport,
-  wageBill,
-} from "./programme.js";
-import { whatIOwnPanel } from "./teamsheet.js";
+  productionRuns,
+  orderBook,
+  despatched,
+  breakdowns,
+  outputByRepo,
+  shiftLog,
+  runningCosts,
+} from "./reference.js";
+import { whatIOwnPanel } from "./needs-you.js";
 import { hashText } from "./work.js";
 
 /** One flip counter on the board: a label, the digits as tiles, a line under them. */
@@ -103,7 +103,7 @@ function costGauge(cost) {
  * the ledger's integrity).
  */
 function productionBoard(f, m) {
-  const { lead, sub } = matchHeadline(f);
+  const { lead, sub } = shiftHeadline(f);
   const subP = sub.length ? el("p", { class: "hl-sub" }) : null;
   sub.forEach((c, i) => {
     if (i) subP.appendChild(el("span", { class: "sep", "aria-hidden": "true" }, " · "));
@@ -370,7 +370,7 @@ function overviewError(e) {
 
 async function renderOverview() {
   const [f] = await Promise.all([
-    loadMatchDay(),
+    loadShift(),
     document.fonts?.load?.('700 16px "Sofia Sans Condensed"').catch(() => null),
   ]);
   const m = factoryModel(f);
@@ -382,21 +382,21 @@ async function renderOverview() {
   wrap.appendChild(autonomyStepDownLine()); // THE AUTONOMY LADDER: a step-down of the last 7 days
   const slot = el("div", { class: "fx-slot" });
   wrap.appendChild(factorySection(m, slot));
-  const wage = wageBill(f);
+  const costs = runningCosts(f);
   wrap.appendChild(
     el("div", { class: "fx-cols" }, [
       whatIOwnPanel(f.queue, f),
-      el("div", { class: "fx-side" }, [clockedIn(f, m), matchReport(f)]),
+      el("div", { class: "fx-side" }, [clockedIn(f, m), shiftLog(f)]),
     ]),
   );
   wrap.appendChild(
-    el("div", { class: "ov-prog" }, [
-      cupRuns(f),
-      injuryList(f),
-      leagueTable(f),
-      wage,
-      fullTime(f),
-      fixtures(f),
+    el("div", { class: "ov-refp" }, [
+      productionRuns(f),
+      breakdowns(f),
+      outputByRepo(f),
+      costs,
+      despatched(f),
+      orderBook(f),
     ]),
   );
   // A signature of what was drawn: an unchanged factory keeps its DOM on refresh.
@@ -430,7 +430,7 @@ async function renderOverview() {
       f.budget,
       f.lifetimeBudget,
       f.health?.usage_pause?.active,
-      f.clubName,
+      f.factoryName,
       f.summary.deliveredToday,
       f.events[0]?.id,
       f.health?.event_log?.events,
@@ -438,11 +438,11 @@ async function renderOverview() {
   );
   wrap._mounted = () => {
     mountScene(slot, m, carry);
-    wage._arrive?.();
+    costs._arrive?.();
   };
   if (typeof window.ResizeObserver === "function") {
-    const ro = new window.ResizeObserver(() => wage._arrive?.());
-    const host = wage.querySelector(".wage-host");
+    const ro = new window.ResizeObserver(() => costs._arrive?.());
+    const host = costs.querySelector(".cost-host");
     if (host) ro.observe(host);
     wrap._dispose = () => ro.disconnect();
   }

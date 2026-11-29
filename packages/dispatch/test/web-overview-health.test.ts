@@ -108,8 +108,8 @@ describe("web: Overview cycle-time/throughput from /api/health", () => {
   });
 
   it("renders cycle-time and throughput from /api/health, not a client recompute", async () => {
-    // Match Day: the form guide (cycle time, throughput…) lives in the Health view
-    // (the physio room); the Overview is the comp's programme (team sheet, board).
+    // the shift: the flow panel (cycle time, throughput…) lives in the Health view
+    // (the maintenance board); the Overview is the comp's reference panels (needs-you rail, board).
     location.hash = "#/health";
     await loadApp();
 
@@ -168,7 +168,7 @@ describe("web: Overview cycle-time/throughput from /api/health", () => {
     stubFetch();
     mountShell("#/health");
     await loadApp();
-    // Health sends the window its four measures and the Referee's record cover.
+    // Health sends the window its four measures and the Inspection record cover.
     expect(urls().length).toBeGreaterThan(0);
     expect(urls().every((u) => /window_days=30\b/.test(u) && !u.includes("view="))).toBe(true);
   });
@@ -217,7 +217,7 @@ describe("web: Overview cycle-time/throughput from /api/health", () => {
       expect(u).toContain("view=summary");
       expect(u).toContain("window_days=30");
     }
-    const facts = [...document.querySelectorAll(".wage-facts > div")].find(
+    const facts = [...document.querySelectorAll(".cost-facts > div")].find(
       (d) => d.querySelector("dt")?.textContent === "Per accepted change",
     )!;
     expect(facts.querySelector("dd")?.textContent).toContain("$2.50");

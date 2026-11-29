@@ -1,4 +1,4 @@
-// S12 the boot room carries the fourteen settings. Only what the operator really
+// S12 the control room carries the fourteen settings. Only what the operator really
 // exported is env-locked (run-suites.sh exports GAFFER_SANDBOX=auto) and that row is
 // read-only; the server refuses to write it. A derived value the environment sets
 // (GAFFER_NOTIFY_DESKTOP=0, also exported) is listed under Overridden from the
@@ -102,8 +102,8 @@ export default async function s12(t, L) {
 
   // ── Discard drops an unsaved edit ─────────────────────────────────────────
   await t.setSetting("GAFFER_CONCURRENCY", "4");
-  const dirty = (await p.textContent(".boot-dirty").catch(() => "")) || "";
-  await p.locator('.boot-save button:has-text("Discard")').click();
+  const dirty = (await p.textContent(".ctl-dirty").catch(() => "")) || "";
+  await p.locator('.ctl-save button:has-text("Discard")').click();
   await L.sleep(900);
   const val = await p
     .locator("#set-GAFFER_CONCURRENCY input")

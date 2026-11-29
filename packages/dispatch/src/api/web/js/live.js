@@ -4,13 +4,13 @@
 import { table } from "./lookup.js";
 import { api, authToken } from "./api.js";
 import { BOTTOM_NAV_IDS, fitNav, navCounts, navMenuEl } from "./chrome.js";
-import { refreshSquad, squad } from "./club.js";
+import { refreshCrew, crew } from "./roster.js";
 import { app, bottomnav } from "./dom.js";
 import { parseJsonSafe } from "./format.js";
 import { freshness } from "./freshness.js";
-import { clubName } from "./kit.js";
+import { factoryName } from "./livery.js";
 import { renderLogin } from "./login.js";
-import { OFF_PITCH, ON_PITCH, allTickets } from "./matchday.js";
+import { OFF_FLOOR, ON_FLOOR, allTickets } from "./shift.js";
 import {
   VIEWS,
   activeArea,
@@ -79,7 +79,7 @@ function busyEditing() {
 // silence (the server pings every 15s) as a dead connection, so a half-open
 // socket after sleep or a network change can't keep the header saying "Live".
 let liveStreamAbort = null;
-const SQUAD_EVENTS = new Set(["club.updated", "agent.display_updated", "agent.registered"]);
+const CREW_EVENTS = new Set(["club.updated", "agent.display_updated", "agent.registered"]);
 let liveStreamSeq = null;
 let liveRefreshTimer = null;
 const LIVE_REFRESH_DEBOUNCE_MS = 400;
@@ -152,9 +152,9 @@ async function startLiveStream() {
         // page shows may be stale, and no event will say so. Re-read it.
         if (isReset) scheduleLiveRefresh();
         if (isEvent) {
-          // The stream carries no agent_display: a rename or a new agent re-reads the squad.
+          // The stream carries no agent_display: a rename or a new agent re-reads the crew.
           const type = (parseJsonSafe(data) || {}).event_type;
-          if (SQUAD_EVENTS.has(type)) refreshSquad();
+          if (CREW_EVENTS.has(type)) refreshCrew();
           else scheduleLiveRefresh();
         }
       }
@@ -362,9 +362,9 @@ function announce(msg) {
   });
 }
 
-/** The club's name under the crest: the factory node on the scope map (read once). */
+/** The factory's name under the badge: the factory node on the scope map (read once). */
 let factoryNamePromise = null;
-function factoryName() {
+function mapFactoryName() {
   if (!factoryNamePromise) {
     factoryNamePromise = api("GET", "/scope/nodes")
       .then((r) => (r.nodes || []).find((n) => n.type === "factory")?.name || null)
@@ -386,12 +386,13 @@ async function updateNavBadges() {
     const { summary } = await api("GET", "/api/dashboard");
     const s = summary.ticketsByStatus || {};
     // Work = everything live: Ready through To merge, plus blocked, paused and failed.
-    navCounts.work = [...ON_PITCH, ...OFF_PITCH].reduce((n, k) => n + (s[k] || 0), 0);
+    navCounts.work = [...ON_FLOOR, ...OFF_FLOOR].reduce((n, k) => n + (s[k] || 0), 0);
     navCounts.review = s.in_review || 0;
-    // Under the crest: the factory's name, while the club has no name of its own.
-    const club = squad.club && squad.club.name ? null : summary.clubName || (await factoryName());
+    // Under the badge: the factory's name, while the factory has no name of its own.
+    const named =
+      crew.club && crew.club.name ? null : summary.factoryName || (await mapFactoryName());
     const sub = document.getElementById("brand-sub");
-    if (sub) sub.textContent = club && club !== clubName() ? club : "";
+    if (sub) sub.textContent = named && named !== factoryName() ? named : "";
     document.querySelectorAll(".nav-count[data-count]").forEach((n) => {
       const id = n.dataset.count;
       const v = navCounts[id];
@@ -401,7 +402,7 @@ async function updateNavBadges() {
         n.classList.toggle("urgent", id === "review");
         // The Work count is unexplained on screen: its title and label say what it
         // counts (live tickets, ready through to merge plus blocked/paused/failed;
-        // drafts are on the bench, not in it).
+        // drafts are standing by, not in it).
         const what =
           id === "review"
             ? `${v} waiting for your sign-off`

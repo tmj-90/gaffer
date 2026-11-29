@@ -160,7 +160,7 @@ async function auditA11y(pg, v, width) {
         });
         // Count what axe could not measure because of what is BEHIND the text
         // (pseudo-elements, images, gradients, overlap). Content it declines to
-        // judge as text (a lone "·", "✓" or crest letter) and SVG chart text (its
+        // judge as text (a lone "·", "✓" or badge letter) and SVG chart text (its
         // <svg> is an image to axe; chart text uses the ink tokens) are not budgeted.
         const inc = r.incomplete.find((x) => x.id === "color-contrast");
         const incomplete = inc
@@ -679,7 +679,7 @@ try {
             "Review packet: the machine-checked criterion shows the runner's exit 0 and its command",
           )
         : bad(`Review packet: AC table runner row '${acRow.slice(0, 200)}'`);
-      // Both themes: the strip and the table under the dark kit, audited like the views.
+      // Both themes: the strip and the table under the dark colours, audited like the views.
       await page.emulateMedia({ colorScheme: "dark" });
       await sleep(300);
       const bg = await page.$eval(".vd-cells", (e) => getComputedStyle(e).backgroundColor);
@@ -1232,7 +1232,7 @@ try {
   if (!(await page.$('[data-testid="maintenance-toggle"]'))) {
     bad("Settings: Idle loops panel has no maintenance toggle");
   } else {
-    // The boot room folds its long sections; open the idle-loop scans as a user
+    // The control room folds its long sections; open the idle-loop scans as a user
     // would (its summary), then work its switches.
     if (!(await page.$("#idle-loops[open]"))) await page.click("#idle-loops > summary");
     // The switch inputs are visually hidden (the track is the control), so a user
@@ -1345,11 +1345,11 @@ try {
     }
   }
 
-  // ── 6d. the club and the squad: the crest names the club from /api/club, and the
-  //        Squad page renames an agent in place (shirt number + display name).
+  // ── 6d. the factory and the crew: the badge names the factory from /api/club, and the
+  //        Crew page renames an agent in place (clock card number + display name).
   {
     const club = (await api("GET", "/api/club")).json.club;
-    // The old Squad address still lands on the Crew page.
+    // The old Crew address still lands on the Crew page.
     await page.goto(`${BASE}/#/squad`, { waitUntil: "load" });
     await sleep(1200);
     const landed = await page.evaluate(() => document.getElementById("app")?.dataset.view);
@@ -1358,19 +1358,19 @@ try {
       : bad(`#/squad landed on '${landed}', not the Crew page`);
     const crestName = ((await page.textContent(".brand-name").catch(() => "")) || "").trim();
     club && crestName.toLowerCase() === String(club.name_effective).toLowerCase()
-      ? ok(`crest names the club: '${crestName}' (GET /api/club)`)
-      : bad(`crest reads '${crestName}', /api/club says '${club && club.name_effective}'`);
+      ? ok(`badge names the club: '${crestName}' (GET /api/club)`)
+      : bad(`badge reads '${crestName}', /api/club says '${club && club.name_effective}'`);
     const agents = (await api("GET", "/api/squad")).json.agents || [];
-    const rows = await page.locator(".sq-table tbody tr").count();
+    const rows = await page.locator(".cw-table tbody tr").count();
     if (!agents.length) note("squad: no agents registered, rename step skipped");
-    else if (rows !== agents.length) bad(`squad: ${rows} rows for ${agents.length} agents`);
+    else if (rows !== agents.length) bad(`crew: ${rows} rows for ${agents.length} agents`);
     else {
       const a0 = agents[0];
-      const row = page.locator(`.sq-table tbody tr[data-id="${a0.agent_id}"]`);
-      await row.locator("button.sq-rename").click();
-      await row.locator("input.sq-name-in").fill("Regression Kev");
-      await row.locator("input.sq-no-in").fill("9");
-      await row.locator("button.sq-save").click();
+      const row = page.locator(`.cw-table tbody tr[data-id="${a0.agent_id}"]`);
+      await row.locator("button.cw-rename").click();
+      await row.locator("input.cw-name-in").fill("Regression Kev");
+      await row.locator("input.cw-no-in").fill("9");
+      await row.locator("button.cw-save").click();
       await sleep(800);
       const after = (await api("GET", "/api/squad")).json.agents.find(
         (x) => x.agent_id === a0.agent_id,
@@ -1381,7 +1381,7 @@ try {
       after.shirt_number === 9 &&
       /Regression Kev/.test(txt)
         ? ok("squad: an agent renamed inline wears No. 9 as 'Regression Kev'")
-        : bad(`squad rename did not land: ${JSON.stringify(after)} row='${txt.slice(0, 120)}'`);
+        : bad(`crew rename did not land: ${JSON.stringify(after)} row='${txt.slice(0, 120)}'`);
       await shot(page, "squad-renamed");
       // Put it back, so the steps after this read the factory as seeded.
       await api("PATCH", `/api/squad/agents/${a0.agent_id}`, {
@@ -1545,7 +1545,7 @@ try {
   }
 
   // ── 6b. health: flow efficiency claims only agent-working time ──────────────
-  //   The merged ticket above has a transition history, so the form guide shows the
+  //   The merged ticket above has a transition history, so the flow panel shows the
   //   flow efficiency as working time and lists where shipped tickets waited (the
   //   merge queue on its own) instead of counting review and the queue as work.
   {
@@ -1609,8 +1609,8 @@ try {
   //     controls (Search, New, Logout) stay inside the viewport;
   //   mobile-overview-overflow: no view is wider than the viewport, down to 320px;
   //   settings-access-giant-icon: no 24-grid icon renders wider than 48px;
-  //   squashed-shirt: no sized svg (agent shirt, repo kit, card) is squeezed below
-  //     its drawn aspect ratio by a flex row (the shirt was 0px wide at 320);
+  //   squashed-clock card: no sized svg (agent clock card, repo colours, card) is squeezed below
+  //     its drawn aspect ratio by a flex row (the clock card was 0px wide at 320);
   //   hero-banners-below-fold: the first board card / the board's Needs you counter are on screen;
   //   axe-gate-blind-contrast: the WCAG audit also runs at 390px.
   {
@@ -1706,8 +1706,8 @@ try {
             hlLeadsWithNumber: [...document.querySelectorAll(".prod-board .hl-block")]
               .map((n) => n.textContent.trim())
               .filter((t) => /^#\d/.test(t)),
-            // The Map: a ground card never clips its own words, never runs off the
-            // pitch, and the server's implicit "repo:<name>" scope is not a ground.
+            // The Map: an area card never clips its own words, never runs off the
+            // deck, and the server's implicit "repo:<name>" scope is not an area.
             grounds: [...document.querySelectorAll(".scope-graph .scope-gnode")]
               .filter((g) => g.getBoundingClientRect().width)
               .flatMap((g) => {

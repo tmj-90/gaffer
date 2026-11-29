@@ -136,7 +136,9 @@ describe("web overview: the production board's sentence and counters", () => {
   });
 
   it("the count is the headline's; the sub line keeps only the queue's breakdown", async () => {
-    tickets = [BLOCKED, REVIEW, MERGE];
+    // The claimed ticket is on the floor: Agents working counts live claims on real tickets.
+    const HELD = { ...BLOCKED, id: "tk-3", number: 3, title: "X", status: "in_progress" };
+    tickets = [BLOCKED, REVIEW, MERGE, HELD];
     claims = [{ id: "c1", ticket_id: "tk-3", ticket_number: 3, ticket_title: "X", agent_id: "a" }];
     queue = {
       items: [item("parked", BLOCKED), item("review", REVIEW), item("awaiting_merge", MERGE)],

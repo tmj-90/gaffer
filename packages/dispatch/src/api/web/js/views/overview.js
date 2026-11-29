@@ -109,7 +109,9 @@ function productionBoard(f, m) {
     if (i) subP.appendChild(el("span", { class: "sep", "aria-hidden": "true" }, " · "));
     subP.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
   });
-  const onClaim = f.summary.activeClaims ?? f.claims.length;
+  // Agents working is the robots that are working: live claims only. A dead agent's
+  // claim, past its heartbeat and not yet taken back, is nobody working.
+  const onClaim = m.working;
   const delivered = f.summary.deliveredToday ?? 0;
   const usual = usualDelivered(f.health);
   const need = f.items.length;

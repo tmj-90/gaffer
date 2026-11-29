@@ -245,7 +245,9 @@ describe("web: the factory floor on the home", () => {
     expect(document.querySelector(".fx-scene")).toBe(scene);
     expect(snap()).toBe(first);
     expect(seen).toHaveLength(0);
-  });
+    // An hour is 400 refreshes of the whole page: about ten seconds alone and more beside
+    // the rest of the suite, so this one test has its own limit.
+  }, 120_000);
 
   it("places each ticket at its station through the one table; the list says it in words", async () => {
     mountShell("#/overview");
@@ -639,9 +641,16 @@ describe("web: the factory floor on the home", () => {
     await boot();
     await sceneReady();
     expect(document.querySelector(".fx-arm.is-working")).not.toBeNull();
+    const working = () =>
+      [...document.querySelectorAll(".prod-cell")]
+        .find((c) => c.querySelector(".prod-lab")?.textContent === "Agents working")
+        ?.querySelector(".fx-flip")?.textContent;
+    expect(working()).toBe("1");
     vi.setSystemTime(Date.now() + 5 * 60e3);
     await refreshNow();
     await until(() => !document.querySelector(".fx-arm.is-working"));
+    // The counter says what the arms show: nobody is working on a claim past its heartbeat.
+    expect(working()).toBe("0");
     expect(parcel(3)?.dataset.station).toBe("assembly");
     expect(parcel(3)?.getAttribute("aria-label")).toBe("#3 Wire the invoice totals, in progress");
   });

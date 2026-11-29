@@ -144,7 +144,7 @@ describe("web: the command palette opens a ticket by number", () => {
     releaseTickets();
     for (let i = 0; i < 6; i++) await tick();
     const input = document.querySelector<HTMLInputElement>(".palette-input")!;
-    input.value = "crew";
+    input.value = "squad";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     const first = document.querySelector(".palette-item.active");
     expect(first?.querySelector(".pi-label")?.textContent).toBe("Crew");

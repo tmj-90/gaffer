@@ -71,6 +71,7 @@ type Payload = {
   items?: unknown[];
   whoami?: unknown;
   today?: number | null;
+  down?: boolean;
 };
 let P: Payload = { tickets: [] };
 
@@ -86,6 +87,7 @@ function stubFetch() {
             headers: { "content-type": "application/json" },
           });
         const pathOnly = new URL(url, "http://x").pathname;
+        if (P.down) throw new TypeError("Failed to fetch");
         if (url.includes("/api/whoami")) return json(P.whoami || { capability: "full" });
         if (url.includes("/api/squad")) return json({ club: CLUB, agents: SQUAD });
         if (url.includes("/api/club")) return json({ club: CLUB });
@@ -105,8 +107,14 @@ function stubFetch() {
           return json({ agents: [{ id: "ag-2", display_name: "crew-delivery-02" }] });
         if (url.includes("/api/dashboard"))
           return json({ summary: { ticketsByStatus: {}, deliveredToday: 1 } });
-        if (url.includes("/api/human-queue"))
-          return json({ items: P.items || [], counts: { total: (P.items || []).length } });
+        if (url.includes("/api/human-queue")) {
+          // An item with `waitedFrom` has waited since then: the server's waitedMs grows.
+          const items = (P.items || []).map((i) => {
+            const from = (i as { waitedFrom?: number }).waitedFrom;
+            return from ? { ...(i as object), waitedMs: Date.now() - from } : i;
+          });
+          return json({ items, counts: { total: items.length } });
+        }
         if (url.includes("/api/cost"))
           return json(P.today === null ? {} : { today_usd: P.today ?? 4.1, total_usd: 9 });
         if (url.includes("/api/settings"))
@@ -209,6 +217,8 @@ describe("web: the factory floor on the home", () => {
   // First in the file: no earlier boot's refresh interval is left running beside it.
   it("an hour with no new data moves nothing: no parcel, counter or lorry", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
+    // The claim stays live through the hour (a claim that goes stale is new data).
+    (P.claims![0] as { expires_at: string }).expires_at = soon(600);
     mountShell("#/overview");
     await boot();
     await sceneReady();
@@ -575,6 +585,145 @@ describe("web: the factory floor on the home", () => {
     expect(rows[1]!.querySelector("button.own-more")).toBeNull();
   });
 
+  // The reviewer's cases: what a refresh can bring, and what the scene must do with it.
+  const refreshNow = async () => {
+    const { refreshCurrentView } = await mod("js/live.js");
+    refreshCurrentView();
+  };
+  const transforms = () =>
+    new Map(
+      [...document.querySelectorAll<SVGAElement>(".fx-parcel")].map((a) => [
+        a.dataset.n,
+        a.style.transform,
+      ]),
+    );
+
+  it("a re-render for unrelated data (a waiting clock ticking) moves nothing in the scene", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    (P.items![0] as { waitedFrom?: number }).waitedFrom = Date.now() - 5 * 60e3;
+    mountShell("#/overview");
+    await boot();
+    await sceneReady();
+    const scene = document.querySelector(".fx-scene")!;
+    const page = document.querySelector("#app > .view-overview")!;
+    const first = transforms();
+    const seen: MutationRecord[] = [];
+    const mo = new MutationObserver((r) => seen.push(...r));
+    mo.observe(scene, { subtree: true, attributes: true, childList: true, characterData: true });
+    // Three minutes: the waited time changes the page's signature every minute.
+    await vi.advanceTimersByTimeAsync(3 * 60e3);
+    await until(() => document.querySelector("#app > .view-overview") !== page);
+    mo.disconnect();
+    seen.push(...mo.takeRecords());
+    expect(document.querySelector(".fx-scene")).toBe(scene);
+    expect(transforms()).toEqual(first);
+    expect(seen).toHaveLength(0);
+    expect(document.querySelector(".fx-lorry")?.classList.contains("is-leaving")).toBe(false);
+  });
+
+  it("a claim that goes stale with no other change stops its robot at the next refresh", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    (P.claims![0] as { expires_at: string }).expires_at = soon(2);
+    mountShell("#/overview");
+    await boot();
+    await sceneReady();
+    expect(document.querySelector(".fx-arm.is-working")).not.toBeNull();
+    vi.setSystemTime(Date.now() + 5 * 60e3);
+    await refreshNow();
+    await until(() => !document.querySelector(".fx-arm.is-working"));
+    expect(parcel(3)?.dataset.station).toBe("assembly");
+    expect(parcel(3)?.getAttribute("aria-label")).toBe("#3 Wire the invoice totals, in progress");
+  });
+
+  it("a failed refresh leaves the scene as it stood", async () => {
+    mountShell("#/overview");
+    await boot();
+    await sceneReady();
+    const scene = document.querySelector(".fx-scene")!;
+    const first = transforms();
+    P.tickets.find((t) => t.number === 2)!.status = "in_review";
+    P.down = true;
+    await refreshNow();
+    for (let i = 0; i < 20; i++) await tick();
+    expect(document.querySelector(".fx-scene")).toBe(scene);
+    expect(transforms()).toEqual(first);
+    expect(parcel(2)?.dataset.station).toBe("stores");
+  });
+
+  it("backwards, gone, two landings at once: each parcel does what its ticket did", async () => {
+    mountShell("#/overview");
+    await boot();
+    await sceneReady();
+    const first = transforms();
+    const lorry = document.querySelector(".fx-lorry")!;
+    const by = (n: number) => P.tickets.find((t) => t.number === n)!;
+    // Out of order: the same tickets in another order move nothing.
+    P.tickets.reverse();
+    by(1).updated_at = ago(0); // a change the page notices, so it re-renders
+    await refreshNow();
+    await until(() => document.querySelector("#app > .view-overview"));
+    for (let i = 0; i < 20; i++) await tick();
+    expect(transforms()).toEqual(first);
+    // In review back to in progress; one cancelled; two land at once.
+    by(4).status = "in_progress";
+    by(2).status = "cancelled";
+    by(5).status = "done";
+    by(6).status = "done";
+    for (const n of [2, 4, 5, 6]) by(n).updated_at = ago(0);
+    await refreshNow();
+    await until(() => lorry.classList.contains("is-leaving"));
+    expect(parcel(4)?.dataset.station).toBe("assembly");
+    expect(parcel(2)).toBeNull();
+    expect(lorry.getAttribute("data-load")).toBe("#5, #6");
+    const now = transforms();
+    const changed = [...first].filter(([n, tf]) => now.get(n) !== tf).map(([n]) => n);
+    expect(changed.sort()).toEqual(["2", "4", "5", "6"]);
+  });
+
+  it("a page hidden during a change shows it, and the landing, once it is shown again", async () => {
+    mountShell("#/overview");
+    await boot();
+    await sceneReady();
+    const lorry = document.querySelector(".fx-lorry")!;
+    const six = P.tickets.find((t) => t.number === 6)!;
+    six.status = "done";
+    six.updated_at = ago(0);
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    await refreshNow();
+    for (let i = 0; i < 20; i++) await tick();
+    expect(parcel(6)?.dataset.station).toBe("loading");
+    expect(lorry.classList.contains("is-leaving")).toBe(false);
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "visible",
+    });
+    await refreshNow();
+    await until(() => lorry.classList.contains("is-leaving"));
+    expect(parcel(6)?.dataset.station).toBe("despatch");
+  });
+
+  it("a focused parcel keeps the focus when a refresh carries the scene and when it moves", async () => {
+    mountShell("#/overview");
+    await boot();
+    await sceneReady();
+    const two = parcel(2)!;
+    two.focus();
+    expect(document.activeElement).toBe(two);
+    const t1 = P.tickets.find((t) => t.number === 1)!;
+    t1.status = "ready";
+    t1.updated_at = ago(0);
+    await refreshNow();
+    await until(() => parcel(1)?.dataset.station === "stores");
+    expect(document.activeElement).toBe(two);
+    const t2 = P.tickets.find((t) => t.number === 2)!;
+    t2.status = "in_progress";
+    t2.updated_at = ago(0);
+    await refreshNow();
+    await until(() => parcel(2)?.dataset.station === "assembly");
+    expect(parcel(2)).toBe(two);
+    expect(document.activeElement).toBe(two);
+  });
+
   it("at phone width the drawing scrolls inside its own box, never the page", () => {
     const css = readFileSync(path.join(WEB, "css/views/factory.css"), "utf8");
     expect(/\.fx-box-in\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/overflow-x:\s*auto/);
@@ -877,6 +1026,54 @@ describe("web: the factory scene, model in, DOM out", () => {
     expect(document.activeElement).toBe(two);
     two.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
     expect(document.activeElement).toBe(one);
+  });
+
+  it("a flagged parcel's flag is never covered: a stacked parcel is drawn under the row below it", () => {
+    // Six drafts: slots 0-3 on the belt, 4-5 stacked on top. #1 needs you and sits in
+    // slot 0 (flagged first), right under #5 in slot 4.
+    const tickets = many(6, "draft");
+    const items = [{ kind: "decision", ticket: { id: "tk-1", number: 1 } }];
+    const { sc } = make(world(tickets, { items }));
+    const one = sc.nodes.get("tk-1")!;
+    expect(one.classList.contains("is-needs")).toBe(true);
+    const xy = (a: SVGAElement) =>
+      /translate\((\S+)px, (\S+)px\)/.exec(a.style.transform)!.slice(1).map(Number);
+    const [x1, y1] = xy(one);
+    const above = [...sc.nodes.values()].find((a) => {
+      const [x, y] = xy(a);
+      return x === x1 && y < y1;
+    })!;
+    expect(above, "a parcel stacked over #1").toBeTruthy();
+    // The flag reaches 42 up from the parcel's foot, past the 24 the box takes: the
+    // parcel above covers it unless #1 is painted later.
+    expect(y1 - xy(above)[1]).toBeLessThan(42);
+    expect(above.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A parcel that becomes flagged later is still painted over the one above it, and a
+    // neighbour leaving shifts nothing.
+    const before = new Map([...sc.nodes].map(([id, a]) => [id, a.style.transform]));
+    tickets[1]!.status = "ready";
+    apply(
+      sc,
+      world(tickets, {
+        items: [...items, { kind: "decision", ticket: { id: "tk-2", number: 2 } }],
+      }),
+    );
+    for (const [id, tf] of before)
+      if (id !== "tk-2") expect(sc.nodes.get(id)?.style.transform).toBe(tf);
+    for (const a of sc.root.querySelectorAll<SVGAElement>(".fx-parcels-up .fx-parcel"))
+      expect(a.compareDocumentPosition(one) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("the agents past the drawn arms are a count with a name", () => {
+    const agents = Array.from({ length: 5 }, (_, i) => ({ id: `ag-${i}`, display_name: `c-${i}` }));
+    const { sc } = make(world([], { agents }));
+    const more = sc.root.querySelector(".fx-arm-more")!;
+    expect(more.textContent).toBe("+1");
+    expect(more.getAttribute("aria-label")).toBe("1 more agent");
+    expect(more.getAttribute("aria-hidden")).toBeNull();
+    apply(sc, world([], { agents: agents.slice(0, 2) }));
+    expect(more.textContent).toBe("");
+    expect(more.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("the roof sign shows the factory's own name as text", () => {

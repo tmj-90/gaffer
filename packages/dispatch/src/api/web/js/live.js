@@ -292,9 +292,19 @@ function refreshCurrentView() {
       // mount as short placeholders, and a shorter page would clamp scroll to 0.
       app.style.minHeight = `${app.offsetHeight}px`;
       const restoreForms = carryOpenForms(current, content);
+      // A node the new page carries over (the home's factory scene) loses focus when
+      // the old page leaves the document: give it back once the node is in again.
+      const focused = document.activeElement;
       mountView(content);
       se.scrollTop = y;
-      restoreForms();
+      if (
+        !restoreForms() &&
+        focused &&
+        focused !== document.body &&
+        focused.isConnected &&
+        document.activeElement !== focused
+      )
+        focused.focus({ preventScroll: true });
       flipDigits(content, prevDigits);
       const release = () => {
         if (app.firstElementChild === content) app.style.minHeight = "";

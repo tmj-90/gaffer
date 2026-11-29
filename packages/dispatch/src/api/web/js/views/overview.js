@@ -406,8 +406,21 @@ async function renderOverview() {
         i.decisionId,
         Math.floor((i.waitedMs || 0) / 60000),
       ]),
-      f.tickets.map((t) => [t.id, t.status, t.updated_at, t.title]),
-      f.claims.map((c) => [c.ticket_id, c.agent_id, c.expires_at]),
+      f.tickets.map((t) => [
+        t.id,
+        t.status,
+        t.updated_at,
+        t.title,
+        t.claim ? [t.claim.agentId, Boolean(t.claim.stale)] : null,
+      ]),
+      // Whether each claim is past its heartbeat now: a dead agent's claim row never
+      // changes, but its robot must stop when the claim goes stale.
+      f.claims.map((c) => [
+        c.ticket_id,
+        c.agent_id,
+        c.expires_at,
+        Boolean(c.expires_at && Date.parse(c.expires_at) < f.now),
+      ]),
       f.agents.map((a) => [a.id, a.display_name, a.agent_type]),
       [...f.runByTicket].map(([n, r]) => [n, r.num_turns, r.cost_usd, r.outcome]),
       f.cost?.today_usd,

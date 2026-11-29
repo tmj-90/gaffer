@@ -536,6 +536,8 @@ function setAttr(n, k, v) {
 }
 
 let pageWatch = false;
+/** True between a Tab key going down and coming up: focus that arrives then came by Tab. */
+let tabbing = false;
 /** Animations stop while the page is hidden: one listener for the document. */
 function watchPage() {
   if (pageWatch || typeof document === "undefined") return;
@@ -544,6 +546,8 @@ function watchPage() {
     document.documentElement.classList.toggle("page-hidden", document.hidden === true);
   document.addEventListener("visibilitychange", sync);
   sync();
+  document.addEventListener("keydown", (e) => (tabbing = e.key === "Tab"), true);
+  document.addEventListener("keyup", () => (tabbing = false), true);
 }
 
 /**
@@ -583,16 +587,12 @@ function stationTabOrder(svg) {
     const all = [...svg.querySelectorAll("a.fx-parcel, a.fx-crate[href]")];
     all[e.shiftKey ? 0 : all.length - 1]?.focus();
   });
-  // Tabbing in lands on the first stop going forward, the last going back (a click
-  // focuses what was clicked: only keyboard entry is redirected).
-  let pointing = false;
-  svg.addEventListener("pointerdown", () => {
-    pointing = true;
-    queueMicrotask(() => (pointing = false));
-  });
+  // Tabbing in lands on the first stop going forward, the last going back. Only Tab
+  // entry is redirected: a click, a screen reader moving to a parcel, or a script
+  // putting the focus back keeps the parcel it chose.
   svg.addEventListener("focusin", (e) => {
     const from = e.relatedTarget;
-    if (pointing || !from || svg.contains(from)) return;
+    if (!tabbing || !from || svg.contains(from)) return;
     const list = ordered();
     const forward = Boolean(from.compareDocumentPosition(svg) & from.DOCUMENT_POSITION_FOLLOWING);
     const want = forward ? list[0] : list[list.length - 1];
@@ -610,12 +610,15 @@ function createScene() {
     "aria-label":
       "The factory. Each parcel is a ticket; the station list below says the same in words.",
   });
+  // Parcels in two layers: those stacked above the belt first, then those on it, so a
+  // parcel's flag (which reaches up past its lid) is never covered by the one above it.
+  refs.parcelsUp = s("g", { class: "fx-parcels fx-parcels-up" });
   refs.parcels = s("g", { class: "fx-parcels" });
   refs.crates = s("g", { class: "fx-crates" });
   refs.arms = s("g", { class: "fx-arms" });
   refs.armMore = s("text", {
     class: "fx-arm-more",
-    x: 444,
+    x: 434,
     y: 272,
     "text-anchor": "end",
     "aria-hidden": "true",
@@ -631,6 +634,7 @@ function createScene() {
     drawJam(refs),
     // The machines sit behind the parcels, so a scanner's light never tints a flag.
     drawMachines(refs),
+    refs.parcelsUp,
     refs.parcels,
     refs.crates,
     refs.arms,
@@ -715,6 +719,19 @@ function applyModel(sc, m) {
       sc.nodes.delete(id);
       did.removed.push(id);
     }
+  const layerOf = (y) => (y < GEO.belt.y ? sc.refs.parcelsUp : sc.refs.parcels);
+  // A parcel that changes layer is moved there before its new place is set, and the
+  // browser takes its old place as its style first, so the move still slides.
+  let relayered = false;
+  for (const [id] of shown) {
+    const a = sc.nodes.get(id);
+    const layer = layerOf(want.get(id)[1]);
+    if (a && a.parentNode !== layer) {
+      layer.appendChild(a);
+      relayered = true;
+    }
+  }
+  if (relayered) void sc.svg.getBoundingClientRect?.();
   for (const [id, p] of shown) {
     const [x, y] = want.get(id);
     const pos = `translate(${x}px, ${y}px)`;
@@ -723,7 +740,7 @@ function applyModel(sc, m) {
       a = parcelNode(p);
       a.style.transform = pos;
       paintParcel(a, p);
-      sc.refs.parcels.appendChild(a);
+      layerOf(y).appendChild(a);
       sc.nodes.set(id, a);
       did.added.push(id);
       continue;
@@ -754,6 +771,15 @@ function applyModel(sc, m) {
   });
   const more = m.robots.length - fit.length;
   setText(sc.refs.armMore, more > 0 ? `+${more}` : "");
+  if (more > 0) {
+    setAttr(sc.refs.armMore, "role", "img");
+    setAttr(sc.refs.armMore, "aria-label", plural(more, "more agent"));
+    sc.refs.armMore.removeAttribute("aria-hidden");
+  } else {
+    sc.refs.armMore.removeAttribute("role");
+    sc.refs.armMore.removeAttribute("aria-label");
+    setAttr(sc.refs.armMore, "aria-hidden", "true");
+  }
 
   // Machines with real work, the line's state, the crane's load, the jam beacon.
   sc.refs.scan.classList.toggle("is-on", m.scanning);
@@ -772,7 +798,9 @@ function applyModel(sc, m) {
   // The lorry leaves only for a ticket seen to land between two refreshes.
   const now = new Map([...m.open, ...m.despatched].map((p) => [p.id, p.status]));
   if (sc.prev) {
-    const landed = m.despatched.filter((p) => sc.prev.has(p.id) && sc.prev.get(p.id) !== "done");
+    const landed = m.despatched
+      .filter((p) => sc.prev.has(p.id) && sc.prev.get(p.id) !== "done")
+      .sort((a, b) => (a.number ?? 0) - (b.number ?? 0));
     if (landed.length) {
       did.load = landed.map((p) => p.number);
       depart(sc, landed);
@@ -805,9 +833,45 @@ function depart(sc, landed) {
 /** The live scene, kept across refreshes of the home page. */
 let live = null;
 
-/** Is the scene on screen now? (A refresh carries it; a navigation draws it afresh.) */
+/**
+ * A refresh carries the scene into a new page, and taking it out of the document
+ * restarts every CSS animation in it (the belt, the smoke, a working arm, a lorry on
+ * its way out would all snap back). holdMotion notes where each running animation is
+ * while the scene is still on screen; resumeMotion puts each one back where it would
+ * be now, once the scene is back in the document. Nothing starts or stops here: the
+ * model still decides what runs.
+ */
+function holdMotion(sc) {
+  if (!sc || typeof sc.root.getAnimations !== "function") return;
+  sc.held = {
+    at: performance.now(),
+    list: sc.root
+      .getAnimations({ subtree: true })
+      .map((a) => ({ el: a.effect && a.effect.target, name: a.animationName, t: a.currentTime }))
+      .filter((x) => x.el && x.name && typeof x.t === "number"),
+  };
+}
+function resumeMotion(sc) {
+  const held = sc.held;
+  sc.held = null;
+  if (!held || typeof sc.root.getAnimations !== "function") return;
+  const gap = performance.now() - held.at;
+  for (const a of sc.root.getAnimations({ subtree: true })) {
+    const was = held.list.find(
+      (x) => x.el === (a.effect && a.effect.target) && x.name === a.animationName,
+    );
+    if (was) a.currentTime = was.t + gap;
+  }
+}
+
+/**
+ * Is the scene on screen now? (A refresh carries it; a navigation draws it afresh.)
+ * When it is, where its animations are is noted, for the carry to keep.
+ */
 function sceneContinues() {
-  return Boolean(live && live.root.isConnected);
+  const on = Boolean(live && live.root.isConnected);
+  if (on) holdMotion(live);
+  return on;
 }
 
 /**
@@ -827,6 +891,7 @@ function mountScene(slot, m, carry) {
   // Re-inserted: let the browser take the parcels' old places as their style first,
   // so the new places below are a change it can transition.
   void live.root.getBoundingClientRect?.();
+  resumeMotion(live);
   applyModel(live, m);
   return live;
 }

@@ -78,7 +78,7 @@ const RETIRED = new RegExp(
 
 /** Contract names and ordinary English, removed before the scan. */
 const ALLOWED: RegExp[] = [
-  /\/api\/(club|squad)\b[\w/:${}.()"' -]*/g, // the REST routes
+  /\/api\/(club|squad)\b[\w/:${}.()-]*/g, // the REST routes (the path only, no words after it)
   /\bapi\/(club|squad)\b/g,
   /#\/squad\b/g, // the old link that lands on Crew
   /\bclub\.updated\b/g, // the event type
@@ -251,6 +251,8 @@ describe("web: one vocabulary, factory not football", () => {
       "Fixtures",
     ]);
     expect(hits("The next free agent claims it; it honours the setting.")).toEqual([]);
+    // The route is allowed, the words after it are still read.
+    expect(hits("GET /api/club returns the club name")).toEqual(["club"]);
     expect(jsStrings('el("h2", {}, "Squad")').map((s) => s.text)).toContain("Squad");
   });
 });

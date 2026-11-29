@@ -1076,6 +1076,34 @@ describe("web: the factory scene, model in, DOM out", () => {
     expect(more.getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("Tab off either end of the drawing goes to the next stop outside it, not round again", () => {
+    const tickets = [tk(1, "ready"), tk(2, "draft"), tk(3, "in_review")];
+    const { sc } = make(world(tickets));
+    const app = document.getElementById("app")!;
+    const before = document.createElement("a");
+    before.href = "#before";
+    const after = document.createElement("a");
+    after.href = "#after";
+    app.prepend(before);
+    app.append(after);
+    // jsdom lays nothing out: every element counts as on screen here.
+    vi.spyOn(Element.prototype, "getClientRects").mockReturnValue([{}] as unknown as DOMRectList);
+    const tab = (shiftKey: boolean) => {
+      const at = document.activeElement!;
+      at.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Tab", shiftKey, bubbles: true, cancelable: true }),
+      );
+      at.dispatchEvent(new KeyboardEvent("keyup", { key: "Tab", shiftKey, bubbles: true }));
+    };
+    sc.nodes.get("tk-3")!.focus(); // the last stop: Inspection comes after Drawing and Stores
+    tab(false);
+    expect(document.activeElement).toBe(after);
+    sc.nodes.get("tk-2")!.focus(); // the first stop: the Drawing office
+    tab(true);
+    expect(document.activeElement).toBe(before);
+    vi.restoreAllMocks();
+  });
+
   it("the roof sign shows the factory's own name as text", () => {
     const f = world([]);
     f.clubName = `<b>Evil</b> Works`;

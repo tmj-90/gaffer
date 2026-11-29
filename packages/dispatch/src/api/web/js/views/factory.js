@@ -557,6 +557,20 @@ function watchPage() {
  * order tickets first appeared). Leaving the drawing at either end is the browser's
  * own Tab.
  */
+/** The first Tab stop after the drawing (or the last before it, going back), or null. */
+function outsideStop(svg, back) {
+  const stops = [
+    ...document.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
+    ),
+  ].filter((n) => !svg.contains(n) && n.getClientRects().length && !n.closest("[inert]"));
+  if (back)
+    return (
+      stops.filter((n) => n.compareDocumentPosition(svg) & n.DOCUMENT_POSITION_FOLLOWING).pop() ||
+      null
+    );
+  return stops.find((n) => svg.compareDocumentPosition(n) & n.DOCUMENT_POSITION_FOLLOWING) || null;
+}
 function stationTabOrder(svg) {
   const rank = (a) => {
     const i = FLOOR_ORDER.indexOf(a.dataset.station);
@@ -582,10 +596,14 @@ function stationTabOrder(svg) {
       next.focus();
       return;
     }
-    // Off the end: hand the browser the element at that end of the DOM, and its own
-    // Tab carries on out of the drawing from there.
-    const all = [...svg.querySelectorAll("a.fx-parcel, a.fx-crate[href]")];
-    all[e.shiftKey ? 0 : all.length - 1]?.focus();
+    // Off the end: the next stop outside the drawing, in the page's order. (Handing the
+    // browser the element at that end of the DOM and letting its own Tab carry on
+    // stopped once on the drawing's root going back, and went round to #1 going on.)
+    const out = outsideStop(svg, e.shiftKey);
+    if (out) {
+      e.preventDefault();
+      out.focus();
+    }
   });
   // Tabbing in lands on the first stop going forward, the last going back. Only Tab
   // entry is redirected: a click, a screen reader moving to a parcel, or a script

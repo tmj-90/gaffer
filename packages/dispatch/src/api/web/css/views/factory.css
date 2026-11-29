@@ -675,6 +675,13 @@
   .fx-parcel:focus {
     outline: none;
   }
+  /* A ring clear of the box: the thicker box stroke alone was ink on ink in the day
+     kit (--focus is the ink there), and could not be seen. */
+  .fx-parcel:focus-visible,
+  .fx-crate:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
   .fx-parcel:focus-visible .fx-box,
   .fx-crate:focus-visible .fx-crate-box {
     stroke: var(--focus);

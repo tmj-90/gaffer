@@ -234,7 +234,7 @@ async function renderClearDesk(wrap) {
     ],
   );
 
-  // Still playing: who is delivering what, so you know what lands here next.
+  // Still working: who is delivering what, so you know what lands here next.
   const claimFor = new Map(claims.map((c) => [c.ticket_id, c]));
   const playRow = (t) => {
     const c = claimFor.get(t.id);
@@ -277,7 +277,7 @@ async function renderClearDesk(wrap) {
  * Review: the gaffer's sign-off, one change per page. The queue runs across the
  * top as tabs (#/review/<id>; #/review opens the first). The sign-off block —
  * Approve, Send back, Won't do — sits above the fold beside the diff, with the
- * flags (yellow flags) under it and a goal-difference file list over the diff.
+ * flags (yellow flags) under it and a change-bar file list over the diff.
  * Keys: j / k next / previous change, a arm → a approve, r send back.
  */
 async function renderReview(param) {

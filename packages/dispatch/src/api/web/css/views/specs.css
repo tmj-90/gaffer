@@ -1,4 +1,4 @@
-/* Specs — the spec list: each spec is a play (a page of intent) with its status
+/* Specs — the spec list: each spec a page of intent with its status
    and a flow panel of its clauses (one square each: satisfied, covered, a gap);
    a spec's page traces clause by clause to the criteria and tickets that prove
    it, with the gaps called out first on a red block. */
@@ -9,7 +9,7 @@
     row-gap: var(--s5);
   }
 
-  /* --- the plays ----------------------------------------------------------- */
+  /* --- the specs ----------------------------------------------------------- */
   .spec-list {
     display: grid;
   }

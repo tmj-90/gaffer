@@ -28,8 +28,8 @@ const OFF_FLOOR = new Set(["blocked", "paused", "failed"]);
 const STANDING_BY = new Set(["draft", "refining"]);
 /**
  * An epic whose every unfinished ticket is still a draft (or refining) is not
- * being played, it is waiting for someone to ready its tickets: "Nothing is holding
- * it" said the opposite. Answers that sentence, or null when anything is in play.
+ * under way, it is waiting for someone to ready its tickets: "Nothing is holding
+ * it" said the opposite. Answers that sentence, or null when anything is on the floor.
  */
 function notStartedLine(members) {
   const left = members.filter((t) => t.status !== "done" && t.status !== "cancelled");
@@ -399,7 +399,7 @@ async function loadShift() {
 /** The window the Overview reads its health figures over: Health's default, 30 days. */
 const OVERVIEW_WINDOW_DAYS = 30;
 
-/** The ticket a team-sheet row is about (with its current status), if any. */
+/** The ticket a needs-you row is about (with its current status), if any. */
 function rowTicket(f, it) {
   return it.ticket ? f.byId.get(it.ticket.id) || it.ticket : null;
 }

@@ -267,7 +267,7 @@ function memorySignature(base, loreRes) {
 
 /**
  * The factory's numbers for this repo, on the board: drafts that wait
- * for you (lit yellow when any), the honours (features shipped of all), and the
+ * for you (lit yellow when any), the product line (features shipped of all), and the
  * date of the survey. Every figure is one the responses gave us.
  */
 function memoryStats(repo, digestRes, featuresRes, allDrafts, draftsFor) {

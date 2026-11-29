@@ -208,7 +208,7 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
   });
   // Held too long: in flight (an agent has it, or it is paused), past the stuck
   // threshold, and not already counted above. A draft or a ready ticket that has
-  // waited a day is a queue, not an breakdown: it goes to the phases of play as a
+  // waited a day is a queue, not a breakdown: it goes to the stages of work as a
   // flow note (card._waiting), so a normal backlog never keeps Health in alarm.
   const stuckAll = (summary.stuckTickets || []).map((s) => ({ ...s, updated_at: s.since }));
   const waiting = stuckAll.filter((s) => HELD_WAITING.has(s.status));
@@ -304,11 +304,11 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
   return card;
 }
 
-/** Statuses where a ticket waits its turn: held long there is a queue, not an breakdown. */
+/** Statuses where a ticket waits its turn: held long there is a queue, not a breakdown. */
 const HELD_WAITING = new Set(["draft", "refining", "ready"]);
 
 /**
- * The flow note under the phases of play: what has waited past the stuck limit on
+ * The flow note under the stages of work: what has waited past the stuck limit on
  * standing by or in its box, oldest first, each a link. Null when nothing has.
  */
 function waitingNote(w) {

@@ -3,7 +3,7 @@
    The gaffer is the foreman; the dashboard is the factory on its shift.
    Colour vocabularies never overlap:
      factory colours (brand + trim) ........ identity only: header, badge, clock cards, blocks
-                                       (a factory colour within OKLab 15 of a inspection
+                                       (a factory colour within OKLab 15 of an inspection
                                        card never reaches a block, a stripe or a chart:
                                        see liveryTokens in js/livery.js)
      chart marks (--viz-*) .......... data only, never the colours, never a flag colour

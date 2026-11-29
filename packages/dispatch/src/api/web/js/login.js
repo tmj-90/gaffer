@@ -35,7 +35,7 @@ function renderLogin(wasWrong) {
     "aria-describedby": wasWrong ? "login-error login-hint" : "login-hint",
     "aria-invalid": wasWrong ? "true" : null,
   });
-  // The members' entrance: a match ticket. The brand colour stub is the factory; the
+  // The staff entrance: a gate pass. The brand colour stub is the factory; the
   // rest is the one field, the one button, and where the token comes from.
   const form = el("form", { class: "login-gate gate-ticket", "aria-labelledby": "login-title" }, [
     el("div", { class: "gate-stub", "aria-hidden": "true" }, [

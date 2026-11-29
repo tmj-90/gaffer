@@ -235,9 +235,9 @@ function ownReason(it, i, reason) {
   return [p, btn];
 }
 
-/** Team-sheet rows that name the agent who played the ticket. */
+/** Needs-you rows that name the agent who built the ticket. */
 const OWN_BY_KINDS = new Set(["review", "awaiting_merge", "parked"]);
-/** One team-sheet row: rank · card · kind · #ref, the title (a link), the reason, the wait, the action. */
+/** One needs-you row: rank · card · kind · #ref, the title (a link), the reason, the wait, the action. */
 function renderOwnedItem(it, i = 0, f = null) {
   const t = it.ticket;
   const href = t ? (it.kind === "review" ? `#/review/${t.id}` : `#/ticket/${t.id}`) : null;

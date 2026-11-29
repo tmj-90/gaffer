@@ -1527,7 +1527,7 @@ async function renderHealth() {
       cost: hT >= sum(hB, hF) ? hT - sum(hB, hF) : 3 * (sum(hB, hF) - hT),
       grid: () => [span(7, hurt), span(5, bouncing, fitness), span(12, devFlow)],
     },
-    // the table and the phases of play beside the breakdown and the plant check
+    // the table and the stages of work beside the breakdown and the plant check
     {
       cost: Math.abs(sum(hT, hP) - sum(hB, hF)),
       grid: () => [span(7, hurt, devFlow), span(5, bouncing, fitness)],

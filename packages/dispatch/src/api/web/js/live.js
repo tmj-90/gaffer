@@ -185,7 +185,7 @@ const VIEW_SIGNATURES = table({
   review: async () => {
     const tickets = (await allTickets("status=in_review", { full: true })).tickets;
     if (tickets.length) return reviewSignature(tickets);
-    // The clear desk shows what moved on and who is still playing: watch those.
+    // The clear desk shows what moved on and who is still working: watch those.
     const all = (await allTickets()).tickets;
     return clearDeskSignature(all);
   },

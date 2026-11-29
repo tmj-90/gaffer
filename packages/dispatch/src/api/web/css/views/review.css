@@ -466,7 +466,7 @@
 
   /* --- the diff (review + ticket) ------------------------------------------------ */
   /* A repo's diff: a caption (repo · base…branch · totals), the file list in its
-     own frame with goal-difference bars, then one framed block per file with a
+     own frame with change bars, then one framed block per file with a
      scoreboard-black head. A flagged file carries a yellow ring. */
   .diff-box {
     display: grid;
@@ -521,7 +521,7 @@
   .diff-del-stat {
     color: var(--del);
   }
-  /* The file list: flag · path · +/− · goal-difference bar. */
+  /* The file list: flag · path · +/− · change bar. */
   .diff-filestrip {
     display: grid;
     background: var(--paper);

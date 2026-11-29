@@ -1,7 +1,7 @@
 /* Epics. Each epic is a production run: the table gives one
    line per epic, then each epic is a reference panel with what holds it,
-   and the stages: one concrete lane per round, the tickets as fixture cards, joined by
-   bracket lines to what they wait on (drawn from the real dependencies). */
+   and the stages: one concrete lane per stage, the tickets as paper cards, joined by
+   lines to what they wait on (drawn from the real dependencies). */
 
 @layer views {
   .view-epics {
@@ -136,7 +136,7 @@
     margin-bottom: var(--s3);
   }
 
-  /* --- the stages: one concrete lane per round ----------------------------------- */
+  /* --- the stages: one concrete lane per stage ----------------------------------- */
   .ep-draw-scroll {
     overflow-x: auto;
     border-radius: var(--r);
@@ -160,7 +160,7 @@
   .ep-round-head {
     position: relative;
     z-index: 2;
-    /* Its lane's own grass: the bracket-line svg (z-index 1) runs under the whole
+    /* Its lane's own concrete: the bracket-line svg (z-index 1) runs under the whole
        draw, and text over a transparent box above an svg has no measurable
        background, so the contrast audit could not check the round names. */
     background: inherit;
@@ -198,7 +198,7 @@
     list-style: none;
   }
 
-  /* A ticket card: a paper counter on the grass. */
+  /* A ticket card: a paper counter on the concrete. */
   .dag-node {
     position: relative;
     z-index: 2;
@@ -285,7 +285,7 @@
     height: 12px;
   }
 
-  /* The bracket lines sit on the grass, under the cards. */
+  /* The dependency lines sit on the concrete, under the cards. */
   .ep-lines {
     position: absolute;
     top: 0;

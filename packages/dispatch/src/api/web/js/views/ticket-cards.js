@@ -206,7 +206,7 @@ function ticketEvidenceCard(evidence, acList, repos) {
 /**
  * What shipped, from the delivery's own diff stat (the diff_summary evidence the
  * runner recorded): after the merge the branch and main agree, so a live diff is
- * empty. Each file with its goal-difference bar. Null when there is no stat.
+ * empty. Each file with its change bar. Null when there is no stat.
  */
 function shippedFiles(evidence) {
   const ev = (evidence || []).filter((e) => e.evidence_type === "diff_summary").pop();

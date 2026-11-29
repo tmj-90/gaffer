@@ -1,6 +1,6 @@
-/* Work — the board as concrete lane on a deck-side stand: scoreboard-black lane
+/* Work: the board as concrete lanes on the shop floor: board-black lane
    heads with their true counts, paper cards with a hard counter shadow, a yellow
-   card on what waits on you and a red frame on what is blocked. All 8 lanes fit
+   flag on what waits on you and a red frame on what is blocked. All 8 lanes fit
    at 1440 with no page scroll; 761–1180 the board scrolls inside itself; on a
    phone the lanes stack in urgency order and fold. The list is an output table. */
 

@@ -194,7 +194,7 @@ describe("web: Health — the physio room", () => {
   it("counts each ticket once, under its worst complaint, with its tickets as links", async () => {
     // #6 is blocked and also held too long; #9 is only held (in progress for days).
     // The table must not count #6 twice. (#9 was a draft here; a draft that waits is
-    // now a queue, not an breakdown: see the next test.)
+    // now a queue, not a breakdown: see the next test.)
     tickets = [
       { id: "t6", number: 6, title: "Six", status: "blocked", updated_at: "2026-10-29T09:00:00Z" },
       {

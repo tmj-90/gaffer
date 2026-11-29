@@ -32,7 +32,7 @@
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1fr);
   }
 
-  /* --- phases of play: the development flow on a strip of deck --------------
+  /* --- stages of work: the development flow on a strip of deck --------------
      One concrete stripe per stage (the texture is the axis, drawing office to despatch); each stage a
      counter with its §6 glyph, the count in paint below. */
   .pipeline {

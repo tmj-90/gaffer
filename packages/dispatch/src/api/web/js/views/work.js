@@ -452,8 +452,8 @@ async function workReference() {
 
 // --- View: Work (the board on concrete lanes, and the list as an output table) ----
 //
-// The comp's Work board: scoreboard-black lane heads with their true counts over
-// mown-grass lanes, paper cards with a hard counter shadow, a yellow flag on what
+// The comp's Work board: board-black lane heads with their true counts over
+// concrete lanes, paper cards with a hard counter shadow, a yellow flag on what
 // waits on you and a red frame on what is blocked. A card is an <article>: its
 // title is the link (stretched over the card), so Move, the repo and the by-hand
 // actions are real buttons beside it, never inside a link. On a phone the lanes

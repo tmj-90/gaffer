@@ -28,7 +28,7 @@ const REPO_GROUPS = [
 ];
 
 /**
- * The boundary editor: the areas this ticket may play on — which repos it may
+ * The boundary editor: the areas this ticket may work in: which repos it may
  * write, read or test. Suggestions are not a boundary until confirmed. Once the
  * ticket is merged the boundary is its record and reads only (no controls).
  */

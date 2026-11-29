@@ -106,7 +106,7 @@ async function renderEpics(param) {
   // A deep link (#/epics/:nodeId) scrolls to that epic.
   const focusId = param || null;
   const signal = routeSignal();
-  // Claims (who wears which ticket) and specs (what an epic is played to) are
+  // Claims (who holds which ticket) and specs (what an epic is built to) are
   // extras: the epics still reads without them.
   const extra = (p, fallback) =>
     api("GET", p, undefined, { signal }).catch((e) => {
@@ -185,7 +185,7 @@ async function renderEpics(param) {
     agentByTicket.set(c.ticket_id, agentWho(c.agent_id, c.agent_display_name));
   }
 
-  // An epic played to a spec: the spec names the epic as its scope node.
+  // An epic built to a spec: the spec names the epic as its scope node.
   const specByEpic = new Map();
   for (const s of (specsRes && specsRes.specs) || []) {
     if (s.scope_node_id && membersByEpic.has(s.scope_node_id) && !specByEpic.has(s.scope_node_id))
@@ -237,7 +237,7 @@ async function renderEpics(param) {
     list.appendChild(renderEpicCard(s, ctx, specByEpic.get(s.epic.id), focusId === s.epic.id));
   wrap.appendChild(list);
 
-  // The draw's bracket lines are measured once the page is laid out, and again
+  // The stages' dependency lines are measured once the page is laid out, and again
   // whenever a draw changes size (fonts landing, a resize, a fold opening).
   let ro = null;
   wrap._mounted = () => {
@@ -303,7 +303,7 @@ function ticketList(ts) {
   return ns.length > 1 ? `${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]}` : ns[0] || "";
 }
 
-/** The table: one line per epic — its rounds, how far it has got, what holds it. */
+/** The table: one line per epic: its stages, how far it has got, what holds it. */
 function epicTable(epicRows) {
   const rows = epicRows.map((s) => {
     const name = s.epic.name;
@@ -409,8 +409,8 @@ function epicTable(epicRows) {
 /**
  * One epic: a reference panel. The trim block carries its name and how far it
  * has got (a red flag when a ticket holds it); then what holds it and the one
- * thing to do about it, the brief, the spec it is played to, the stages (every
- * ticket, round by round, joined by bracket lines), and the next up.
+ * thing to do about it, the brief, the spec it is built to, the stages (every
+ * ticket, stage by stage, joined by dependency lines), and the next up.
  */
 function renderEpicCard(s, ctx, specLink, focused) {
   const { epic, members, byPhase, phases, done, held, waits, needs, nextUp, liveIdx, won } = s;
@@ -570,8 +570,8 @@ function epicRoundName(byPhase, phases, i) {
 }
 
 /**
- * The draw: one concrete lane per round (a column at desktop, stacked on a phone),
- * every ticket a ticket card in its round, ordered so the bracket lines cross
+ * The stages: one concrete lane per stage (a column at desktop, stacked on a phone),
+ * every ticket a ticket card in its stage, ordered so the dependency lines cross
  * as little as they can. The lines (drawn by drawEpicLines once laid out) join
  * each ticket to what it waits on: solid when met, dashed when not, red dashed
  * out of a held ticket.

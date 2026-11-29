@@ -307,7 +307,7 @@
     color: var(--ink-2);
   }
 
-  /* The proposal: the stages, round by round. */
+  /* The proposal: the stages, stage by stage. */
   .pb-proposal {
     align-self: stretch;
     display: grid;

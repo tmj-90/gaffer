@@ -922,7 +922,7 @@
     }
   }
 
-  /* --- bars: band-and-pointer, goal-difference, budget ---------------------- */
+  /* --- bars: band-and-pointer, change bar, budget ---------------------- */
   .band {
     position: relative;
     height: 8px;

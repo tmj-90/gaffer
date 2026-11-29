@@ -206,7 +206,7 @@ function repoDiffSection(rd, repoIdx = 0, { collapsed = false } = {}) {
   }
 
   // The file list: one row per file, flagged files carry a yellow flag, and a
-  // goal-difference bar shows lines added (green) against lines removed (red).
+  // change bar shows lines added (green) against lines removed (red).
   const strip = el("nav", { class: "diff-filestrip", "aria-label": "Files in this diff" });
   const filesBox = el("div", { class: "diff-files" });
   const maxLines = Math.max(1, ...files.map((f) => f.additions + f.deletions));

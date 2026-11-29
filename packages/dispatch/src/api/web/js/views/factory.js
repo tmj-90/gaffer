@@ -832,6 +832,15 @@ function applyModel(sc, m) {
 function depart(sc, landed) {
   const { lorry, cargo, load } = sc.refs;
   while (cargo.firstChild) cargo.removeChild(cargo.firstChild);
+  const nums = landed.map((p) => `#${p.number}`).join(", ");
+  lorry.setAttribute("data-load", nums);
+  load.textContent = `The lorry left with ${nums} at ${clockTime(Date.now())}.`;
+  // Reduced motion: no drive-off, and so no animationend to empty the deck. The lorry
+  // has already gone and an empty one stands at the dock; the caption says what left.
+  if (sc.root.classList.contains("fx-reduce") || prefersReducedMotion()) {
+    lorry.classList.remove("is-leaving");
+    return;
+  }
   landed.slice(0, 3).forEach((p, i) => {
     const x = 1262 + i * 30;
     cargo.append(
@@ -839,9 +848,6 @@ function depart(sc, landed) {
       s("text", { class: "fx-pk-no", x, y: 482, "text-anchor": "middle" }, String(p.number ?? "")),
     );
   });
-  const nums = landed.map((p) => `#${p.number}`).join(", ");
-  lorry.setAttribute("data-load", nums);
-  load.textContent = `The lorry left with ${nums} at ${clockTime(Date.now())}.`;
   lorry.classList.remove("is-leaving");
   // Restart the drive-off even when it is still running from the last landing.
   void lorry.getBoundingClientRect?.();

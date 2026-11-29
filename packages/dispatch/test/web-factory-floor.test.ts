@@ -999,6 +999,25 @@ describe("web: the factory scene, model in, DOM out", () => {
     expect(motion).toMatch(/animation: fx-dash/);
   });
 
+  it("reduced motion: a landing leaves no loaded lorry standing at the dock", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({
+      matches: q.includes("reduce"),
+      media: q,
+      addEventListener() {},
+      removeEventListener() {},
+    }));
+    const tickets = [tk(1, "ready_for_merge")];
+    const { sc } = make(world(tickets));
+    tickets[0]!.status = "done";
+    tickets[0]!.updated_at = ago(0);
+    expect(apply(sc, world(tickets)).load).toEqual([1]);
+    const lorry = sc.root.querySelector(".fx-lorry")!;
+    expect(lorry.getAttribute("data-load")).toBe("#1");
+    expect(lorry.classList.contains("is-leaving")).toBe(false);
+    expect(sc.root.querySelector(".fx-cargo")?.childNodes.length).toBe(0);
+    expect(sc.root.querySelector(".fx-load")?.textContent).toMatch(/^The lorry left with #1 at /);
+  });
+
   it("animations stop while the page is hidden", () => {
     make(world(many(1, "ready")));
     Object.defineProperty(document, "hidden", { configurable: true, get: () => true });

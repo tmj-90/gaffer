@@ -294,7 +294,7 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
 
   const card = el("div", { class: "card panel needs-hero" }, [
     // A plain level-2 head: Health keeps its blocks for the four measures (A-03).
-    panelHead("In for maintenance", items.length ? plural(total, "thing") : "all clear", null, {
+    panelHead("Needs attention", items.length ? plural(total, "thing") : "all clear", null, {
       level: 2,
     }),
     body,

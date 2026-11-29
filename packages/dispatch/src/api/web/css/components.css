@@ -726,7 +726,8 @@
   .scoreboard {
     background: var(--board);
     color: var(--board-ink);
-    border-bottom: 4px solid var(--yellow);
+    /* A steel rule, not yellow: yellow is "needs you" only. */
+    border-bottom: 4px solid var(--girder-edge);
     /* The board is dark in both themes: its chart marks take the board steps. */
     --viz-mark: var(--viz-board-mark);
     --viz-accent: var(--viz-board-accent);

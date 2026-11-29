@@ -1408,7 +1408,7 @@ async function renderHealth() {
   const verdict = ledgerBroken
     ? "The ledger has been altered."
     : inForMaintenance
-      ? `${plural(inForMaintenance, "thing")} in for maintenance.`
+      ? `${plural(inForMaintenance, "thing")} ${inForMaintenance === 1 ? "needs" : "need"} attention.`
       : brokenDown.length
         ? `Running well, with ${brokenDown.length === 1 ? "a recurring breakdown" : "recurring breakdowns"}.`
         : "Running well.";

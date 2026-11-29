@@ -156,7 +156,7 @@ describe("web: Health view", () => {
     // The view header names the surface.
     // the shift: the maintenance board's headline is the fitness verdict, one sentence.
     expect(document.querySelector(".health-view h1")?.textContent).toMatch(
-      /running well|in for maintenance|ledger/i,
+      /running well|need attention|ledger/i,
     );
 
     // The ledger figures left the scoreboard (F-A1): one quiet row in "Where the running costs

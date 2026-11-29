@@ -312,6 +312,11 @@ describe("web: status yellow is only status", () => {
     expect(active).not.toMatch(/--yellow/);
   });
 
+  it("the scoreboard's rule is steel, not yellow (Health and Review lead with one)", () => {
+    expect(decls("components.css", ".scoreboard")).toMatch(/border-bottom:[^;]*--girder-edge/);
+    expect(decls("components.css", ".scoreboard")).not.toMatch(/--yellow/);
+  });
+
   it("the no-go row and the review strip's warn cell do not wear yellow", () => {
     expect(decls("views/settings.css", ".gng-list .is-nogo .vmark")).not.toMatch(/--yellow/);
     expect(decls("views/review.css", ".vd-cell.vd-warn")).not.toMatch(/--yellow/);

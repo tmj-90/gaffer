@@ -57,7 +57,7 @@ const VIEW_ALIASES = table({
   map: "factory",
   // The isometric Floor became the home's factory: its old address lands there.
   floor: "overview",
-  // The Crew page is the Crew page now: its old address lands there.
+  // The Crew page was the Squad page: its old address, #/squad, lands there.
   squad: "crew",
 });
 

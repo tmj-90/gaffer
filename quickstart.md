@@ -285,8 +285,8 @@ anything and says what to do, and with no human left in the loop the runner also
 loudly if you opt out with `GAFFER_STRICT_REQUIRE=0`. Setting
 `DISPATCH_ALLOW_AGENT_APPROVE=1` on its own does not make a run hands-off: `REVIEW_MODE`
 stays `human`, so every ticket waits in `in_review`. Any single flag you export overrides
-the mode. The docker provider is experimental; a live delivery inside it is a workflow
-you run yourself ([docs/sandbox.md](docs/sandbox.md#prove-it-on-your-own-fork)), so watch
+the mode. The docker provider is experimental; a live delivery inside it is a test
+you run yourself ([docs/sandbox.md](docs/sandbox.md#prove-it-with-a-live-agent)), so watch
 the first few tickets before you walk away.
 
 ## Run it in a container instead

@@ -615,8 +615,8 @@ function createScene() {
   refs.arms = s("g", { class: "fx-arms" });
   refs.armMore = s("text", {
     class: "fx-arm-more",
-    x: 584,
-    y: 276,
+    x: 444,
+    y: 272,
     "text-anchor": "end",
     "aria-hidden": "true",
   });

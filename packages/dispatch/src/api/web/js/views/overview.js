@@ -146,7 +146,7 @@ function productionBoard(f, m) {
         value: onClaim,
         flip: "pitch",
         href: "#clocked-in",
-        sub: f.slots ? `of ${f.slots} slots` : "on a live claim",
+        sub: f.slots ? `of ${plural(f.slots, "slot")}` : "on a live claim",
         title: f.slots
           ? `${onClaim} of ${f.slots} agent slots working`
           : `${onClaim} agents working`,

@@ -339,10 +339,10 @@ describe("web: the factory floor on the home", () => {
     expect(parcel(3)?.getAttribute("aria-label")).toBe(
       "#3 Wire the invoice totals, in progress, Kev (No. 9) on it",
     );
-    // The robots wear the factory's own colours.
+    // The robots wear the factory's own colours, through the kit's contrast guards.
     const css = readFileSync(path.join(WEB, "css/views/factory.css"), "utf8");
-    expect(/\.fx-bot-plate\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/fill:\s*var\(--kit-1\)/);
-    expect(/\.fx-arm-in\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/stroke:\s*var\(--kit-2\)/);
+    expect(/\.fx-bot-plate\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/fill:\s*var\(--claret\)/);
+    expect(/\.fx-arm-in\s*\{([^}]*)\}/.exec(css)?.[1]).toMatch(/stroke:\s*var\(--sky\)/);
 
     vi.resetModules();
     document.body.innerHTML = "";

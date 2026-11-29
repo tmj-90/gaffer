@@ -449,8 +449,11 @@
   .fx-sign-plate {
     fill: var(--fx-line);
   }
+  /* The factory's colours through the kit's guarded role tokens: a club colour too
+     close to a referee's card falls back to the house colour, so a robot or the sign
+     is never mistaken for a yellow "needs you" flag or a red one. */
   .fx-sign-stripe {
-    fill: var(--kit-1);
+    fill: var(--claret);
   }
   .fx-sign-t {
     font: 900 56px var(--f-stencil);
@@ -706,7 +709,7 @@
     stroke-linejoin: round;
   }
   .fx-arm-in {
-    stroke: var(--kit-2);
+    stroke: var(--sky);
     stroke-width: 6;
     fill: none;
     stroke-linecap: round;
@@ -729,13 +732,13 @@
     opacity: 0;
   }
   .fx-bot-plate {
-    fill: var(--kit-1);
+    fill: var(--claret);
     stroke: var(--fx-line);
     stroke-width: 3;
   }
   .fx-bot-no {
     font: 800 14px var(--f-stencil);
-    fill: var(--on-kit-1);
+    fill: var(--on-claret);
   }
   .fx-swing {
     transform-origin: 0 16px;
@@ -1147,8 +1150,8 @@
     place-items: center;
     width: 40px;
     height: 36px;
-    background: var(--kit-1);
-    color: var(--on-kit-1);
+    background: var(--claret);
+    color: var(--on-claret);
     border: 2px solid var(--fx-line);
     font: 800 var(--t20) / 1 var(--f-stencil);
   }

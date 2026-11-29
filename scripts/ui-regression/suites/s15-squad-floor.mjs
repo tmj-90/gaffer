@@ -28,8 +28,8 @@ export default async function s15(t, L) {
   await t.visit("crew");
   await p.locator("button.badge-btn").click();
   await p.waitForSelector(".factory-form", { timeout: 8000 });
-  await p.fill('input[name="club_name"]', "Regression Rovers");
-  await p.fill('input[name="short_name"]', "RRFC");
+  await p.fill('input[name="factory_name"]', "Regression Works");
+  await p.fill('input[name="short_name"]', "RWK");
   await p.locator('input[name="kit_primary"]').evaluate((n, v) => {
     n.value = v;
     n.dispatchEvent(new Event("input", { bubbles: true }));
@@ -52,8 +52,8 @@ export default async function s15(t, L) {
     res &&
       res.status() < 300 &&
       body.kit_primary?.toLowerCase() === "#f5e663" &&
-      club.name_effective === "Regression Rovers",
-    "Name your factory saved the name, short name and both kit colours (PATCH /api/club)",
+      club.name_effective === "Regression Works",
+    "Name your factory saved the name, short name and both colours (PATCH /api/club)",
     `club save: ${res && res.status()} body=${JSON.stringify(body)} club=${JSON.stringify(club).slice(0, 160)}`,
   );
   await L.sleep(800);
@@ -65,11 +65,11 @@ export default async function s15(t, L) {
       : "";
   });
   t.check(
-    /Regression Rovers/i.test(brand),
+    /Regression Works/i.test(brand),
     `the header wears the new club name ('${brand}')`,
     `the header reads '${brand}' after the save`,
   );
-  t.note(`header ink on the light #f5e663 kit: ${ink}`);
+  t.note(`header ink on the light #f5e663 colours: ${ink}`);
   await L.api("PATCH", "/api/club", {
     name: before?.name ?? null,
     short_name: before?.short_name ?? null,
@@ -119,7 +119,7 @@ export default async function s15(t, L) {
       holder.display_name_effective || holder.display_name || holder.default_display_name || "";
     t.check(
       err && err.includes(holderName),
-      `a shirt number another agent wears is refused, naming ${holderName}`,
+      `a clock number another agent has is refused, naming ${holderName}`,
       `taken-number rename: '${(err || (await row.textContent())).slice(0, 160)}'`,
     );
     const still = (await L.api("GET", "/api/squad")).json.agents.find(
@@ -128,7 +128,7 @@ export default async function s15(t, L) {
     t.check(
       still.shirt_number !== 7,
       "the refused number was not applied",
-      `agent ${a.agent_id} now wears ${still.shirt_number}`,
+      `agent ${a.agent_id} now has clock number ${still.shirt_number}`,
     );
   } else t.bad("could not get two agents on the crew for the taken-number check");
 

@@ -685,8 +685,8 @@ try {
       const bg = await page.$eval(".vd-cells", (e) => getComputedStyle(e).backgroundColor);
       const light = /rgb\((2[3-5]\d), (2[3-5]\d), (2[3-5]\d)\)/.test(bg);
       !light
-        ? ok(`Review packet: the strip follows the dark kit (${bg})`)
-        : bad(`Review packet: the strip stayed light under the dark kit (${bg})`);
+        ? ok(`Review packet: the strip follows the dark theme (${bg})`)
+        : bad(`Review packet: the strip stayed light under the dark theme (${bg})`);
       await shot(page, "review-packet-dark");
       if (AXE_SOURCE) await auditA11y(page, "review-packet-dark", "1400");
       await page.emulateMedia({ colorScheme: "light" });

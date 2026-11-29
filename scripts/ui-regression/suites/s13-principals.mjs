@@ -125,7 +125,7 @@ export default async function s13(t, L) {
       `Crew with a read token offers ${rename} Rename button(s)`,
     );
     await rp
-      .locator(".brand, .factory-crest, .brand-name")
+      .locator(".brand, .badge-btn, .brand-name")
       .first()
       .click()
       .catch(() => {});

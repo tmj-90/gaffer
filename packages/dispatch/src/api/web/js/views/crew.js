@@ -82,7 +82,7 @@ function openFactorySheet() {
   const hintId = `factory-hint-${++appState.fieldSeq}`;
   const nameIn = el("input", {
     type: "text",
-    name: "club_name",
+    name: "factory_name",
     class: "factory-name-in",
     maxlength: "60",
     value: view.name || "",

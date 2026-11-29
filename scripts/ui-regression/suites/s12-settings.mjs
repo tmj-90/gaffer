@@ -42,7 +42,7 @@ export default async function s12(t, L) {
     JSON.stringify(ids) === JSON.stringify([...FOURTEEN].sort()) &&
       (await p.locator("#set-AUTO_MERGE, #set-REVIEW_MODE, #set-GAFFER_TICK_TIMEOUT").count()) ===
         0,
-    "the boot room has one control per setting (the fourteen; the Autonomy mode is the dial) and none for an old knob",
+    "the control room has one control per setting (the fourteen; the Autonomy mode is the dial) and none for an old knob",
     `controls: ${JSON.stringify(ids)}`,
   );
 
@@ -96,7 +96,7 @@ export default async function s12(t, L) {
   );
   t.check(
     /Changes apply on the next tick/.test(head),
-    "the boot room says changes apply on the next tick",
+    "the control room says changes apply on the next tick",
     "the 'apply on the next tick' note is missing",
   );
 

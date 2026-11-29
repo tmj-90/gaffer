@@ -70,7 +70,7 @@ function costGauge(cost) {
     svgEl("path", { class: "prod-dial-arc", d: `M${60 - R} 60A${R} ${R} 0 0 1 ${60 + R} 60` }),
     cost.cap != null
       ? svgEl("path", {
-          class: "prod-dial-red",
+          class: "prod-dial-end",
           d: `M${(60 + Math.cos(Math.PI * 0.15) * R).toFixed(1)} ${(60 - Math.sin(Math.PI * 0.15) * R).toFixed(1)}A${R} ${R} 0 0 1 ${60 + R} 60`,
         })
       : null,

@@ -127,9 +127,10 @@
     stroke: var(--board-rule);
     stroke-width: 8;
   }
-  .prod-dial-red {
+  /* The last stretch before the cap. Neutral on purpose: red says blocked or failed only. */
+  .prod-dial-end {
     fill: none;
-    stroke: var(--board-red);
+    stroke: var(--board-ink-3);
     stroke-width: 8;
   }
   .prod-needle {

@@ -376,6 +376,17 @@ describe("web: the factory floor on the home", () => {
     );
   });
 
+  it("the gauge's last stretch is neutral: red says blocked or failed, not a budget scale", async () => {
+    mountShell("#/overview");
+    await boot();
+    await sceneReady();
+    expect(document.querySelector(".prod-dial-end")).not.toBeNull();
+    const css = readFileSync(path.join(WEB, "css/views/factory.css"), "utf8");
+    const rule = /\.prod-dial-end\s*\{[^}]*\}/.exec(css)?.[0] ?? "";
+    expect(rule).toContain("stroke: var(--board-ink-3)");
+    expect(css).not.toMatch(/\.prod-dial[\w-]*\s*\{[^}]*--board-red/);
+  });
+
   it("an unread cost is said as not read, never as zero", async () => {
     P.today = null;
     mountShell("#/overview");

@@ -256,8 +256,8 @@ export default async function s9(t, L) {
   await t.visit(`ticket/${tk.id}`);
   const tp = (await p.textContent(".view").catch(() => "")) || "";
   t.check(
-    /The briefing/.test(tp),
-    "the ticket page has 'The briefing' (what the delivery prompt was primed with)",
-    "the ticket page has no briefing section",
+    /Memory primed/.test(tp),
+    "the ticket page has 'Memory primed' (what the delivery prompt was primed with)",
+    "the ticket page has no Memory primed section",
   );
 }

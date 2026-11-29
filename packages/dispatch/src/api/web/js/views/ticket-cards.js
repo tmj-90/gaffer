@@ -647,14 +647,14 @@ function memoryPrimedPanel(t, evidence, reworkTrail) {
         : { txt: statusLabel(t.status, t.landing_state).toLowerCase(), cls: "dim" };
 
   const head = el("div", { class: "panel-head ph-l2 mem-primed-head" }, [
-    el("h2", { class: "panel-title" }, "The briefing"),
+    el("h2", { class: "panel-title" }, "Memory primed"),
     el("span", { class: "panel-aux mem-primed-outcome " + outcome.cls }, outcome.txt),
   ]);
   const sub = primed.length
     ? el(
         "p",
         { class: "mem-primed-title" },
-        "Memory primed for this delivery: what the factory's memory briefed the agent with.",
+        "What the factory's memory briefed the agent with for this delivery.",
       )
     : null;
 
@@ -679,7 +679,7 @@ function memoryPrimedPanel(t, evidence, reworkTrail) {
       ),
     );
   }
-  return el("section", { class: "card panel mem-primed-card", "aria-label": "The briefing" }, [
+  return el("section", { class: "card panel mem-primed-card", "aria-label": "Memory primed" }, [
     head,
     sub,
     bodyNode,

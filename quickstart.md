@@ -63,7 +63,7 @@ questions the scan could not answer from the code (what the product is for, who 
 serves, what is out of scope). It blocks nothing. Answer it from the floor's Needs you rail when you
 have a minute; the answers become lore drafts for review.
 
-## 3. Open the control room
+## 3. Open the dashboard
 
 ```bash
 runner/gaffer dashboard

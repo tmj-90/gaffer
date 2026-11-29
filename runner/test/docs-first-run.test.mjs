@@ -80,7 +80,7 @@ check(
 );
 
 console.log("== F-02: the dashboard binds loopback unless you ask ==");
-const step3 = section(quick, "## 3. Open the control room");
+const step3 = section(quick, "## 3. Open the dashboard");
 const firstBlock = (step3.match(/```bash\n([\s\S]*?)```/) || [])[1] || "";
 check(
   "quickstart step 3's command is `runner/gaffer dashboard` without --lan",

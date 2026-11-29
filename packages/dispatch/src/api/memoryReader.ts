@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 /**
  * Server-side reader for the MEMORY product (memory-mcp).
  *
- * The unified control room serves ONE origin: the SPA hits the Dispatch API for
+ * The unified dashboard serves ONE origin: the SPA hits the Dispatch API for
  * everything, including the new Memory surfaces (Repo Digest + Feature ledger +
  * Lore). The memory data lives in a SEPARATE product, readable only through its
  * CLI's read verbs. Rather than stand up a second server, this module spawns the

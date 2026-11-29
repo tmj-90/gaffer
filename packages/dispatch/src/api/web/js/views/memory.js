@@ -22,7 +22,7 @@ import { hashText } from "./work.js";
 
 // --- View: Memory (Repo Digest · Feature ledger · Lore) ---------------------
 //
-// The unified control room reads the SEPARATE memory product (memory) through
+// The unified dashboard reads the SEPARATE memory product (memory) through
 // the Dispatch API's server-side read endpoints — ONE origin, one process. This
 // view surfaces three read-only memory artefacts and never mutates anything:
 //   • Repo Digest   — the repo's understanding (overview/structure/conventions/

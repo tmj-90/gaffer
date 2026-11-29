@@ -676,10 +676,13 @@
     outline: none;
   }
   .fx-parcel:focus-visible .fx-box,
-  .fx-parcel:hover .fx-box,
-  .fx-crate:focus-visible .fx-crate-box,
-  .fx-crate:hover .fx-crate-box {
+  .fx-crate:focus-visible .fx-crate-box {
     stroke: var(--focus);
+    stroke-width: 4;
+  }
+  /* Hover is not focus: in the night kit --focus is yellow, and yellow is "needs you". */
+  .fx-parcel:hover .fx-box,
+  .fx-crate:hover .fx-crate-box {
     stroke-width: 4;
   }
   .fx-crate.is-empty {
@@ -744,9 +747,13 @@
     transform-origin: 0 16px;
     transform-box: view-box;
   }
-  /* An idle robot folds its arm up out of the way. */
+  /* An idle robot draws its arm up under its plate, parked over its own bay, well clear
+     of the belt (the rotation it had swung the gripper into Inspection). */
   .fx-arm:not(.is-working) .fx-swing {
-    transform: rotate(-24deg);
+    transform: scaleY(0.5);
+  }
+  .fx-arm:not(.is-working) .fx-swing path {
+    vector-effect: non-scaling-stroke;
   }
   .fx-arm-more {
     font: 800 20px var(--f-display);
@@ -1109,24 +1116,30 @@
     border: 2px solid var(--frame-ink);
     background: var(--ground);
   }
+  /* The big numeral has a column of its own beside the card's words, so no line of
+     the card (a long kind label, a lore sentence) can run under it. */
   .fx-cols .own-row {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
     padding: 24px 14px 14px;
     height: 100%;
     align-content: start;
   }
   .fx-cols .own-rank {
-    position: absolute;
-    right: 14px;
-    top: 18px;
+    grid-column: 2;
+    grid-row: 1;
+    margin-top: -6px;
+    padding: 0;
     font: 900 var(--t34) / 1 var(--f-stencil);
     color: var(--ink-2);
   }
-  .fx-cols .own-head {
-    padding-right: 44px;
+  .fx-cols .own-body {
+    grid-column: 1;
+    grid-row: 1;
   }
   .fx-cols .own-cta {
     grid-column: 1;
+    grid-row: 2;
     margin-top: 6px;
   }
   .fx-cols .what-i-own > .empty-state {

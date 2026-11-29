@@ -183,7 +183,7 @@ function yflag(size = 14, cls = "") {
 // its clock card in the factory's colours with its stencil clock number.
 const CRATE_PATH = "M5 11 H35 V37 H5 Z";
 const CRATE_LID = "M3 5 H37 V11 H3 Z";
-const CRATE_PATTERNS = ["stripes", "hoops", "halves", "sash", "quarters"];
+const CRATE_PATTERNS = ["stripes", "bands", "halves", "diagonal", "quarters"];
 // Every repo name the server has shown us. Patterns are assigned over the whole
 // roster so no two repos wear the same colours (while there are patterns to go round).
 const crateRoster = new Set();
@@ -231,11 +231,11 @@ function repoCrate(repoName, size = 18) {
   if (pat === "stripes")
     for (let x = 9; x < 34; x += 8)
       fill.appendChild(svgEl("rect", { x, y: 0, width: 4, height: 40 }));
-  if (pat === "hoops")
+  if (pat === "bands")
     for (let y = 15; y < 40; y += 8)
       fill.appendChild(svgEl("rect", { x: 0, y, width: 40, height: 4 }));
   if (pat === "halves") fill.appendChild(svgEl("rect", { x: 0, y: 0, width: 20, height: 40 }));
-  if (pat === "sash") fill.appendChild(svgEl("path", { d: "M0 14 L6 8 L40 34 L34 40 Z" }));
+  if (pat === "diagonal") fill.appendChild(svgEl("path", { d: "M0 14 L6 8 L40 34 L34 40 Z" }));
   if (pat === "quarters") {
     fill.appendChild(svgEl("rect", { x: 0, y: 0, width: 20, height: 24 }));
     fill.appendChild(svgEl("rect", { x: 20, y: 24, width: 20, height: 16 }));

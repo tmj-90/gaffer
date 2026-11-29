@@ -879,6 +879,41 @@ describe("web: the factory scene, model in, DOM out", () => {
     expect(sc.nodes.get("tk-9")!.style.transform).toBe(before.get("tk-2")![1]);
   });
 
+  it("a focused parcel that moves into a full station's crate hands the focus to the crate", () => {
+    const tickets = [...many(8, "ready"), tk(20, "in_progress")];
+    const { sc } = make(world(tickets));
+    const moving = sc.nodes.get("tk-20")!;
+    moving.focus();
+    expect(document.activeElement).toBe(moving);
+    tickets[8]!.status = "ready";
+    const did = apply(sc, world(tickets));
+    expect(did.removed).toEqual(["tk-20"]);
+    const crate = sc.root.querySelector<SVGAElement>('.fx-crate[data-station="stores"]')!;
+    expect(crate.getAttribute("href")).toBe("#/work?status=ready");
+    expect(document.activeElement).toBe(crate);
+    // A parcel that leaves without focus moves no focus.
+    const other = sc.nodes.get("tk-1")!;
+    other.focus();
+    tickets.push(tk(21, "ready"));
+    apply(sc, world(tickets));
+    expect(document.activeElement).toBe(other);
+  });
+
+  it("a parcel's name carries at most 80 characters of its title; the list keeps the whole title", () => {
+    const long = `Make the ${"very ".repeat(40)}long title fit`;
+    const { sc } = make(world([tk(7, "ready", long)]));
+    const name = sc.nodes.get("tk-7")!.getAttribute("aria-label")!;
+    expect(name.startsWith("#7 Make the very")).toBe(true);
+    expect(name).toContain("…");
+    expect(name.length).toBeLessThan(long.length);
+    const title = name.slice("#7 ".length, name.indexOf("…") + 1);
+    expect(title.length).toBeLessThanOrEqual(80);
+    expect(name).toMatch(/…, /);
+    // A short title is named whole.
+    const { sc: sc2 } = make(world([tk(8, "ready", "Short and whole")]));
+    expect(sc2.nodes.get("tk-8")!.getAttribute("aria-label")).toMatch(/^#8 Short and whole, /);
+  });
+
   it("a refresh of 400 tickets rebuilds nothing: keyed nodes survive, one parcel moves", () => {
     const tickets = [...many(200, "ready"), ...many(200, "in_review", 201)];
     const { sc } = make(world(tickets));

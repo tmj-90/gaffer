@@ -55,9 +55,21 @@ const FLOOR_WORDS = table({
 const RED_STATUSES = new Set(["blocked", "failed"]);
 
 /** The sentence a parcel reads as: "#12 Fix the login redirect, in review, delivered by Kev (No. 9)". */
+/** A parcel's name carries at most this many characters of its title; the ticket has it all. */
+const NAME_TITLE_MAX = 80;
+/** The title cut at a word, with an ellipsis, when it is longer than NAME_TITLE_MAX. */
+function nameTitle(title) {
+  const t = String(title || "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (t.length <= NAME_TITLE_MAX) return t;
+  const cut = t.slice(0, NAME_TITLE_MAX - 1);
+  const sp = cut.lastIndexOf(" ");
+  return `${(sp > NAME_TITLE_MAX / 2 ? cut.slice(0, sp) : cut).trimEnd()}…`;
+}
 function floorSentence(p) {
   const named = (w) => `${w.name}${w.no ? ` (No. ${Number(w.no)})` : ""}`;
-  let s = `#${p.number} ${p.title}, ${FLOOR_WORDS[p.status] || statusLabel(p.status)}`;
+  let s = `#${p.number} ${nameTitle(p.title)}, ${FLOOR_WORDS[p.status] || statusLabel(p.status)}`;
   if (p.who) s += `, ${named(p.who)} on it${p.running ? ", its run in progress" : ""}`;
   else if (p.by) s += `, delivered by ${named(p.by)}`;
   if (p.needs) s += ", needs you";

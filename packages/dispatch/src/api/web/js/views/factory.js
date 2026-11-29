@@ -704,6 +704,7 @@ function applyModel(sc, m) {
   const did = { moved: [], added: [], removed: [], load: [] };
   const want = new Map(); // id -> [x, y]
   const shown = new Map(); // id -> parcel
+  const crated = new Map(); // id -> the station whose counted crate holds it
   for (const k of FLOOR_ORDER) {
     const list = m.byStation[k] || [];
     const here = new Set(list.map((p) => p.id));
@@ -722,6 +723,7 @@ function applyModel(sc, m) {
       const i = slots.indexOf(p.id);
       if (i < 0) {
         hidden.push(p);
+        crated.set(p.id, k);
         continue;
       }
       want.set(p.id, slotXY(k, i));
@@ -733,9 +735,14 @@ function applyModel(sc, m) {
   }
   for (const [id, a] of sc.nodes)
     if (!shown.has(id)) {
+      // A focused parcel that moves into a full station's counted crate hands the
+      // focus to that crate, so the keyboard is not left on nothing.
+      const focused = typeof document !== "undefined" && a.contains(document.activeElement);
       a.remove();
       sc.nodes.delete(id);
       did.removed.push(id);
+      const crate = crated.has(id) ? sc.crates[crated.get(id)] : null;
+      if (focused && crate && crate.hasAttribute("href")) crate.focus();
     }
   const layerOf = (y) => (y < GEO.belt.y ? sc.refs.parcelsUp : sc.refs.parcels);
   // A parcel that changes layer is moved there before its new place is set, and the

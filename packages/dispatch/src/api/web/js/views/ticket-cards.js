@@ -276,8 +276,8 @@ function fullTimeCard(t, { trail, events, acList, doneAt }) {
     norm.title = "Health's cycle time: the median created-to-done time of every shipped ticket.";
     norm.hidden = false;
   });
-  return el("section", { class: "card panel tk-ft", "aria-label": "Full time" }, [
-    panelHead("Full time", doneAt ? fmtTime(doneAt) : null, null, {
+  return el("section", { class: "card panel tk-ft", "aria-label": "Despatched" }, [
+    panelHead("Despatched", doneAt ? fmtTime(doneAt) : null, null, {
       tone: "reference",
       level: 2,
     }),
@@ -472,10 +472,10 @@ function ticketMatchReport(events, repos) {
     },
     "Show the raw data",
   );
-  return el("section", { class: "card panel tk-report", "aria-label": "Match report" }, [
+  return el("section", { class: "card panel tk-report", "aria-label": "Shift log" }, [
     el("div", { class: "panel-head ph-l3" }, [
       el("h2", { class: "panel-title" }, [
-        "Match report",
+        "Shift log",
         el("span", { class: "panel-aux" }, plural(events.length, "event")),
       ]),
       events.length ? raw : null,
@@ -504,7 +504,7 @@ function ticketRunsPanel(t, events) {
   ]);
   panel.append(
     panelHead(
-      delivering ? "On the pitch" : "Match footage",
+      delivering ? "On the floor" : "Run records",
       delivering ? "the live run" : "the runner's log of each delivery",
       null,
       { level: 2 },
@@ -647,14 +647,14 @@ function memoryPrimedPanel(t, evidence, reworkTrail) {
         : { txt: statusLabel(t.status, t.landing_state).toLowerCase(), cls: "dim" };
 
   const head = el("div", { class: "panel-head ph-l2 mem-primed-head" }, [
-    el("h2", { class: "panel-title" }, "The scouting report"),
+    el("h2", { class: "panel-title" }, "The briefing"),
     el("span", { class: "panel-aux mem-primed-outcome " + outcome.cls }, outcome.txt),
   ]);
   const sub = primed.length
     ? el(
         "p",
         { class: "mem-primed-title" },
-        "Memory primed for this delivery: what the club's memory briefed the agent with.",
+        "Memory primed for this delivery: what the factory's memory briefed the agent with.",
       )
     : null;
 
@@ -663,7 +663,7 @@ function memoryPrimedPanel(t, evidence, reworkTrail) {
     bodyNode = el(
       "div",
       { class: "mem-primed-none" },
-      "The club's memory briefed the agent with nothing for this delivery: no lore or file cards were primed, so it went out without a scouting report.",
+      "The factory's memory briefed the agent with nothing for this delivery: no lore or file cards were primed, so it went out without a briefing.",
     );
   } else {
     bodyNode = el(
@@ -679,11 +679,11 @@ function memoryPrimedPanel(t, evidence, reworkTrail) {
       ),
     );
   }
-  return el(
-    "section",
-    { class: "card panel mem-primed-card", "aria-label": "The scouting report" },
-    [head, sub, bodyNode],
-  );
+  return el("section", { class: "card panel mem-primed-card", "aria-label": "The briefing" }, [
+    head,
+    sub,
+    bodyNode,
+  ]);
 }
 
 /**

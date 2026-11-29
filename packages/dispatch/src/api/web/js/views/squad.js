@@ -144,7 +144,7 @@ function openClubSheet() {
     const tokens = kitTokens(k.primary, k.secondary);
     setKitTokens(preview, tokens);
     note.textContent = tokens["--on-claret"]
-      ? "A light kit: the words on it turn dark so they stay readable."
+      ? "Light colours: the words on them turn dark so they stay readable."
       : "";
     clash.textContent = kitClashNote(k.primary, k.secondary);
   };
@@ -173,7 +173,7 @@ function openClubSheet() {
         paint();
       },
     },
-    "House kit",
+    "House colours",
   );
   const save = el("button", { class: "btn primary club-save", type: "submit" }, "Save");
   const form = el(
@@ -213,9 +213,9 @@ function openClubSheet() {
           if (x && x.code === "UNAUTHORIZED") return;
           if (x && (x.status === 403 || x.code === "READ_ONLY_TOKEN")) {
             squad.capability = "read";
-            err.textContent = "This token can only read: naming the club needs the full token.";
+            err.textContent = "This token can only read: naming the factory needs the full token.";
             paintBrand();
-          } else err.textContent = (x && x.message) || "The club could not be saved.";
+          } else err.textContent = (x && x.message) || "The factory could not be saved.";
           err.hidden = false;
         } finally {
           save.disabled = false;
@@ -226,7 +226,7 @@ function openClubSheet() {
       el(
         "p",
         { class: "act-intro" },
-        "The club's name and badge head every page; the kit colours dress the header, the crest and every agent's shirt.",
+        "The factory's name and badge head every page; its colours dress the header, the badge and every agent's clock card.",
       ),
       preview,
       note,
@@ -234,13 +234,13 @@ function openClubSheet() {
       el(
         "p",
         { class: "act-hint club-hint", id: hintId },
-        "The short name is 1–4 characters, shown on the crest; leave it blank to use the club's initials.",
+        "The short name is 1–4 characters, shown on the badge; leave it blank to use the factory's initials.",
       ),
       el("div", { class: "form-grid cols-2" }, [
-        field("Club name", nameIn),
+        field("Factory name", nameIn),
         field("Short name", shortIn),
-        field("Primary kit", primIn),
-        field("Secondary kit", secIn),
+        field("First colour", primIn),
+        field("Second colour", secIn),
       ]),
       err,
       el("div", { class: "btn-row act-actions" }, [
@@ -251,7 +251,7 @@ function openClubSheet() {
     ],
   );
   paint();
-  openSheet("Name your club", form, { focus: nameIn });
+  openSheet("Name your factory", form, { focus: nameIn });
 }
 
 /** One row of the squad table; with a full token its Rename edits it in place. */
@@ -339,7 +339,7 @@ function squadRow(a, edit) {
       inputmode: "numeric",
       value: a.shirt_number != null ? String(a.shirt_number) : "",
       placeholder: "—",
-      "aria-label": `Shirt number for ${reg} (1–99, or blank)`,
+      "aria-label": `Clock number for ${reg} (1–99, or blank)`,
       "aria-describedby": errId,
     });
     const err = el("p", { class: "form-error sq-err", id: errId, role: "alert", hidden: "" });
@@ -365,7 +365,7 @@ function squadRow(a, edit) {
       if (raw !== "") {
         no = Number(raw);
         if (!Number.isInteger(no) || no < 1 || no > 99)
-          return fail("A shirt number is a whole number from 1 to 99, or blank.", noIn);
+          return fail("A clock number is a whole number from 1 to 99, or blank.", noIn);
       }
       const body = {};
       if (name !== (a.display_name || "")) body.display_name = name || null;
@@ -382,7 +382,9 @@ function squadRow(a, edit) {
         view();
         if (renameBtn) renameBtn.focus();
         toast(
-          a.shirt_number != null ? `${now.name} wears No. ${a.shirt_number}` : `Saved: ${now.name}`,
+          a.shirt_number != null
+            ? `${now.name} clocks in as No. ${a.shirt_number}`
+            : `Saved: ${now.name}`,
           { ok: true },
         );
       } catch (x) {
@@ -467,15 +469,18 @@ async function renderSquad() {
   const numbered = agents.filter((a) => a.shirt_number != null).length;
   wrap.appendChild(
     viewHead(
-      "Squad",
+      "Crew",
       agents.length
-        ? `${plural(agents.length, "agent")} · ${named} named · ${numbered} with a shirt number`
+        ? `${plural(agents.length, "agent")} · ${named} named · ${numbered} with a clock number`
         : "No agents registered yet",
       edit
         ? el(
             "button",
             { class: "btn sq-club-btn", type: "button", onclick: () => openClubSheet() },
-            [crest("crest sq-club-crest", 20, 24, clubLetters()), el("span", {}, "Name your club")],
+            [
+              crest("crest sq-club-crest", 20, 24, clubLetters()),
+              el("span", {}, "Name your factory"),
+            ],
           )
         : null,
     ),
@@ -485,13 +490,13 @@ async function renderSquad() {
       el(
         "p",
         { class: "section-note sq-readonly" },
-        "You are signed in with a read token: you can see the squad, and renaming needs the full token.",
+        "You are signed in with a read token: you can see the crew, and renaming needs the full token.",
       ),
     );
   const th = (label, cls) => el("th", { scope: "col", class: cls }, label);
   const body = agents.length
     ? el("div", { class: "sq-table-wrap" }, [
-        el("table", { class: "sq-table", "aria-label": "The squad" }, [
+        el("table", { class: "sq-table", "aria-label": "The crew" }, [
           el("thead", {}, [
             el("tr", {}, [
               th("No.", "c-shirt"),
@@ -511,15 +516,15 @@ async function renderSquad() {
         ]),
       ])
     : emptyState(
-        "No agents in the squad yet.",
-        "An agent joins the squad when it registers with the control plane; it gets a default name like “Delivery 1”.",
+        "No agents in the crew yet.",
+        "An agent joins the crew when it registers with the control plane; it gets a default name like “Delivery 1”.",
       );
-  wrap.appendChild(progPage("squad-sheet", null, "The squad", clubName(), body));
+  wrap.appendChild(progPage("squad-sheet", null, "The crew", clubName(), body));
   wrap.appendChild(
     el(
       "p",
       { class: "section-note sq-foot" },
-      "Names and shirt numbers are labels: every claim, event and gate still records the agent by its id. A shirt number is worn by one agent at a time.",
+      "Names and clock numbers are labels: every claim, event and gate still records the agent by its id. A clock number belongs to one agent at a time.",
     ),
   );
   return wrap;

@@ -149,8 +149,11 @@ export default async function s7(t, L) {
     await t.visit(`epics/${epicId}`, { label: "epics/:id" });
     const ep = (await p.textContent(".view").catch(() => "")) || "";
     t.check(
-      /Round 1/i.test(ep) && /Round 2/i.test(ep) && /Final/i.test(ep) && /Acceptance/.test(ep),
-      "#/epics/:id draws the epic as rounds (dependency order) with the Final",
+      /Stage 1/i.test(ep) &&
+        /Stage 2/i.test(ep) &&
+        /Final stage/i.test(ep) &&
+        /Acceptance/.test(ep),
+      "#/epics/:id draws the epic as stages (dependency order) with the final stage",
       `epic page reads '${ep.slice(0, 220)}'`,
     );
     await L.shot(p, "s7-epic");

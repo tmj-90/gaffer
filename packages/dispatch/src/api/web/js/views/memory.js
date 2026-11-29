@@ -147,13 +147,13 @@ async function renderMemory(param) {
   const wrap = el("div", { class: "view view-memory", dataset: { view: "memory" } });
   wrap.appendChild(
     viewHead(
-      "Club history",
+      "Factory history",
       [
         plural(repos.length, "repo") + " on the books",
         clubDrafts == null
           ? null
           : clubDrafts
-            ? `${plural(clubDrafts, "lore draft")} across the club ${clubDrafts === 1 ? "awaits" : "await"} your signature`
+            ? `${plural(clubDrafts, "lore draft")} across the factory ${clubDrafts === 1 ? "awaits" : "await"} your signature`
             : "no lore drafts waiting",
       ]
         .filter(Boolean)
@@ -239,7 +239,7 @@ async function renderMemory(param) {
     side.appendChild(
       emptyState(
         "No repos on the books yet.",
-        "Onboard one and its scouting report and honours board land here.",
+        "Onboard one and its survey and product line land here.",
         null,
         onboardButton(repos, "", { primary: true }),
       ),
@@ -300,7 +300,7 @@ function memoryStats(repo, digestRes, featuresRes, allDrafts, draftsFor) {
                 : "nothing to sign",
       }),
       statCell({
-        label: "Honours",
+        label: "Shipped",
         value: feats ? String(by("shipped")) : null,
         reason: "ledger unavailable",
         size: "row",
@@ -318,14 +318,14 @@ function memoryStats(repo, digestRes, featuresRes, allDrafts, draftsFor) {
     { class: "mem-asof" },
     digest && meta.updatedAt
       ? [
-          "Scouting report of ",
+          "Survey of ",
           el("time", { datetime: meta.updatedAt }, fmtDay(meta.updatedAt, { weekday: false })),
           meta.source ? `, from ${meta.source}` : "",
           ".",
         ]
       : digestRes && digestRes.available === false
-        ? "Memory is unavailable, so there is no scouting report."
-        : "Not scouted yet.",
+        ? "Memory is unavailable, so there is no survey."
+        : "Not surveyed yet.",
   );
   return [strip, asOf];
 }
@@ -499,10 +499,10 @@ function renderDigestCard(repo, res, repos = []) {
   const card = el("section", {
     class: "card mem-page mem-report",
     dataset: { section: "digest" },
-    "aria-label": "Scouting report",
+    "aria-label": "Survey",
   });
   card.appendChild(
-    panelHead("Scouting report", `Repo Digest · ${repo}`, null, { tone: "reference", level: 2 }),
+    panelHead("Survey", `Repo Digest · ${repo}`, null, { tone: "reference", level: 2 }),
   );
   if (!res || res.available === false) {
     card.appendChild(memoryUnavailable(res ? res.reason : ""));
@@ -566,11 +566,11 @@ function renderFeatureLedger(repo, res) {
   const card = el("section", {
     class: "card mem-page mem-honours",
     dataset: { section: "features" },
-    "aria-label": "Honours board",
+    "aria-label": "Product line",
   });
   card.appendChild(
     panelHead(
-      ["Honours board", ok ? el("span", { class: "count" }, String(features.length)) : null],
+      ["Product line", ok ? el("span", { class: "count" }, String(features.length)) : null],
       `Feature ledger · ${repo}`,
       null,
       { level: 2 },
@@ -687,18 +687,18 @@ function renderLoreList(res, repo, opts = {}) {
     class: "card mem-page mem-lore",
     id: "lore",
     dataset: { section: "lore" },
-    "aria-label": "Club lore",
+    "aria-label": "Factory lore",
   });
   card.appendChild(
     panelHead(
-      ["Club lore", ok ? el("span", { class: "count" }, String(total)) : null],
+      ["Factory lore", ok ? el("span", { class: "count" }, String(total)) : null],
       ok
         ? [
             // Ratification queue at a glance: drafts on this page awaiting a decision.
             draftCount > 0 ? badge(plural(draftCount, "draft"), "lore-draft") : null,
             // Learn-loop signal: how many conventions the loop flagged for review.
             flaggedCount > 0 ? badge(`${flaggedCount} flagged`, "lore-flagged") : null,
-            draftCount || flaggedCount ? null : "what the club has learned",
+            draftCount || flaggedCount ? null : "what the factory has learned",
           ]
         : null,
       null,
@@ -710,7 +710,7 @@ function renderLoreList(res, repo, opts = {}) {
   const loreNote = el(
     "p",
     { class: "section-note lore-note" },
-    `${repo ? `Lore tagged ${repo}.` : "Lore across every repo, the club's own included."} Approve a draft and delivery agents read it from the next tick; \`gaffer lore review\` does the same from a terminal.`,
+    `${repo ? `Lore tagged ${repo}.` : "Lore across every repo, the factory's own included."} Approve a draft and delivery agents read it from the next tick; \`gaffer lore review\` does the same from a terminal.`,
   );
 
   // Filter row — each change re-fetches from the first page.

@@ -58,7 +58,7 @@ const AUTO_REFRESHABLE = new Set([
   "epics",
   "memory",
   "factory",
-  "squad",
+  "crew",
 ]);
 let autoRefreshTimer;
 function busyEditing() {
@@ -405,7 +405,7 @@ async function updateNavBadges() {
         const what =
           id === "review"
             ? `${v} waiting for your sign-off`
-            : `${v} ${v === 1 ? "ticket" : "tickets"} in play: ready through to merge, plus blocked, paused or failed (drafts not counted)`;
+            : `${v} ${v === 1 ? "ticket" : "tickets"} live: ready through to merge, plus blocked, paused or failed (drafts not counted)`;
         n.setAttribute("aria-label", what);
         n.title = what;
       } else {

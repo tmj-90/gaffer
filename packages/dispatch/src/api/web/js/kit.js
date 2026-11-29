@@ -79,10 +79,10 @@ function okDistance(a, b) {
 // it paints a block, a hoop or a chart, so there it gives way to the house kit.
 const KIT_CLASH = 15;
 const CARDS = [
-  { card: "yellow", words: "the referee's yellow card (needs you)", rgb: [[255, 204, 31]] },
+  { card: "yellow", words: "the yellow flag (needs you)", rgb: [[255, 204, 31]] },
   {
     card: "red",
-    words: "the referee's red card (blocked or failed)",
+    words: "the red flag (blocked or failed)",
     rgb: [
       [200, 16, 46],
       [255, 123, 123],
@@ -136,15 +136,15 @@ function kitClashNote(primary, secondary) {
   if (!clashes.length) return "";
   const ord = { primary: "first", secondary: "second" };
   const house = {
-    primary: "the header and blocks use the house claret",
-    secondary: "blocks and hoops use the house sky",
+    primary: "the header and blocks use the house first colour",
+    secondary: "blocks and stripes use the house second colour",
   };
   if (clashes.length === 2) {
     const cards = [...new Set(clashes.map((c) => c.words))].join(" and ");
-    return `Both colours are close to ${cards}, so the header, blocks and hoops use the house kit; shirts and the crest keep yours.`;
+    return `Both colours are close to ${cards}, so the header, blocks and stripes use the house colours; clock cards and the badge keep yours.`;
   }
   const c = clashes[0];
-  return `Your ${ord[c.which]} colour is close to ${c.words}, so ${house[c.which]}; shirts and the crest keep it.`;
+  return `Your ${ord[c.which]} colour is close to ${c.words}, so ${house[c.which]}; clock cards and the badge keep it.`;
 }
 /** The house claret as text, day and floodlit (tokens.css --claret-ink). */
 const HOUSE_INK_DAY = [122, 22, 49];

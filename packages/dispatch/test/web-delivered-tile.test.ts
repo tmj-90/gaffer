@@ -97,7 +97,7 @@ describe("web: Delivered today", () => {
     const badge = document.querySelector<HTMLElement>('.nav-count[data-count="work"]')!;
     expect(badge.textContent).toBe("4");
     expect(badge.title).toBe(
-      "4 tickets in play: ready through to merge, plus blocked, paused or failed (drafts not counted)",
+      "4 tickets live: ready through to merge, plus blocked, paused or failed (drafts not counted)",
     );
     expect(badge.getAttribute("aria-label")).toBe(badge.title);
   });

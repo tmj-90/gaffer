@@ -1349,8 +1349,13 @@ try {
   //        Squad page renames an agent in place (shirt number + display name).
   {
     const club = (await api("GET", "/api/club")).json.club;
+    // The old Squad address still lands on the Crew page.
     await page.goto(`${BASE}/#/squad`, { waitUntil: "load" });
     await sleep(1200);
+    const landed = await page.evaluate(() => document.getElementById("app")?.dataset.view);
+    landed === "crew"
+      ? ok("#/squad lands on the Crew page")
+      : bad(`#/squad landed on '${landed}', not the Crew page`);
     const crestName = ((await page.textContent(".brand-name").catch(() => "")) || "").trim();
     club && crestName.toLowerCase() === String(club.name_effective).toLowerCase()
       ? ok(`crest names the club: '${crestName}' (GET /api/club)`)
@@ -1576,7 +1581,7 @@ try {
     "settings",
     "hidden",
     "memory",
-    "squad",
+    "crew",
     "floor",
     `ticket/${ticket.id}`,
     `repo/${encodeURIComponent(repo.id)}`,
@@ -1619,7 +1624,7 @@ try {
       "specs",
       "settings",
       "memory",
-      "squad",
+      "crew",
       "floor",
       `ticket/${ticket.id}`,
       `repo/${encodeURIComponent(repo.id)}`,

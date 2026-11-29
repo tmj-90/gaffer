@@ -2,7 +2,7 @@
 //
 // The club and the squad in the dashboard (src/api/web/app.js): the header crest
 // carries the club's short name and its name from /api/club and, with a full
-// token, opens "Name your club", whose Save PATCHes /api/club (a 422 is shown in
+// token, opens "Name your factory", whose Save PATCHes /api/club (a 422 is shown in
 // the form); the tactics board's shirt wears the agent's shirt number and is
 // labelled with its display name; the Squad page renames an agent in place and
 // says who holds a taken number (409); a read token sees the crest and the squad
@@ -152,12 +152,12 @@ describe("web: the club and the squad", () => {
 
   it("the crest shows the club from /api/club, wears its kit, and its editor PATCHes the club", async () => {
     stubFetch("full");
-    await mountShell("#/squad");
+    await mountShell("#/crew");
     await boot();
     const btn = await until(() => document.querySelector<HTMLButtonElement>("button.crest-btn"));
     expect(document.querySelector(".brand-name")?.textContent).toBe("Factory FC");
     expect(btn.querySelector(".crest-t")?.textContent).toBe("FFC");
-    expect(btn.getAttribute("aria-label")).toContain("Name your club");
+    expect(btn.getAttribute("aria-label")).toContain("Name your factory");
     // The club's kit drives the kit tokens; a dark blue keeps white text on it.
     const root = document.documentElement.style;
     expect(root.getPropertyValue("--claret")).toBe("#1d4ed8");
@@ -166,7 +166,7 @@ describe("web: the club and the squad", () => {
 
     btn.click();
     const sheet = await until(() => document.querySelector(".sheet.open"));
-    expect(sheet.querySelector("#sheet-title")?.textContent).toBe("Name your club");
+    expect(sheet.querySelector("#sheet-title")?.textContent).toBe("Name your factory");
     const name = sheet.querySelector<HTMLInputElement>("input.club-name-in")!;
     const short = sheet.querySelector<HTMLInputElement>("input.club-short-in")!;
     const prim = sheet.querySelectorAll<HTMLInputElement>("input.club-kit-in")[0]!;
@@ -184,7 +184,7 @@ describe("web: the club and the squad", () => {
     expect(preview.style.getPropertyValue("--on-claret")).toBe("var(--counter-ink)");
     expect(preview.querySelector(".cp-name")?.textContent).toBe("Real Factory FC");
     expect(preview.querySelector(".crest-t")?.textContent).toBe("RFC");
-    expect(sheet.querySelector(".club-note")?.textContent).toMatch(/light kit/i);
+    expect(sheet.querySelector(".club-note")?.textContent).toMatch(/light colours/i);
 
     const form = sheet.querySelector("form.club-form")!;
     // A refusal is shown in the form, and nothing closes.
@@ -235,7 +235,7 @@ describe("web: the club and the squad", () => {
 
   it("a kit colour too close to a referee's card keeps to shirts and the crest, and the editor says why", async () => {
     stubFetch("full");
-    await mountShell("#/squad");
+    await mountShell("#/crew");
     await boot();
     const btn = await until(() => document.querySelector<HTMLButtonElement>("button.crest-btn"));
     btn.click();
@@ -251,8 +251,8 @@ describe("web: the club and the squad", () => {
     expect(preview.style.getPropertyValue("--kit-2")).toBe("#f2c14e");
     expect(preview.style.getPropertyValue("--sky")).not.toBe("#f2c14e");
     expect(preview.style.getPropertyValue("--sky-block")).not.toContain("#f2c14e");
-    expect(clash.textContent).toMatch(/second colour is close to the referee's yellow card/);
-    expect(clash.textContent).toMatch(/house sky/);
+    expect(clash.textContent).toMatch(/second colour is close to the yellow flag/);
+    expect(clash.textContent).toMatch(/house second colour/);
     // A safe colour clears the line again.
     sec.value = "#ffffff";
     sec.dispatchEvent(new Event("input"));
@@ -304,9 +304,19 @@ describe("web: the club and the squad", () => {
     expect(sq?.textContent).toContain("Kev");
   });
 
-  it("the Squad page renames an agent inline and names the holder of a taken number", async () => {
+  it("the old #/squad address lands on the Crew page, named Crew in the nav", async () => {
     stubFetch("full");
     await mountShell("#/squad");
+    await boot();
+    await until(() => document.querySelectorAll(".sq-table tbody tr").length === 2 || null);
+    expect(document.getElementById("app")?.dataset.view).toBe("crew");
+    expect(document.querySelector(".view h1")?.textContent).toBe("Crew");
+    expect(document.title).toContain("Crew");
+  });
+
+  it("the Crew page renames an agent inline and names the holder of a taken number", async () => {
+    stubFetch("full");
+    await mountShell("#/crew");
     await boot();
     const rows = await until(() => {
       const r = document.querySelectorAll(".sq-table tbody tr");
@@ -385,7 +395,7 @@ describe("web: the club and the squad", () => {
 
   it("a read token sees the crest and the squad, but no editor anywhere", async () => {
     stubFetch("read");
-    await mountShell("#/squad");
+    await mountShell("#/crew");
     await boot();
     await until(() => document.querySelectorAll(".sq-table tbody tr").length === 2);
     await until(() => document.querySelector(".brand-name")?.textContent === "Factory FC");

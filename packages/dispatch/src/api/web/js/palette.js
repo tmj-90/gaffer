@@ -78,10 +78,12 @@ async function buildPaletteSources() {
     },
     {
       group: "Go",
-      label: "Squad",
-      hint: "agent names · shirt numbers · the club",
+      label: "Crew",
+      hint: "agent names · clock numbers · the factory",
+      // Hidden: matched, never shown, so the old name still finds the page.
+      keywords: "squad club kit shirt",
       icon: "squad",
-      run: () => navigate("#/squad"),
+      run: () => navigate("#/crew"),
     },
     {
       group: "Go",
@@ -93,7 +95,7 @@ async function buildPaletteSources() {
     {
       group: "Create",
       label: "New ticket",
-      hint: "one ticket, outside any campaign",
+      hint: "one ticket, outside any epic",
       icon: "plus",
       run: () => navigate("#/create/ticket"),
     },
@@ -119,14 +121,15 @@ async function buildPaletteSources() {
       run: () => navigate("#/node"),
     },
     {
-      group: "Kit",
-      label: effectiveTheme() === "dark" ? "Day kit (light theme)" : "Floodlit kit (dark theme)",
+      group: "Theme",
+      label: effectiveTheme() === "dark" ? "Day shift (light theme)" : "Night shift (dark theme)",
+      keywords: "kit floodlit",
       hint: "this browser only",
       icon: effectiveTheme() === "dark" ? "sun" : "moon",
       run: () => toggleTheme(),
     },
     {
-      group: "Kit",
+      group: "Theme",
       label: "Follow the system theme",
       hint: storedTheme() === "system" ? "on" : "off",
       icon: "settings",
@@ -252,7 +255,9 @@ function paletteMatches(items, query) {
     return tickets.filter((it) => !it.lookupOnly && fuzzyMatch(rest, it.label));
   }
   const out = items.filter(
-    (it) => !it.lookupOnly && fuzzyMatch(query, it.label + " " + (it.hint || "")),
+    (it) =>
+      !it.lookupOnly &&
+      fuzzyMatch(query, [it.label, it.hint, it.keywords].filter(Boolean).join(" ")),
   );
   // "12" names a ticket: put that exact number first, ahead of fuzzy hits.
   const num = /^\s*(\d+)\s*$/.exec(query);

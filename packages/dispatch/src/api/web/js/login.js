@@ -41,10 +41,10 @@ function renderLogin(wasWrong) {
     el("div", { class: "gate-stub", "aria-hidden": "true" }, [
       crest("login-mark", 64, 76),
       el("span", { class: "gate-club" }, "Gaffer"),
-      el("span", { class: "gate-admit" }, "Admit one · the gaffer"),
+      el("span", { class: "gate-admit" }, "Gate pass · the gaffer"),
     ]),
     el("div", { class: "gate-main" }, [
-      el("h1", { id: "login-title" }, "Members’ entrance"),
+      el("h1", { id: "login-title" }, "Staff entrance"),
       el("p", { class: "gate-lede" }, "This factory needs an access token."),
       wasWrong
         ? el("p", { class: "login-error", id: "login-error", role: "alert" }, [

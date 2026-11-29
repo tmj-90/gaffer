@@ -160,11 +160,11 @@ async function renderEpics(param) {
 
   if (epics.length === 0) {
     wrap.dataset.sig = "empty";
-    wrap.appendChild(viewHead("The season", "No campaigns yet", [specsLink, planBtn]));
+    wrap.appendChild(viewHead("Epics", "No epics yet", [specsLink, planBtn]));
     wrap.appendChild(
       emptyState(
-        "No campaigns on the fixture list.",
-        "Describe what to build in plain words: Plan a build proposes the draw (draft tickets, round by round), and the campaign lands here once you confirm it.",
+        "No epics yet.",
+        "Describe what to build in plain words: Plan a build proposes the stages (draft tickets, stage by stage), and the epic lands here once you confirm it.",
         null,
         // The view head's Plan a build is the one primary (A-43): here it is a link.
         roLock(button("Plan a build", { kind: "link", onclick: () => openPlanBuild() })),
@@ -251,8 +251,8 @@ async function renderEpics(param) {
   const doneN = allMembers.filter((m) => m.status === "done").length;
   wrap.appendChild(
     viewHead(
-      "The season",
-      `${plural(epics.length, "campaign")} · ${heldN ? `${heldN} held` : "none held"} · ${doneN} of ${plural(allMembers.length, "ticket")} done`,
+      "Epics",
+      `${plural(epics.length, "epic")} · ${heldN ? `${heldN} held` : "none held"} · ${doneN} of ${plural(allMembers.length, "ticket")} done`,
       [specsLink, planBtn],
     ),
   );
@@ -362,7 +362,7 @@ function seasonTable(seasons) {
             "span",
             { class: "ep-where" },
             s.won
-              ? [glyph("done", 16), el("span", {}, "Won")]
+              ? [glyph("done", 16), el("span", {}, "Done")]
               : !s.members.length
                 ? "No tickets yet"
                 : s.nextUp.length
@@ -377,13 +377,13 @@ function seasonTable(seasons) {
                         ),
                       ]),
                     ]
-                  : [glyph("in_progress", 16), el("span", {}, "In play")],
+                  : [glyph("in_progress", 16), el("span", {}, "On the floor")],
           );
     const roundsLabel = s.phases.length
       ? s.won
-        ? `All ${s.phases.length} rounds won`
-        : `Round ${s.liveIdx + 1} of ${s.phases.length}`
-      : "No rounds";
+        ? `All ${s.phases.length} stages done`
+        : `Stage ${s.liveIdx + 1} of ${s.phases.length}`
+      : "No stages";
     const rounds = [
       el(
         "span",
@@ -416,12 +416,12 @@ function seasonTable(seasons) {
     };
   });
   // A reference table: no block (A-02, A-03); the one shared table part (A-34).
-  return progPage("ep-table", null, "The table", `${plural(seasons.length, "campaign")}`, [
+  return progPage("ep-table", null, "All epics", `${plural(seasons.length, "epic")}`, [
     dataTable({
-      caption: "Every campaign: its rounds, tickets done and what holds it",
+      caption: "Every epic: its stages, tickets done and what holds it",
       columns: [
-        { key: "name", label: "Campaign" },
-        { key: "rounds", label: "Rounds" },
+        { key: "name", label: "Epic" },
+        { key: "rounds", label: "Stages" },
         { key: "done", label: "Done", numeric: true, missing: "no tickets yet" },
         { key: "where", label: "Where it stands" },
       ],
@@ -441,7 +441,7 @@ function seasonTable(seasons) {
 function renderEpicCard(s, ctx, specLink, focused) {
   const { epic, members, byPhase, phases, done, held, waits, needs, nextUp, liveIdx, won } = s;
   const aux = members.length
-    ? `${won ? "all rounds won" : `round ${liveIdx + 1} of ${phases.length}`} · ${done} of ${members.length} done`
+    ? `${won ? "all stages done" : `stage ${liveIdx + 1} of ${phases.length}`} · ${done} of ${members.length} done`
     : "no tickets";
   const head = panelHead(
     epic.name,
@@ -455,7 +455,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
     head.appendChild(el("span", { class: "ep-flag" }, [redCard(22), el("span", {}, "Held")]));
   else if (needs.length)
     head.appendChild(el("span", { class: "ep-flag" }, [ycard(22), el("span", {}, "Needs you")]));
-  else if (won) head.appendChild(el("span", { class: "ep-flag" }, [glyph("done", 20), "Won"]));
+  else if (won) head.appendChild(el("span", { class: "ep-flag" }, [glyph("done", 20), "Done"]));
 
   const card = el("article", {
     class: `card epic-card campaign${held.length ? " is-held" : ""}${focused ? " card-accent" : ""}`,
@@ -467,7 +467,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
 
   if (members.length === 0) {
     if (epic.description) card.appendChild(el("p", { class: "epic-desc" }, epic.description));
-    card.appendChild(el("p", { class: "ep-lede" }, "This campaign has no tickets yet."));
+    card.appendChild(el("p", { class: "ep-lede" }, "This epic has no tickets yet."));
     return card;
   }
 
@@ -490,7 +490,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
             ? ` ${ticketList(waits)} ${waits.length === 1 ? "waits" : "wait"} on it.`
             : "",
           held.length > 1
-            ? ` ${held.length - 1} more ${held.length === 2 ? "is" : "are"} off the pitch.`
+            ? ` ${held.length - 1} more ${held.length === 2 ? "is" : "are"} held too.`
             : "",
         ]),
         el("div", { class: "btn-row" }, [
@@ -523,18 +523,18 @@ function renderEpicCard(s, ctx, specLink, focused) {
                 ? " waits for your sign-off."
                 : " is approved and waits for the merge.",
               needs.length > 1 ? ` ${needs.length - 1} more after it.` : "",
-              " Nothing is holding the campaign.",
+              " Nothing is holding the epic.",
             ]
           : won
-            ? "Won: every ticket is done, the Final included."
+            ? "Done: every ticket is done, the final stage included."
             : benchedCampaignLine(members)
               ? [
                   benchedCampaignLine(members),
                   " ",
                   el("a", { href: "#/work?status=draft" }, "Ready them on the Work board"),
-                  ` to start round ${liveIdx + 1}.`,
+                  ` to start stage ${liveIdx + 1}.`,
                 ]
-              : `Round ${liveIdx + 1} of ${phases.length} is being played. Nothing is holding it.`,
+              : `Stage ${liveIdx + 1} of ${phases.length} is under way. Nothing is holding it.`,
       );
   card.appendChild(lede);
   if (epic.description) card.appendChild(el("p", { class: "epic-desc" }, epic.description));
@@ -542,7 +542,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
     const { spec, rollup, gaps } = specLink;
     card.appendChild(
       el("p", { class: "ep-spec" }, [
-        "Played to the spec ",
+        "Built to the spec ",
         el("a", { href: `#/specs/${encodeURIComponent(spec.id)}` }, `“${spec.title}”`),
         ` (${(SPEC_STATUS_LABEL[spec.status] || spec.status || "").toLowerCase()})`,
         rollup && rollup.total
@@ -554,7 +554,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
 
   const draw = renderEpicDag(byPhase, phases, { ...ctx, heldIds: s.heldIds, epicName: epic.name });
   const next = el("p", { class: "epic-next" }, [
-    el("b", {}, "Next fixture: "),
+    el("b", {}, "Next up: "),
     nextUp.length
       ? nextUp.flatMap((t, i) => [
           i ? ", " : "",
@@ -563,7 +563,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
       : held.length
         ? "nothing can be claimed until the hold is cleared."
         : won
-          ? "none: the campaign is won."
+          ? "none: the epic is done."
           : (() => {
               // Ready, but waiting on unfinished work: say who, not "nothing is ready".
               const waiting = members.filter((m) => m.status === "ready");
@@ -576,7 +576,7 @@ function renderEpicCard(s, ctx, specLink, focused) {
     // A won campaign keeps its page short: the draw folds away.
     card.appendChild(
       el("details", { class: "ep-fold" }, [
-        el("summary", {}, `Show the draw (${plural(members.length, "ticket")})`),
+        el("summary", {}, `Show the stages (${plural(members.length, "ticket")})`),
         draw,
       ]),
     );
@@ -591,8 +591,8 @@ function renderEpicCard(s, ctx, specLink, focused) {
 function epicRoundName(byPhase, phases, i) {
   const p = phases[i];
   return i === phases.length - 1 && i > 0 && (byPhase.get(p) || []).some(isAcceptanceTicket)
-    ? "Final"
-    : `Round ${i + 1}`;
+    ? "Final stage"
+    : `Stage ${i + 1}`;
 }
 
 /**
@@ -693,7 +693,7 @@ function renderEpicDag(byPhase, phases, ctx) {
     return el(
       "section",
       {
-        class: `ep-round${name === "Final" ? " is-final" : ""}${isHeld ? " is-held" : ""}`,
+        class: `ep-round${name === "Final stage" ? " is-final" : ""}${isHeld ? " is-held" : ""}`,
         "aria-label": `${name}: ${done} of ${tix.length} done`,
       },
       [
@@ -727,7 +727,7 @@ function renderEpicDag(byPhase, phases, ctx) {
     {
       class: "ep-draw-scroll",
       role: "region",
-      "aria-label": `${ctx.epicName || "Campaign"}: the draw`,
+      "aria-label": `${ctx.epicName || "Epic"}: the stages`,
       tabindex: phases.length >= 6 ? "0" : undefined,
     },
     draw,

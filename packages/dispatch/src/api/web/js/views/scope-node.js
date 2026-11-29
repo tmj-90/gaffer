@@ -101,10 +101,10 @@ function groundStats(t) {
       needs: t.yellow > 0,
     }),
     // Paused is rare: its cell shows only when something sits in the dugout.
-    t.paused ? statCell({ label: "Paused", value: String(t.paused), sub: "in the dugout" }) : null,
-    statCell({ label: "In play", value: String(t.play), sub: "the rest of the pitch" }),
+    t.paused ? statCell({ label: "Paused", value: String(t.paused), sub: "held aside" }) : null,
+    statCell({ label: "On the floor", value: String(t.play), sub: "the rest of the live work" }),
     statCell({ label: "Done", value: String(t.done), sub: "shipped" }),
-    statCell({ label: "Bench", value: String(t.bench), sub: "drafts and refining" }),
+    statCell({ label: "Standing by", value: String(t.bench), sub: "drafts and refining" }),
   ]);
 }
 
@@ -114,15 +114,15 @@ function groundCountLine(t, { club = false, where = "here" } = {}) {
     return el(
       "p",
       { class: "gr-count is-quiet" },
-      club ? "No ticket in the club yet." : `No ticket plays ${where} yet.`,
+      club ? "No ticket in the factory yet." : `No ticket works ${where} yet.`,
     );
   return el("p", { class: "gr-count" }, [
     el("b", { class: "tabnum" }, String(t.live)),
-    club ? " live across the club" : ` live ${where}`,
+    club ? " live across the factory" : ` live ${where}`,
     t.live ? [": ", ...tallyWords(t)] : null,
     ". ",
     `${t.done} done`,
-    t.bench ? ` · ${t.bench} on the bench` : null,
+    t.bench ? ` · ${t.bench} standing by` : null,
     ".",
   ]);
 }
@@ -171,7 +171,7 @@ async function renderNode(id) {
   const parentNode = parent ? byId.get(parent.from_node_id) : null;
 
   const editDetails = el("details", { class: "edit-panel gr-edit" }, [
-    el("summary", { class: "btn small" }, "Edit ground"),
+    el("summary", { class: "btn small" }, "Edit area"),
     el("div", { class: "card gr-edit-body" }, renderNodeForm(node, allNodes)),
   ]);
   const deleteBtn = roLock(
@@ -183,17 +183,17 @@ async function renderNode(id) {
         onclick: () =>
           confirmSheet({
             title: `Delete ${node.name}`,
-            intro: `The ground “${node.name}” is deleted from the Map. This cannot be undone.`,
-            confirm: "Delete ground",
+            intro: `The area “${node.name}” is deleted from the Map. This cannot be undone.`,
+            confirm: "Delete area",
             tone: "danger",
             onConfirm: async () => {
               await api("DELETE", `/scope/nodes/${node.id}`);
-              toast("Ground deleted", { ok: true });
+              toast("Area deleted", { ok: true });
               navigate("#/factory");
             },
           }),
       },
-      "Delete ground",
+      "Delete area",
     ),
   );
 
@@ -228,7 +228,7 @@ async function renderNode(id) {
           : null,
         el("div", { class: "gr-actions" }, [
           node.type === "epic"
-            ? el("a", { class: "btn small", href: `#/epics/${node.id}` }, "Open the campaign")
+            ? el("a", { class: "btn small", href: `#/epics/${node.id}` }, "Open the epic")
             : null,
           editDetails,
           deleteBtn,
@@ -241,18 +241,18 @@ async function renderNode(id) {
     const r = allRepos.find((x) => x.name === repoName);
     wrap.appendChild(
       el("p", { class: "gr-implicit" }, [
-        el("b", {}, "Not a ground. "),
+        el("b", {}, "Not an area. "),
         "The factory records this scope when a ticket targets ",
         r ? el("a", { href: `#/repo/${r.id}` }, repoName) : repoName,
-        ", a repo with no ground, so the ticket still has a scope. On the Map it plays as a free agent; give it a ground from its page.",
+        ", a repo with no area, so the ticket still has a scope. On the Map it is an unplaced repo; give it an area from its page.",
       ]),
     );
   }
   if (t) wrap.appendChild(groundStats(t));
 
-  const fixtures = el("section", { class: "card gr-card", "aria-label": "Fixtures" }, [
+  const fixtures = el("section", { class: "card gr-card", "aria-label": "On the floor" }, [
     panelHead(
-      "Fixtures",
+      "On the floor",
       book ? (live.length ? `${live.length} live, worst first` : "nothing live") : "",
       null,
       { tone: "reference", level: 2 },
@@ -261,14 +261,20 @@ async function renderNode(id) {
       ? fixtureList(live, {
           limit: 12,
           empty: isClub
-            ? "Nothing in play anywhere in the club."
+            ? "Nothing on the floor anywhere in the factory."
             : repos.length
-              ? "Nothing in play here. The repos that play here have no live ticket."
-              : "Nothing in play here. Link a repo, or put a ticket on this ground from its page.",
+              ? "Nothing on the floor here. The repos that work here have no live ticket."
+              : "Nothing on the floor here. Link a repo, or put a ticket in this area from its page.",
         })
-      : emptyState("The board did not answer, so the fixtures are unknown.", null, null, null, {
-          inline: true,
-        }),
+      : emptyState(
+          "The board did not answer, so what is on the floor is unknown.",
+          null,
+          null,
+          null,
+          {
+            inline: true,
+          },
+        ),
   ]);
   const resultsCard = book
     ? el("section", { class: "card gr-card", "aria-label": "Results" }, [
@@ -282,13 +288,13 @@ async function renderNode(id) {
       ])
     : null;
 
-  const repoCard = el("section", { class: "card gr-card", "aria-label": "Who plays here" }, [
-    panelHead("Who plays here", plural(repos.length, "repo"), null, { level: 2 }),
+  const repoCard = el("section", { class: "card gr-card", "aria-label": "Who works here" }, [
+    panelHead("Who works here", plural(repos.length, "repo"), null, { level: 2 }),
     isClub
       ? el(
           "p",
           { class: "gr-note" },
-          "The club holds every ground, so its fixtures are every live ticket. Repos play at the grounds inside it.",
+          "The factory holds every area, so what is on its floor is every live ticket. Repos work in the areas inside it.",
         )
       : null,
     repos.length
@@ -312,7 +318,7 @@ async function renderNode(id) {
             ),
           ),
         )
-      : emptyState("No repo plays here yet. Link one below.", null, null, null, { inline: true }),
+      : emptyState("No repo works here yet. Link one below.", null, null, null, { inline: true }),
     el("h3", { class: "gr-sub" }, "Link a repo"),
     roLockAll(renderLinkRepoForm(node.id)),
   ]);
@@ -335,16 +341,16 @@ function renderNewGround(allNodes) {
   const hasClub = allNodes.some((n) => n.type === "factory");
   wrap.appendChild(
     viewHead(
-      "New ground",
+      "New area",
       allNodes.length
-        ? `${plural(allNodes.length, "ground")} on the map already`
-        : "The first ground on the map",
+        ? `${plural(allNodes.length, "area")} on the map already`
+        : "The first area on the map",
     ),
   );
   wrap.appendChild(
     el("div", { class: "detail-grid" }, [
-      el("section", { class: "card gr-card", "aria-label": "The ground" }, [
-        panelHead("The ground", "name, type, owner, risk", null, { tone: "reference", level: 2 }),
+      el("section", { class: "card gr-card", "aria-label": "The area" }, [
+        panelHead("The area", "name, type, owner, risk", null, { tone: "reference", level: 2 }),
         renderNodeForm(null, allNodes),
       ]),
       el("section", { class: "card gr-card gr-types", "aria-label": "Which type" }, [
@@ -353,17 +359,20 @@ function renderNewGround(allNodes) {
           "dl",
           { class: "kv gr-kv gr-typekey" },
           [
-            ["Factory", hasClub ? "The club itself. You have one already." : "The club itself."],
+            [
+              "Factory",
+              hasClub ? "The factory itself. You have one already." : "The factory itself.",
+            ],
             ["Product", "Something customers use: Checkout, Catalogue."],
             ["Service", "Something products lean on: Payments, Stock sync."],
             ["Domain or capability", "A wider area that holds products or services."],
-            ["External dependency", "Outside the ground: Stripe, an ERP."],
+            ["External dependency", "Outside the factory: Stripe, an ERP."],
           ].flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]),
         ),
         el(
           "p",
           { class: "gr-note" },
-          "After it is made, link the repos that play here and connect it to its neighbours from its page.",
+          "After it is made, link the repos that work here and connect it to its neighbours from its page.",
         ),
       ]),
     ]),
@@ -403,7 +412,7 @@ function renderNodeForm(node, allNodes = []) {
       el("option", { value: r, selected: (node?.risk_level || "low") === r }, r),
     ),
   );
-  const desc = el("textarea", { placeholder: "What is this ground, and what does it own?" });
+  const desc = el("textarea", { placeholder: "What is this area, and what does it own?" });
   desc.value = node?.description || "";
   const tags = el("input", {
     type: "text",
@@ -436,11 +445,11 @@ function renderNodeForm(node, allNodes = []) {
         guard(async () => {
           if (isEdit) {
             await api("PATCH", `/scope/nodes/${node.id}`, body);
-            toast("Ground updated", { ok: true });
+            toast("Area updated", { ok: true });
             router();
           } else {
             const r = await api("POST", "/scope/nodes", body);
-            toast("Ground created", { ok: true });
+            toast("Area created", { ok: true });
             navigate(`#/node/${r.node.id}`);
           }
         });
@@ -459,7 +468,7 @@ function renderNodeForm(node, allNodes = []) {
         el(
           "button",
           { class: "btn primary", type: "submit" },
-          isEdit ? "Save changes" : "Create ground",
+          isEdit ? "Save changes" : "Create area",
         ),
       ]),
     ],
@@ -508,7 +517,7 @@ function renderConnectionsCard(node, allNodes, allEdges) {
           ...outgoing.map((e) => edgeRow(e, "out")),
           ...incoming.map((e) => edgeRow(e, "in")),
         ])
-      : emptyState("No connections yet: this ground stands alone on the map.", null, null, null, {
+      : emptyState("No connections yet: this area stands alone on the map.", null, null, null, {
           inline: true,
         });
   return roLockAll(

@@ -56,7 +56,7 @@ function paintThemeToggle() {
     b.appendChild(icon(dark ? "sun" : "moon", null, 18));
     b.setAttribute(
       "aria-label",
-      dark ? "Switch to the day kit (light)" : "Switch to the floodlit kit (dark)",
+      dark ? "Switch to the day shift (light)" : "Switch to the night shift (dark)",
     );
     b.title = b.getAttribute("aria-label");
   }
@@ -74,7 +74,7 @@ const NAV = [
   { id: "factory", label: "Map", icon: "map" },
   { id: "specs", label: "Specs", icon: "specs" },
   { id: "memory", label: "Memory", icon: "memory" },
-  { id: "squad", label: "Squad", icon: "squad" },
+  { id: "crew", label: "Crew", icon: "squad" },
   { id: "health", label: "Health", icon: "health" },
   { id: "settings", label: "Settings", icon: "settings" },
 ];
@@ -211,9 +211,9 @@ function paintBrand() {
         {
           class: "crest-btn",
           type: "button",
-          "aria-label": `Name your club (${name})`,
+          "aria-label": `Name your factory (${name})`,
           "aria-haspopup": "dialog",
-          title: "Name your club",
+          title: "Name your factory",
           onclick: () => openClubSheet(),
         },
         crest("crest", 34, 40, letters),
@@ -346,7 +346,7 @@ function toggleNavMenu(btn) {
     const dark = effectiveTheme() === "dark";
     items.push(
       el("button", { type: "button", onclick: () => (closeNavMenu(), toggleTheme()) }, [
-        dark ? "Day kit (light)" : "Floodlit kit (dark)",
+        dark ? "Day shift (light)" : "Night shift (dark)",
         icon(dark ? "sun" : "moon", null, 18),
       ]),
     );
@@ -432,7 +432,7 @@ function openMoreSheet() {
             closeSheet();
           },
         },
-        [dark ? "Day kit (light)" : "Floodlit kit (dark)", icon(dark ? "sun" : "moon", null, 18)],
+        [dark ? "Day shift (light)" : "Night shift (dark)", icon(dark ? "sun" : "moon", null, 18)],
       ),
       authToken()
         ? el("button", { class: "more-link", type: "button", onclick: logout }, [

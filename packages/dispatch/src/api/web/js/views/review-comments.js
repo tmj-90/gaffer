@@ -517,7 +517,7 @@ const WONT_DO_PRESETS = [
   "No longer needed",
   "Covered by another ticket",
   "Not worth the risk",
-  "Out of scope for this campaign",
+  "Out of scope for this epic",
 ];
 
 /**

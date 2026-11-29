@@ -112,7 +112,7 @@ describe("web: Match Day season and Plan-a-build page", () => {
 
     const final = document.querySelector(".ep-round.is-final");
     expect(final).not.toBeNull();
-    expect(final!.querySelector(".ep-round-name")?.textContent).toBe("Final");
+    expect(final!.querySelector(".ep-round-name")?.textContent).toBe("Final stage");
     expect(final!.querySelector(".dag-node")?.textContent).toContain("#3");
     // #2 holds the campaign: a red card in the block, and Unblock on the page.
     expect(document.querySelector(".epic-card .ep-flag")?.textContent).toContain("Held");
@@ -139,7 +139,7 @@ describe("web: Match Day season and Plan-a-build page", () => {
     await settle();
 
     const empty = document.querySelector("#app .empty-state")!;
-    expect(empty.querySelector(".es-title")?.textContent).toBe("No campaigns on the fixture list.");
+    expect(empty.querySelector(".es-title")?.textContent).toBe("No epics yet.");
     // One primary button per view (A-43): the view head's Plan a build.
     const primaries = [...document.querySelectorAll("#app .btn.primary")];
     expect(primaries.map((b) => b.textContent)).toEqual(["Plan a build"]);
@@ -208,7 +208,7 @@ describe("web: Match Day season and Plan-a-build page", () => {
     const card = mod.seasonTable([season("e1", long, 3, 6), season("e2", "Labels", 0, 0)]);
     const table = card.querySelector("table.data-table")!;
     expect(table).not.toBeNull();
-    expect(table.querySelector("caption")?.textContent).toMatch(/campaign/i);
+    expect(table.querySelector("caption")?.textContent).toMatch(/epic/i);
     const nums = [...table.querySelectorAll("tbody td.dt-num")].map((n) => n.textContent);
     // "3 of 6" with its count; a campaign with no tickets is a dash with the reason.
     expect(nums[0]).toBe("3 of 6");

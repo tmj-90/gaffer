@@ -74,12 +74,12 @@ function whatIOwnPanel(queue, f) {
     const drafts = bench.filter((t) => t.status === "draft").length;
     card.appendChild(
       emptyState(
-        "Nothing needs you. Every ticket in play is with an agent or the queue.",
+        "Nothing needs you. Every ticket on the floor is with an agent or the queue.",
         bench.length
           ? [
-              `On the bench: ${[drafts ? `${drafts} draft` : "", bench.length - drafts ? `${bench.length - drafts} refining` : ""].filter(Boolean).join(", ")}. `,
+              `Standing by: ${[drafts ? `${drafts} draft` : "", bench.length - drafts ? `${bench.length - drafts} refining` : ""].filter(Boolean).join(", ")}. `,
               el("a", { href: "#/work?status=draft" }, "Pick one to sharpen"),
-              " and it joins the fixtures.",
+              " and it joins the order book.",
             ]
           : null,
       ),

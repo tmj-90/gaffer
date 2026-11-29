@@ -25,7 +25,7 @@ const PIPELINE_STAGES = [
     label: "Plan",
     icon: "gitbranch",
     glyph: "draft",
-    zone: "On the bench",
+    zone: "Drawing office",
     statuses: ["draft", "refining"],
     href: "#/work?status=draft",
   },
@@ -33,7 +33,7 @@ const PIPELINE_STAGES = [
     label: "Ready",
     icon: "inbox",
     glyph: "ready",
-    zone: "Own box",
+    zone: "Stores",
     statuses: ["ready"],
     href: "#/work?status=ready",
   },
@@ -41,7 +41,7 @@ const PIPELINE_STAGES = [
     label: "Build",
     icon: "wrench",
     glyph: "in_progress",
-    zone: "Our half",
+    zone: "Assembly",
     statuses: ["in_progress", "claimed"],
     href: "#/work?status=in_progress",
   },
@@ -49,7 +49,7 @@ const PIPELINE_STAGES = [
     label: "Review",
     icon: "clipboardcheck",
     glyph: "in_review",
-    zone: "Their box",
+    zone: "Inspection",
     statuses: ["in_review", "in_testing", "ready_for_merge"],
     href: "#/review",
   },
@@ -57,7 +57,7 @@ const PIPELINE_STAGES = [
     label: "Deploy",
     icon: "diamond",
     glyph: "done",
-    zone: "In the net",
+    zone: "Despatch",
     statuses: ["done", "shipped"],
     href: "#/work?status=done",
   },
@@ -73,8 +73,8 @@ function devFlowPanel(_tickets, byStatus, _now) {
   return el("div", { class: "card panel pipeline-panel" }, [
     el("div", { class: "panel-head ph-l2" }, [
       el("h2", { class: "panel-title" }, [
-        "Phases of play",
-        el("span", { class: "panel-aux" }, "bench to net"),
+        "Stages of work",
+        el("span", { class: "panel-aux" }, "drawing office to despatch"),
       ]),
       // When these counts were read — a fact from the response, not a "LIVE" lamp.
       el("span", { class: "pl-live", title: "The time these counts were read from the factory" }, [
@@ -294,7 +294,7 @@ function needsPanel({ tickets = [], byStatus = {}, summary = {}, decisions = [],
 
   const card = el("div", { class: "card panel needs-hero" }, [
     // A plain level-2 head: Health keeps its blocks for the four measures (A-03).
-    panelHead("Treatment table", items.length ? plural(total, "thing") : "all clear", null, {
+    panelHead("In for maintenance", items.length ? plural(total, "thing") : "all clear", null, {
       level: 2,
     }),
     body,
@@ -316,7 +316,7 @@ function waitingNote(w) {
   const list = w.list;
   const by = (st) => list.filter((t) => t.status === st).length;
   const where = [
-    by("draft") + by("refining") ? `${by("draft") + by("refining")} on the bench` : null,
+    by("draft") + by("refining") ? `${by("draft") + by("refining")} standing by` : null,
     by("ready") ? `${by("ready")} ready, not yet claimed` : null,
   ]
     .filter(Boolean)
@@ -330,7 +330,7 @@ function waitingNote(w) {
         {},
         `${plural(list.length, "ticket")} waiting over ${w.hours ? `${w.hours}h` : "a day"}`,
       ),
-      ` (${where}). Oldest ${fmtDuration(list[0].stuckForMs)}. A queue, not an injury: `,
+      ` (${where}). Oldest ${fmtDuration(list[0].stuckForMs)}. A queue, not a breakdown: `,
       ...shown.flatMap((t, i) => [
         i ? " " : "",
         el(

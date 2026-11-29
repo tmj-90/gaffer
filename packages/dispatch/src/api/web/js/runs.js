@@ -331,7 +331,7 @@ function runActivityPanel() {
       return;
     }
     if (active && active.length) {
-      listWrap.appendChild(el("div", { class: "run-recent-title dim" }, "In play now"));
+      listWrap.appendChild(el("div", { class: "run-recent-title dim" }, "Running now"));
       listWrap.appendChild(el("ul", { class: "run-list run-now" }, active.map(activeRunRow)));
     }
     if (recent && recent.length) {

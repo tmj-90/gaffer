@@ -909,7 +909,7 @@ function renderClaimsPanel(claims, readAt = Date.now()) {
   const page = progPage(
     "claims-panel",
     null,
-    "On the pitch",
+    "On the floor",
     [
       `${plural(claims.length, "agent")} holding tickets · as of `,
       el("time", { datetime: new Date(readAt).toISOString() }, clockTime(readAt)),
@@ -1040,7 +1040,7 @@ function renderClaimsPanel(claims, readAt = Date.now()) {
       {
         class: "claims-scroll",
         role: "region",
-        "aria-label": "On the pitch: claims (scrolls sideways)",
+        "aria-label": "On the floor: claims (scrolls sideways)",
         tabindex: "0",
       },
       table,

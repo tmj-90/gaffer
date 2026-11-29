@@ -50,9 +50,9 @@ function acceptedChangeNote(ac) {
 /** Cup runs: every epic as rounds (dependency depth); the acceptance ticket is the Final. */
 function cupRuns(f) {
   if (!f.epics.length) {
-    return progPage("campaigns", null, "Cup runs", "epics, by phase", [
+    return progPage("campaigns", null, "Production runs", "epics, by stage", [
       el("p", { class: "quiet" }, [
-        "No cup runs yet. ",
+        "No production runs yet. ",
         roLock(
           el(
             "button",
@@ -60,15 +60,15 @@ function cupRuns(f) {
             "Plan a build",
           ),
         ),
-        " and the epic lands here as rounds.",
+        " and the epic lands here as stages.",
       ]),
     ]);
   }
   return progPage(
     "campaigns",
     null,
-    "Cup runs",
-    "epics, by phase",
+    "Production runs",
+    "epics, by stage",
     // A held campaign leads: it is the one that needs a look.
     f.epics
       .map((e, i) => ({ e, i, held: e.members.some((t) => OFF_PITCH.has(t.status)) }))
@@ -115,8 +115,8 @@ function cupRuns(f) {
                   i === phases.length - 1 &&
                     phases.length > 1 &&
                     ph.some((t) => /^Acceptance/i.test(t.title))
-                    ? "Final"
-                    : `Round ${i + 1}`,
+                    ? "Final stage"
+                    : `Stage ${i + 1}`,
                 ),
                 el(
                   "ul",
@@ -184,7 +184,7 @@ function injuryList(f) {
   return progPage(
     "injuries",
     null,
-    "Injury list",
+    "Breakdowns",
     "failed or paused",
     list.length
       ? el(
@@ -215,7 +215,7 @@ function leagueTable(f) {
   return progPage(
     "league",
     null,
-    "League table",
+    "Output by repo",
     "repos by share done",
     rows.length
       ? // The one table part (A-34, A-36): counts are numeric columns, the share done
@@ -227,7 +227,7 @@ function leagueTable(f) {
           columns: [
             { key: "repo", label: "Repo" },
             { key: "total", label: "Tickets", numeric: true },
-            { key: "inFlight", label: "In play", numeric: true },
+            { key: "inFlight", label: "On the floor", numeric: true },
             { key: "blocked", label: "Blocked", numeric: true },
             { key: "spend", label: "Spend", numeric: true, missing: "no spend recorded" },
             { key: "done", label: "Done", numeric: true },
@@ -396,10 +396,8 @@ function wageBill(f) {
   const sec = progPage(
     "wage",
     null,
-    "Wage bill",
-    f.cost && typeof f.cost.total_usd === "number"
-      ? `${money(f.cost.total_usd)} this season`
-      : null,
+    "Running costs",
+    f.cost && typeof f.cost.total_usd === "number" ? `${money(f.cost.total_usd)} in all` : null,
     [
       host,
       el(
@@ -441,7 +439,7 @@ function wageBill(f) {
           ]),
         ]),
         el("div", {}, [
-          el("dt", {}, "Top earner"),
+          el("dt", {}, "Costliest ticket"),
           el(
             "dd",
             {},
@@ -579,7 +577,7 @@ function clockedIn(f, m) {
                   ),
                   form.length
                     ? el("p", { class: "sq-form" }, [
-                        el("span", { class: "sq-form-l" }, "Form"),
+                        el("span", { class: "sq-form-l" }, "Record"),
                         el(
                           "span",
                           { class: "form-row" },
@@ -615,7 +613,7 @@ function clockedIn(f, m) {
           el(
             "p",
             { class: "quiet small" },
-            "Form: the tickets each agent claimed recently, oldest first, with where each one is now.",
+            "Record: the tickets each agent claimed recently, oldest first, with where each one is now.",
           ),
         ]
       : emptyState("No agents registered yet.", null, null, null, { inline: true }),
@@ -635,7 +633,7 @@ function fullTime(f) {
   return progPage(
     "results",
     null,
-    "Full time",
+    "Despatched",
     "recently done",
     done.length
       ? el(
@@ -643,7 +641,7 @@ function fullTime(f) {
           { class: "res-list" },
           done.map((t) =>
             el("li", {}, [
-              el("span", { class: "res-ft", "aria-hidden": "true" }, "FT"),
+              el("span", { class: "res-ft", "aria-hidden": "true" }, "OUT"),
               el("time", { datetime: t.updated_at }, fmtDay(t.updated_at, { weekday: false })),
               el("a", { href: `#/ticket/${t.id}` }, [
                 ticketRef(t, { size: "s", link: false }),
@@ -669,7 +667,7 @@ function fixtures(f) {
   return progPage(
     "fixtures",
     null,
-    "Fixtures",
+    "Order book",
     `${ready.length} ready`,
     ready.length
       ? el(

@@ -404,7 +404,7 @@ describe("web: the factory floor on the home", () => {
     await boot();
     await sceneReady();
     expect(document.querySelector(".fl-quiet .es-title")?.textContent).toBe(
-      "The floor is quiet: no tickets in play. Plan a build to start the shift.",
+      "The floor is quiet: no live tickets. Plan a build to start the shift.",
     );
     expect(document.querySelectorAll(".fx-parcel").length).toBe(0);
 
@@ -416,7 +416,7 @@ describe("web: the factory floor on the home", () => {
     await sceneReady();
     expect(document.querySelectorAll(".fx-parcel").length).toBe(2);
     expect(document.querySelector(".fl-quiet .es-title")?.textContent).toBe(
-      "The floor is quiet: no tickets in play, 2 despatched today. Plan a build to start the next one.",
+      "The floor is quiet: no live tickets, 2 despatched today. Plan a build to start the next one.",
     );
   });
 

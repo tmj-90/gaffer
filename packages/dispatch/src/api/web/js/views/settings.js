@@ -40,7 +40,7 @@ const SETTINGS_GROUPS = [
   {
     id: "work",
     label: "Models and effort",
-    note: "Which models play, how much work one ticket may take, how many at once, and what happens when nothing is ready.",
+    note: "Which models work, how much work one ticket may take, how many at once, and what happens when nothing is ready.",
   },
   {
     id: "safety",
@@ -174,7 +174,7 @@ async function renderSettings() {
   ]);
   wrap.appendChild(
     viewHead(
-      "The boot room",
+      "The control room",
       all.length
         ? `${plural(all.length, "setting")} · ${here} set here · ${locked} set by the environment`
         : null,
@@ -188,7 +188,7 @@ async function renderSettings() {
   }
 
   const main = el("div", { class: "boot-main" });
-  const index = el("nav", { class: "boot-index", "aria-label": "Boot room sections" });
+  const index = el("nav", { class: "boot-index", "aria-label": "Control room sections" });
   wrap.appendChild(el("div", { class: "boot-room" }, [index, main]));
   main.appendChild(note);
 
@@ -265,7 +265,7 @@ async function renderSettings() {
           el(
             "span",
             { class: "panel-aux" },
-            "what the squad does when no ticket is ready · crew.yaml",
+            "what the crew does when no ticket is ready · crew.yaml",
           ),
         ]),
         loops,

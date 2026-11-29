@@ -125,4 +125,32 @@ describe("web: the command palette opens a ticket by number", () => {
     input.dispatchEvent(new Event("input", { bubbles: true }));
     expect(labels()[0]).toBe("#3 Ship 7 fixes");
   });
+  it("the old word 'squad' still finds the Crew page, and the hidden word is never shown", async () => {
+    document.body.innerHTML = `
+      <div id="toast" class="toast" role="alert" hidden></div>
+      <div class="shell">
+        <header id="appbar" class="appbar" hidden></header>
+        <main id="app" class="app"><p class="loading">Loading…</p></main>
+        <nav id="bottomnav" class="bottomnav" hidden></nav>
+      </div>`;
+    location.hash = "#/settings";
+    stubFetch();
+    await import(`${pathToFileURL(APP_JS).href}?t=${Date.now()}`);
+    await tick();
+    document.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "k", ctrlKey: true, bubbles: true }),
+    );
+    await tick();
+    releaseTickets();
+    for (let i = 0; i < 6; i++) await tick();
+    const input = document.querySelector<HTMLInputElement>(".palette-input")!;
+    input.value = "squad";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const first = document.querySelector(".palette-item.active");
+    expect(first?.querySelector(".pi-label")?.textContent).toBe("Crew");
+    expect(document.querySelector(".palette")?.textContent || "").not.toMatch(/squad/i);
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await tick();
+    expect(location.hash).toBe("#/crew");
+  });
 });

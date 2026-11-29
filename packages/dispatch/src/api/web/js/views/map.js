@@ -237,7 +237,7 @@ function tallyWords(t) {
     t.yellow - t.merge ? el("span", {}, `${t.yellow - t.merge} to review`) : null,
     t.merge ? el("span", {}, `${t.merge} to merge`) : null,
     t.paused ? el("span", {}, `${t.paused} paused`) : null,
-    t.play ? el("span", {}, `${t.play} in play`) : null,
+    t.play ? el("span", {}, `${t.play} on the floor`) : null,
   ]
     .filter(Boolean)
     .flatMap((x, i) => (i ? [" · ", x] : [x]));
@@ -318,7 +318,7 @@ function mapGround(n, ov, relLine) {
             club
               ? el("span", { class: "sg-club" }, [
                   el("b", { class: "tabnum" }, String(live.length)),
-                  " live across the club",
+                  " live across the factory",
                 ])
               : el("span", { class: "sg-mags" }, [
                   ...shown.map((c) => mapCounter(c)),
@@ -336,7 +336,7 @@ function mapGround(n, ov, relLine) {
                 ]),
             el("span", { class: "sg-words" }, tallyWords(t)),
           ])
-        : el("span", { class: "sg-words is-quiet" }, ov && ov.board ? "Nothing in play" : ""),
+        : el("span", { class: "sg-words is-quiet" }, ov && ov.board ? "Nothing on the floor" : ""),
     ],
   );
 }
@@ -351,7 +351,7 @@ function mapKey() {
   return el("ul", { class: "clean map-key", "aria-label": "Map key" }, [
     el("li", {}, [el("span", { class: "mk-line contains" }), "contains"]),
     el("li", {}, [el("span", { class: "mk-line dep" }), "depends on"]),
-    el("li", {}, [disc("play"), "a ticket on the pitch"]),
+    el("li", {}, [disc("play"), "a ticket on the floor"]),
     el("li", {}, [disc("yellow", ycard(12, "mag-card")), "waits on your sign-off"]),
     el("li", {}, [
       disc("red", el("span", { class: "mag-red", "aria-hidden": "true" })),
@@ -359,7 +359,7 @@ function mapKey() {
     ]),
     el("li", {}, [
       disc("paused", el("span", { class: "mag-pause", "aria-hidden": "true" })),
-      "paused, in the dugout",
+      "paused, held aside",
     ]),
   ]);
 }
@@ -395,13 +395,13 @@ async function renderFactory() {
   const campaigns = nodes.filter((n) => n.type === "epic").length;
   wrap.appendChild(
     viewHead(
-      "The scouting map",
+      "The site plan",
       [
-        plural(nodes.length, "ground"),
+        plural(nodes.length, "area"),
         plural(repos.length, "repo"),
-        campaigns ? plural(campaigns, "campaign") : null,
+        campaigns ? plural(campaigns, "epic") : null,
         ov.board ? `${ov.cards.length} live ${ov.cards.length === 1 ? "ticket" : "tickets"}` : null,
-        unmapped.length ? plural(unmapped.length, "free agent") : null,
+        unmapped.length ? plural(unmapped.length, "unplaced repo") : null,
       ]
         .filter(Boolean)
         .join(" · "),
@@ -409,7 +409,7 @@ async function renderFactory() {
         roLock(
           el("button", { class: "btn", type: "button", onclick: () => navigate("#/node") }, [
             icon("plus"),
-            "New ground",
+            "New area",
           ]),
         ),
         onboardButton(repos, null, { primary: true }),
@@ -431,7 +431,7 @@ async function renderFactory() {
     el("details", { class: "card map-help" }, [
       el("summary", {}, "How the map works"),
       el("p", {}, [
-        "A ground is a scope node: the club, a product, a service, a campaign or something outside the ground. ",
+        "An area is a scope node: the factory, a product, a service, an epic or something outside the factory. ",
         el("b", {}, "Contains"),
         " lines show what sits inside what; dashed ",
         el("b", {}, "depends on"),
@@ -440,7 +440,7 @@ async function renderFactory() {
       el(
         "p",
         {},
-        "Repos play at one or more grounds, each with its own access (write, read or test). A repo with no ground plays as its own single-repo scope, and can be given a ground later without touching its tickets.",
+        "Repos work in one or more areas, each with its own access (write, read or test). A repo with no area works as its own single-repo scope, and can be given an area later without touching its tickets.",
       ),
     ]),
     renderFactoryFooter(),
@@ -482,7 +482,7 @@ function renderFactoryFooter() {
 
 /** Column names from what stands in them (the club, its products, its services…). */
 const MAP_COL_WORD = table({
-  factory: "The club",
+  factory: "The factory",
   domain: "Domains",
   product: "Products",
   capability: "Capabilities",
@@ -490,8 +490,8 @@ const MAP_COL_WORD = table({
   service: "Services",
   library: "Libraries",
   component: "Components",
-  external_dependency: "Outside the ground",
-  epic: "Campaigns",
+  external_dependency: "Outside the factory",
+  epic: "Epics",
 });
 /**
  * The map's columns, by what a ground IS, so a column's name is always true and
@@ -554,7 +554,7 @@ function mapLayout(nodes, edges) {
   const colName = (list) => {
     const types = [...new Set(list.map((n) => n.type))];
     if (types.length === 1) return word(types[0]);
-    if (types.includes("factory")) return "The club and its campaigns";
+    if (types.includes("factory")) return "The factory and its epics";
     const ws = types.map(word);
     return ws.length === 2
       ? `${ws[0]} and ${ws[1].toLowerCase()}`
@@ -581,11 +581,11 @@ function mapRelLine(n, edges, byId) {
 
 function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
   const live = ov ? ov.cards.length : 0;
-  const card = el("section", { class: "card panel scope-graph", "aria-label": "The grounds" }, [
+  const card = el("section", { class: "card panel scope-graph", "aria-label": "The areas" }, [
     panelHead(
-      "The grounds",
+      "The areas",
       [
-        plural(nodes.length, "ground"),
+        plural(nodes.length, "area"),
         ov && ov.board ? `${live} live` : null,
         `as of ${clockTime(readAt)}`,
       ]
@@ -598,7 +598,7 @@ function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
   ]);
   const search = el("input", {
     type: "search",
-    placeholder: "A ground, a repo, an owner…",
+    placeholder: "An area, a repo, an owner…",
     value: factoryState.query,
     "aria-label": "Search the Map",
     oninput: (e) => {
@@ -617,9 +617,9 @@ function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
   if (nodes.length === 0) {
     card.appendChild(
       el("p", { class: "map-none" }, [
-        "No grounds on the map yet, so every repo plays as a free agent. ",
-        el("a", { href: "#/node" }, "Mark out the club's first ground"),
-        ": the club itself, then its products and the services they run on.",
+        "No areas on the map yet, so every repo works on its own. ",
+        el("a", { href: "#/node" }, "Mark out the factory's first area"),
+        ": the factory itself, then its products and the services they run on.",
       ]),
     );
     return card;
@@ -666,7 +666,7 @@ function renderScopeGraph(nodes, edges, ov, readAt = Date.now()) {
     {
       class: "graph-scroll",
       role: "region",
-      "aria-label": "The scope graph: grounds in columns, lines for contains and depends on",
+      "aria-label": "The scope graph: areas in columns, lines for contains and depends on",
     },
     [graph],
   );
@@ -875,18 +875,18 @@ function regGates(r) {
 function renderRepoRegister(repos, unmapped, ov) {
   const free = new Set(unmapped.map((r) => r.id));
   const mapped = repos.filter((r) => !free.has(r.id));
-  const head = panelHead("Who plays where", `${plural(mapped.length, "repo")} at a ground`, null, {
+  const head = panelHead("Who works where", `${plural(mapped.length, "repo")} in an area`, null, {
     level: 2,
   });
   if (!mapped.length)
-    return el("section", { class: "card prog map-register", "aria-label": "Who plays where" }, [
+    return el("section", { class: "card prog map-register", "aria-label": "Who works where" }, [
       head,
       el(
         "p",
         { class: "quiet" },
         repos.length
-          ? "No repo plays at a ground yet. Open a repo and give it one."
-          : "No repos signed yet. Onboard a repo to bring it into the club.",
+          ? "No repo works in an area yet. Open a repo and give it one."
+          : "No repos onboarded yet. Onboard a repo to bring it into the factory.",
       ),
     ]);
   // A Paused column only when a mapped repo has a ticket in the dugout.
@@ -923,14 +923,14 @@ function renderRepoRegister(repos, unmapped, ov) {
   // The counts are numeric columns of the one table part (A-34): 16 px tabular,
   // right-aligned, never the display face.
   const table = dataTable({
-    caption: "Every repo at a ground: where it plays and what is live in it",
+    caption: "Every repo in an area: where it works and what is live in it",
     columns: [
       { key: "repo", label: "Repo" },
-      { key: "grounds", label: "Plays at" },
+      { key: "grounds", label: "Works in" },
       { key: "red", label: "Blocked", numeric: true },
       { key: "yellow", label: "To review", numeric: true },
       anyPaused ? { key: "paused", label: "Paused", numeric: true } : null,
-      { key: "play", label: "In play", numeric: true },
+      { key: "play", label: "On the floor", numeric: true },
       { key: "gates", label: "Gates" },
     ].filter(Boolean),
     rows,
@@ -943,7 +943,7 @@ function renderRepoRegister(repos, unmapped, ov) {
     tr.dataset.kind = "repo";
     tr.dataset.repoId = mapped[i].id;
   });
-  return el("section", { class: "card prog map-register", "aria-label": "Who plays where" }, [
+  return el("section", { class: "card prog map-register", "aria-label": "Who works where" }, [
     head,
     table,
   ]);
@@ -951,12 +951,21 @@ function renderRepoRegister(repos, unmapped, ov) {
 
 /** Free agents: repos with no ground, each playing as its own single-repo scope. */
 function renderUnmappedSection(unmapped, repos = [], hiddenN = 0, { ov = null, grounds = 0 } = {}) {
-  const head = panelHead("Free agents", `${plural(unmapped.length, "repo")} with no ground`, null, {
-    level: 2,
-  });
+  const head = panelHead(
+    "Unplaced repos",
+    `${plural(unmapped.length, "repo")} with no area`,
+    null,
+    {
+      level: 2,
+    },
+  );
   const card = el(
     "section",
-    { class: "card prog map-free", dataset: { section: "unmapped" }, "aria-label": "Free agents" },
+    {
+      class: "card prog map-free",
+      dataset: { section: "unmapped" },
+      "aria-label": "Unplaced repos",
+    },
     [head],
   );
   if (unmapped.length === 0) {
@@ -967,11 +976,11 @@ function renderUnmappedSection(unmapped, repos = [], hiddenN = 0, { ov = null, g
           {},
           hiddenN
             ? [
-                "Every repo in the squad has a ground. ",
+                "Every repo has an area. ",
                 el("a", { href: "#/hidden" }, `${plural(hiddenN, "hidden repo")}`),
                 ` ${hiddenN === 1 ? "is" : "are"} left out.`,
               ]
-            : "Every repo in the squad has a ground.",
+            : "Every repo has an area.",
         ),
         onboardButton(repos, null),
       ]),
@@ -983,8 +992,8 @@ function renderUnmappedSection(unmapped, repos = [], hiddenN = 0, { ov = null, g
       "p",
       { class: "gr-note" },
       grounds
-        ? "No ground yet, so each plays as its own single-repo scope and its tickets count only here. Give one a ground from its page."
-        : "No ground on the map yet, so each plays as its own single-repo scope. Mark out a ground, or give one a ground from its page.",
+        ? "No area yet, so each works as its own single-repo scope and its tickets count only here. Give one an area from its page."
+        : "No area on the map yet, so each works as its own single-repo scope. Mark out an area, or give one an area from its page.",
     ),
   );
   const rows = unmapped.map((r) => {
@@ -1012,7 +1021,7 @@ function renderUnmappedSection(unmapped, repos = [], hiddenN = 0, { ov = null, g
               el("span", { class: "sg-words" }, tallyWords(t)),
             ])
           : ov && ov.board
-            ? el("span", { class: "reg-sub" }, "Nothing in play")
+            ? el("span", { class: "reg-sub" }, "Nothing on the floor")
             : null,
       ]),
       regCell(
@@ -1174,19 +1183,19 @@ async function renderHidden() {
   wrap.appendChild(
     viewHead(
       "Hidden repos",
-      repos.length ? `${plural(repos.length, "repo")} left out of the squad` : "None hidden",
+      repos.length ? `${plural(repos.length, "repo")} hidden` : "None hidden",
     ),
   );
   wrap.appendChild(
     el(
       "p",
       { class: "gr-note hidden-note" },
-      "A hidden repo stays registered with its links and grounds, but is left out of the repo list, the Map's free agents and the repo pickers. Unhide one to bring it back.",
+      "A hidden repo stays registered with its links and areas, but is left out of the repo list, the Map's unplaced repos and the repo pickers. Unhide one to bring it back.",
     ),
   );
 
   if (!repos.length) {
-    wrap.appendChild(emptyState("Nothing is hidden. Every registered repo is in the squad."));
+    wrap.appendChild(emptyState("Nothing is hidden. Every registered repo is shown."));
     return wrap;
   }
 
@@ -1224,7 +1233,7 @@ async function renderHidden() {
     ]),
   );
   wrap.appendChild(
-    progPage("map-free", null, "Left out of the squad", plural(repos.length, "repo"), [
+    progPage("map-free", null, "The hidden repos", plural(repos.length, "repo"), [
       el("table", { class: "reg-table reg-free" }, [
         el(
           "thead",
@@ -1266,8 +1275,8 @@ function applyFactoryFilter(wrap, q) {
     out.textContent = !q
       ? ""
       : grounds || rows
-        ? `${plural(grounds, "ground")} and ${plural(rows, "repo")} match “${q}”.`
-        : `Nothing on the map matches “${q}”. Try a ground, a repo or an owner.`;
+        ? `${plural(grounds, "area")} and ${plural(rows, "repo")} match “${q}”.`
+        : `Nothing on the map matches “${q}”. Try an area, a repo or an owner.`;
     out.classList.toggle("is-none", !!q && !grounds && !rows);
   }
 }

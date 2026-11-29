@@ -119,7 +119,7 @@ async function renderRepo(id) {
               "span",
               {},
               isMapped
-                ? `On the map · ${scopes.length} ground${scopes.length === 1 ? "" : "s"}`
+                ? `On the map · ${scopes.length} area${scopes.length === 1 ? "" : "s"}`
                 : "Not on the map",
             ),
           ]),
@@ -162,8 +162,8 @@ async function renderRepo(id) {
   );
   roLock(branchBtn, "repo");
   const kvRow = (k, v) => [el("dt", {}, k), el("dd", {}, v)];
-  const groundCard = el("section", { class: "card gr-card", "aria-label": "The ground" }, [
-    panelHead("The ground", "where the work is done", null, { tone: "reference", level: 2 }),
+  const groundCard = el("section", { class: "card gr-card", "aria-label": "The workshop" }, [
+    panelHead("The workshop", "where the work is done", null, { tone: "reference", level: 2 }),
     el("dl", { class: "kv gr-kv" }, [
       ...kvRow(
         "Path",
@@ -193,25 +193,25 @@ async function renderRepo(id) {
             el("strong", {}, "No write access. "),
             isMapped
               ? "This repo is on the map, but no link grants write access, so agents cannot deliver code to it."
-              : "This repo plays on its own (single-repo mode). Put it on the map with write access to use it in factory mode.",
+              : "This repo works on its own (single-repo mode). Put it on the map with write access to use it in factory mode.",
           ]),
         ])
       : null,
   ]);
 
-  const checksCard = el("section", { class: "card gr-card", "aria-label": "Referee's checks" }, [
-    panelHead("Referee's checks", "the Definition of Done", null, { level: 2 }),
+  const checksCard = el("section", { class: "card gr-card", "aria-label": "Gate checks" }, [
+    panelHead("Gate checks", "the Definition of Done", null, { level: 2 }),
     roLockAll(renderRepoCommandsEditor(repo), "repo"),
   ]);
 
   const scopeCard = el("section", { class: "card gr-card", "aria-label": "On the map" }, [
-    panelHead("On the map", `${scopes.length} ground${scopes.length === 1 ? "" : "s"}`, null, {
+    panelHead("On the map", `${scopes.length} area${scopes.length === 1 ? "" : "s"}`, null, {
       level: 2,
     }),
     el(
       "p",
       { class: "gr-note" },
-      "Each ground on the Map this repo plays for, with its relation and the access agents inherit. Change access in place; change the relation by re-linking.",
+      "Each area on the Map this repo works for, with its relation and the access agents inherit. Change access in place; change the relation by re-linking.",
     ),
     scopes.length
       ? el(
@@ -222,27 +222,23 @@ async function renderRepo(id) {
       : emptyState("Not on the map: this repo is its own single-repo scope.", null, null, null, {
           inline: true,
         }),
-    el("h3", { class: "gr-sub" }, "Link to a ground"),
+    el("h3", { class: "gr-sub" }, "Link to an area"),
     renderAddAssociationForm(repo, allNodes, scopes),
   ]);
 
-  const ticketCard = el(
-    "section",
-    { class: "card gr-card", "aria-label": "Results and fixtures" },
-    [
-      panelHead(
-        "Results & fixtures",
-        tickets && tickets.length
-          ? `${tickets.length > 8 ? `8 of ${tickets.length}` : plural(tickets.length, "ticket")} delivering here, live first`
-          : "",
-        null,
-        { level: 2 },
-      ),
-      tickets
-        ? fixtureList(sortedT, { empty: "No ticket delivers to this repo yet." })
-        : renderRepoTickets(repo, tickets, ticketErr),
-    ],
-  );
+  const ticketCard = el("section", { class: "card gr-card", "aria-label": "Tickets here" }, [
+    panelHead(
+      "Tickets here",
+      tickets && tickets.length
+        ? `${tickets.length > 8 ? `8 of ${tickets.length}` : plural(tickets.length, "ticket")} delivering here, live first`
+        : "",
+      null,
+      { level: 2 },
+    ),
+    tickets
+      ? fixtureList(sortedT, { empty: "No ticket delivers to this repo yet." })
+      : renderRepoTickets(repo, tickets, ticketErr),
+  ]);
 
   wrap.appendChild(
     el("div", { class: "detail-grid" }, [

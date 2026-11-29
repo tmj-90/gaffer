@@ -109,7 +109,7 @@ export default async function s13(t, L) {
 
   // ── the read principal: names visible, no editors, refusals readable ─────
   if (rtok) {
-    const rp = await L.openPage(t.browser, { token: rtok, route: "squad" });
+    const rp = await L.openPage(t.browser, { token: rtok, route: "crew" });
     const who = await L.api("GET", "/api/whoami", undefined, rtok);
     t.check(
       who.json.capability === "read" && who.json.actor?.id === readerName,
@@ -121,8 +121,8 @@ export default async function s13(t, L) {
     const rows = await rp.locator(".sq-table tbody tr").count();
     t.check(
       rename === 0,
-      `Squad with a read token: ${rows} agent row(s) shown, no Rename editor`,
-      `Squad with a read token offers ${rename} Rename button(s)`,
+      `Crew with a read token: ${rows} agent row(s) shown, no Rename editor`,
+      `Crew with a read token offers ${rename} Rename button(s)`,
     );
     await rp
       .locator(".brand, .club-crest, .brand-name")
@@ -130,11 +130,11 @@ export default async function s13(t, L) {
       .click()
       .catch(() => {});
     await L.sleep(600);
-    const editor = await rp.locator('.sheet.open:has-text("Name your club")').count();
+    const editor = await rp.locator('.sheet.open:has-text("Name your factory")').count();
     t.check(
       editor === 0,
-      "the crest with a read token opens no 'Name your club' editor",
-      "a read token got the club editor from the crest",
+      "the crest with a read token opens no 'Name your factory' editor",
+      "a read token got the factory editor from the badge",
     );
     await rp.goto(`${L.BASE}/#/work`, { waitUntil: "load" });
     const poll = rp.locator('button:has-text("Poll for work")').first();
@@ -185,7 +185,7 @@ const FACTORY_WRITES = [
   /\bNew plan\b/i,
   /\bPlan a build\b/i,
   /\bAuthor a spec\b/i,
-  /\bNew ground\b/i,
+  /\bNew area\b/i,
 ];
 
 /** Every shown control with its label, whether it is off, and its title. */
@@ -270,7 +270,7 @@ async function scopedWalk(t, L, mint) {
     ["factory", "map"],
     ["specs", "specs"],
     ["memory", "memory"],
-    ["squad", "squad"],
+    ["crew", "crew"],
     ["floor", "floor"],
     ["health", "health"],
     ["settings", "settings"],

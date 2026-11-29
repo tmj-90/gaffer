@@ -4,7 +4,7 @@
 //   - the Fitness test reads the squad's slots (claims vs GAFFER_CONCURRENCY), the
 //     wage bill (today vs GAFFER_DAILY_BUDGET_USD) and the delivery line, each
 //     number with its words;
-//   - all-OK collapses to one sentence: "Fit to play." and no treatment table;
+//   - all-OK collapses to one sentence: "Running well." and no treatment table;
 //   - something on the table leads the page and is listed as linked clauses.
 
 import path from "node:path";
@@ -121,16 +121,18 @@ describe("web: Health — the physio room", () => {
   it("reads the fitness test from claims, settings, cost and health", async () => {
     stubFetch({ ticketsByStatus: { ready: 4 }, staleClaims: 0 });
     await loadApp();
-    expect(ftCell("Squad", "In use")?.querySelector(".ft-v")?.textContent).toBe("2/3");
-    expect(ftCell("Squad", "In use")?.textContent).toContain("1 free");
-    expect(ftCell("Squad", "In use")?.querySelector(".band")?.getAttribute("aria-label")).toBe(
+    expect(ftCell("Crew", "In use")?.querySelector(".ft-v")?.textContent).toBe("2/3");
+    expect(ftCell("Crew", "In use")?.textContent).toContain("1 free");
+    expect(ftCell("Crew", "In use")?.querySelector(".band")?.getAttribute("aria-label")).toBe(
       "2 of 3 agent slots in use",
     );
-    expect(ftCell("Squad", "Waiting")?.querySelector(".ft-v")?.textContent).toBe("4");
-    expect(ftCell("Wage bill", "Spent today")?.querySelector(".ft-v")?.textContent).toBe("$4.00");
-    expect(ftCell("Wage bill", "Spent today")?.textContent).toContain("of $25 a day");
+    expect(ftCell("Crew", "Waiting")?.querySelector(".ft-v")?.textContent).toBe("4");
+    expect(ftCell("Running costs", "Spent today")?.querySelector(".ft-v")?.textContent).toBe(
+      "$4.00",
+    );
+    expect(ftCell("Running costs", "Spent today")?.textContent).toContain("of $25 a day");
     // One day in the ledger went past $25.
-    expect(ftCell("Wage bill", "Days over")?.querySelector(".ft-v")?.textContent).toBe("1");
+    expect(ftCell("Running costs", "Days over")?.querySelector(".ft-v")?.textContent).toBe("1");
     expect(ftCell("Deliveries", "Rate")?.querySelector(".ft-v")?.textContent).toBe("3");
     // Says its window, so it never reads against the referee's 30-day rework rate (F-A5).
     expect(ftCell("Deliveries", "Sent back (all time)")?.querySelector(".ft-v")?.textContent).toBe(
@@ -159,7 +161,7 @@ describe("web: Health — the physio room", () => {
   it("collapses all-OK to one sentence and leaves the treatment table out", async () => {
     stubFetch({ ticketsByStatus: {}, staleClaims: 0, blocked: 0, openDecisions: 0 });
     await loadApp();
-    expect(document.querySelector(".health-view h1")?.textContent).toBe("Fit to play.");
+    expect(document.querySelector(".health-view h1")?.textContent).toBe("Running well.");
     expect(document.querySelector(".needs-hero")).toBeNull();
     expect(document.querySelector(".hl-clauses")).toBeNull();
   });
@@ -171,7 +173,7 @@ describe("web: Health — the physio room", () => {
     // table's lines give (1 blocked + 2 to review = 3). It used to count the lines
     // ("2 things") while its clauses added up to 3.
     expect(document.querySelector(".health-view h1")?.textContent).toBe(
-      "3 things on the treatment table.",
+      "3 things in for maintenance.",
     );
     expect(document.querySelector(".needs-hero .panel-aux")?.textContent).toBe("3 things");
     const grid = document.querySelector(".hx-grid");
@@ -216,7 +218,7 @@ describe("web: Health — the physio room", () => {
     });
     await loadApp();
     expect(document.querySelector(".health-view h1")?.textContent).toBe(
-      "2 things on the treatment table.",
+      "2 things in for maintenance.",
     );
     const lines = Array.from(document.querySelectorAll(".needs-item")).map((li) => [
       li.querySelector(".ni-title")?.textContent,
@@ -229,13 +231,13 @@ describe("web: Health — the physio room", () => {
     // Held too long is not a yellow card: yellow is "waits on your sign-off" only.
     expect(document.querySelector('.needs-item[data-sev="held"] .ycard')).toBeNull();
     // A full squad with work queued is not a yellow card either.
-    expect(ftCell("Squad", "Waiting")?.querySelector(".ycard")).toBeNull();
+    expect(ftCell("Crew", "Waiting")?.querySelector(".ycard")).toBeNull();
     tickets = [];
   });
 
   it("keeps a backlog that has waited a day off the treatment table, as a flow note", async () => {
     // The idle seed: nothing needs the gaffer, but drafts and ready tickets have sat
-    // over 24h. That used to read "7 things on the treatment table." in red, so a
+    // over 24h. That used to read "7 things in for maintenance." in red, so a
     // normal backlog kept Health in alarm and all-OK could never be reached.
     stubFetch({
       ticketsByStatus: { draft: 2, ready: 1 },
@@ -250,10 +252,10 @@ describe("web: Health — the physio room", () => {
       ],
     });
     await loadApp();
-    expect(document.querySelector(".health-view h1")?.textContent).toBe("Fit to play.");
+    expect(document.querySelector(".health-view h1")?.textContent).toBe("Running well.");
     expect(document.querySelector(".needs-hero")).toBeNull();
     const note = document.querySelector(".pipeline-panel .pl-wait");
-    expect(note?.textContent).toContain("3 tickets waiting over 24h (2 on the bench, 1 ready");
+    expect(note?.textContent).toContain("3 tickets waiting over 24h (2 standing by, 1 ready");
     expect(Array.from(note!.querySelectorAll("a")).map((a) => a.getAttribute("href"))).toEqual([
       "#/ticket/t9",
       "#/ticket/t8",

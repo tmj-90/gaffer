@@ -133,9 +133,9 @@ async function renderClearDesk(wrap) {
       ? el(
           "a",
           { href: "#/work?status=in_progress" },
-          `${plural(playing.length, "change")} on the pitch`,
+          `${plural(playing.length, "change")} on the floor`,
         )
-      : "no one on the pitch",
+      : "nothing on the floor",
     others.length
       ? el("a", { href: "#/overview" }, `${others.join(" and ")} under Needs you on the Floor`)
       : null,
@@ -192,7 +192,7 @@ async function renderClearDesk(wrap) {
               title: `${toMerge.length} approved, with the merge runner`,
             }),
             statCell({
-              label: "On the pitch",
+              label: "On the floor",
               value: String(playing.length),
               href: "#/work",
               flip: "rv-pitch",
@@ -255,7 +255,7 @@ async function renderClearDesk(wrap) {
   };
   const coming = el(
     "section",
-    { class: "card panel rv-coming", "aria-label": "Coming off the pitch" },
+    { class: "card panel rv-coming", "aria-label": "Coming off the line" },
     [
       panelHead("Coming your way", playing.length ? String(playing.length) : null, null, {
         kit: "claret",
@@ -264,9 +264,9 @@ async function renderClearDesk(wrap) {
         ? el("ol", { class: "rv-res-list" }, playing.map(playRow))
         : el("p", { class: "dim" }, [
             readyN
-              ? `${plural(readyN, "ticket")} ${readyN === 1 ? "waits" : "wait"} in the fixtures for a free agent. `
-              : "The fixtures are empty too. ",
-            el("a", { href: "#/work?status=ready" }, "See the fixtures"),
+              ? `${plural(readyN, "ticket")} ${readyN === 1 ? "waits" : "wait"} in the order book for a free agent. `
+              : "The order book is empty too. ",
+            el("a", { href: "#/work?status=ready" }, "See the order book"),
           ]),
     ],
   );

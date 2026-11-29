@@ -297,12 +297,12 @@ function pipelineDots(status) {
   return wrap;
 }
 
-/** The pips said in words: "stage 3 of 5 · on the pitch". */
-const STAGE_WORDS = ["drafting", "in the fixtures", "on the pitch", "the sign-off", "full time"];
+/** The pips said in words: "stage 3 of 5 · on the floor". */
+const STAGE_WORDS = ["drafting", "in the order book", "on the floor", "the sign-off", "despatched"];
 function stageCaption(status) {
   const stage = STAGE_FOR_STATUS[status] ?? 0;
   const word =
-    status === "failed" ? "sent off" : status === "cancelled" ? "won't do" : STAGE_WORDS[stage];
+    status === "failed" ? "failed" : status === "cancelled" ? "won't do" : STAGE_WORDS[stage];
   return `Stage ${stage + 1} of ${LIFECYCLE.length} · ${word}`;
 }
 

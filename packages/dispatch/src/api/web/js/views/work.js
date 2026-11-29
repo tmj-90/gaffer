@@ -317,7 +317,7 @@ function openSuggestWorkPicker(repos, nodes) {
 
   const repoBlock = el("div", { class: "where-block" }, [field("Repository", repoSel)]);
   const nodeBlock = el("div", { class: "where-block" }, [
-    field("Ground (scope node)", nodeSel),
+    field("Area (scope node)", nodeSel),
     el(
       "p",
       { class: "mode-note dim" },
@@ -413,7 +413,7 @@ function openSuggestWorkPicker(repos, nodes) {
         el("label", { class: "mode-option" }, [
           nodeMode,
           el("span", {}, [
-            el("strong", {}, "A ground"),
+            el("strong", {}, "An area"),
             el("span", { class: "dim" }, "Every repo on one Map node"),
           ]),
         ]),

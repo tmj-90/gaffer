@@ -104,7 +104,7 @@ function ensurePlanBuild() {
   ]);
   const form = el("form", { class: "pb-composer" }, [input, researchRow, actions]);
   const titleEl = el("div", { class: "pb-title" }, "Plan a build");
-  const subEl = el("div", { class: "pb-sub" }, "Your brief → the planner's questions → the draw");
+  const subEl = el("div", { class: "pb-sub" }, "Your brief → the planner's questions → the stages");
   const closeBtn = el(
     "button",
     { class: "icon-btn pb-close", type: "button", "aria-label": "Close", onclick: closePlanBuild },
@@ -303,9 +303,9 @@ function mountPlanBuildInline(host) {
   els.panel.setAttribute("role", "region");
   els.panel.removeAttribute("aria-modal");
   els.closeBtn.hidden = true;
-  els.titleEl.textContent = "The team talk";
+  els.titleEl.textContent = "The briefing";
   els.subEl.textContent =
-    "You give the brief. The planner asks what it needs, then proposes the draw.";
+    "You give the brief. The planner asks what it needs, then proposes the stages.";
   startPlanBuild({ focus: false });
   return () => {
     if (!host.contains(els.panel)) return;
@@ -316,7 +316,7 @@ function mountPlanBuildInline(host) {
     els.panel.setAttribute("aria-modal", "true");
     els.closeBtn.hidden = false;
     els.titleEl.textContent = "Plan a build";
-    els.subEl.textContent = "Your brief → the planner's questions → the draw";
+    els.subEl.textContent = "Your brief → the planner's questions → the stages";
   };
 }
 
@@ -1048,8 +1048,8 @@ function renderPlanAgreed(plan, agreed, withFinal) {
       "p",
       { class: "pb-agreed-note" },
       withFinal
-        ? `Each one you keep becomes a criterion of the Final, so the independent tester checks it.${uncovered ? ` ${plural(uncovered, "requirement")} ${uncovered === 1 ? "is" : "are"} in no ticket's criteria.` : ""}`
-        : "This epic has no Final (acceptance is off), so nothing carries these into a criterion: add them to a ticket before you confirm.",
+        ? `Each one you keep becomes a criterion of the final stage, so the independent tester checks it.${uncovered ? ` ${plural(uncovered, "requirement")} ${uncovered === 1 ? "is" : "are"} in no ticket's criteria.` : ""}`
+        : "This epic has no final stage (acceptance is off), so nothing carries these into a criterion: add them to a ticket before you confirm.",
     ),
     el("ul", { class: "pb-agreed-list" }, items),
   ]);
@@ -1133,27 +1133,27 @@ function renderPlanProposal(plan) {
 
   const wrap = el(
     "section",
-    { class: "pb-proposal", "aria-label": `Proposed campaign: ${epic.name || "epic"}` },
+    { class: "pb-proposal", "aria-label": `Proposed epic: ${epic.name || "epic"}` },
     [
       el("header", { class: "pb-proposal-head" }, [
         el("h3", { class: "pb-proposal-name" }, epic.name || "Proposed epic"),
         el(
           "p",
           { class: "pb-proposal-aux" },
-          `The draw, proposed · ${plural(tickets.length, "ticket")} in ${plural(filled.length, "round")}${withFinal ? " + the Final" : ""}`,
+          `The stages, proposed · ${plural(tickets.length, "ticket")} in ${plural(filled.length, "stage")}${withFinal ? " + the final stage" : ""}`,
         ),
       ]),
       epic.description ? el("p", { class: "pb-proposal-desc" }, epic.description) : null,
       el("ol", { class: "pb-rounds" }, [
         ...filled.map((idxs, ri) =>
           el("li", { class: "pb-round" }, [
-            el("h4", { class: "pb-round-name" }, `Round ${ri + 1}`),
+            el("h4", { class: "pb-round-name" }, `Stage ${ri + 1}`),
             el("ol", { class: "pb-tickets" }, idxs.map(ticketRow)),
           ]),
         ),
         withFinal
           ? el("li", { class: "pb-round is-final" }, [
-              el("h4", { class: "pb-round-name" }, "Final"),
+              el("h4", { class: "pb-round-name" }, "Final stage"),
               el("div", { class: "pb-final" }, [
                 el("span", { class: "pb-ticket-title" }, `Acceptance: ${epic.name || "the build"}`),
                 el(
@@ -1176,7 +1176,7 @@ function renderPlanProposal(plan) {
       el(
         "p",
         { class: "pb-confirm-note" },
-        `Create as draft to look them over first, or create and ready them for the squad now. Readying asks each ticket's gate: one with no acceptance criterion stays draft.`,
+        `Create as draft to look them over first, or create and ready them for the crew now. Readying asks each ticket's gate: one with no acceptance criterion stays draft.`,
       ),
       el("div", { class: "pb-confirm-actions" }, [
         el(

@@ -640,7 +640,7 @@ async function ticketEpicCard(t, scopes) {
   );
   return el("section", { class: "card panel tk-epic" }, [
     // A side-column reference, not a section the page leads with: no block (A-10).
-    panelHead(epic.name, null, { text: "Campaign", href: `#/epics/${epic.id}` }, { level: 3 }),
+    panelHead(epic.name, null, { text: "Epic", href: `#/epics/${epic.id}` }, { level: 3 }),
     el(
       "ol",
       { class: "tk-rounds" },
@@ -654,7 +654,7 @@ async function ticketEpicCard(t, scopes) {
           phases.length > 1 &&
           ph.some((x) => /^Acceptance/i.test(x.title));
         return el("li", {}, [
-          el("span", { class: "round-name" }, final ? "Final" : `Round ${i + 1}`),
+          el("span", { class: "round-name" }, final ? "Final stage" : `Stage ${i + 1}`),
           el(
             "ul",
             {},
@@ -1151,7 +1151,7 @@ async function renderTicket(id) {
       repoW ? repoTag(repoW.name, 20) : null,
       riskBadge(t.risk_level, { long: true }),
       // The acceptance ticket is its campaign's Final: say so where it is named.
-      epicScope && isAcceptanceTicket(t) ? el("span", { class: "tk-final" }, "Final") : null,
+      epicScope && isAcceptanceTicket(t) ? el("span", { class: "tk-final" }, "Final stage") : null,
       epicScope
         ? el("a", { class: "tk-epic-link", href: `#/epics/${epicScope.id}` }, epicScope.name)
         : null,
@@ -1211,7 +1211,7 @@ async function renderTicket(id) {
     draft: "Mark it ready when its acceptance criteria say what done means.",
     refining: "Mark it ready when its acceptance criteria say what done means.",
     ready:
-      "It waits in the fixtures for the next free agent. Nothing to do unless the plan changed.",
+      "It waits in the order book for the next free agent. Nothing to do unless the plan changed.",
     cancelled: "Reopen it to bring it back to Refining.",
   };
   const moveActions = [

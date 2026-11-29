@@ -1130,7 +1130,7 @@ function roiRow(health) {
   const hit = typeof skills.overall_hit_rate_pct === "number" ? skills.overall_hit_rate_pct : null;
   return el(
     "div",
-    { class: "kpi-row roi-row", role: "group", "aria-label": "The wage bill in figures" },
+    { class: "kpi-row roi-row", role: "group", "aria-label": "Running costs in figures" },
     [
       statCell({
         label: "Skill hit-rate",
@@ -1213,7 +1213,7 @@ async function renderHealth() {
   const wrap = el("div", { class: "view health-view" });
 
   if (!health) {
-    wrap.appendChild(viewHead("Health", "The physio room"));
+    wrap.appendChild(viewHead("Health", "The maintenance board"));
     // The flow panels read their own endpoints, so they still stand without it.
     const panels = await fitnessRoomPanels(null).catch((e) => {
       if (e && e.code === "ABORTED") throw e;
@@ -1390,8 +1390,8 @@ async function renderHealth() {
   // still stands in a card of its own.
   const wages =
     pick("wages-panel") ||
-    el("section", { class: "card panel wages-panel", "aria-label": "Where the wages go" }, [
-      panelHead("Where the wages go", "usage ledger", null, { level: 2 }),
+    el("section", { class: "card panel wages-panel", "aria-label": "Where the running costs go" }, [
+      panelHead("Where the running costs go", "usage ledger", null, { level: 2 }),
       roiRow(health),
     ]);
   const fitness = pick("fitness-test");
@@ -1408,10 +1408,10 @@ async function renderHealth() {
   const verdict = ledgerBroken
     ? "The ledger has been altered."
     : onTable
-      ? `${plural(onTable, "thing")} on the treatment table.`
+      ? `${plural(onTable, "thing")} in for maintenance.`
       : injured.length
-        ? `Fit to play, with ${injured.length === 1 ? "a recurring injury" : "recurring injuries"}.`
-        : "Fit to play.";
+        ? `Running well, with ${injured.length === 1 ? "a recurring breakdown" : "recurring breakdowns"}.`
+        : "Running well.";
   // What is on the table, each clause a link to where it is treated; then who keeps
   // coming back, by number (not counted again: they are tickets already above or fit).
   const clauses = [
@@ -1479,7 +1479,7 @@ async function renderHealth() {
                 )
               : null,
             el("p", { class: "hl-sub" }, [
-              "Health, the physio room",
+              "Health, the maintenance board",
               ...facts.flatMap((f) => [" · ", f]),
             ]),
           ]),

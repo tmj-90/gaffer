@@ -36,7 +36,7 @@ const VIEWS = table({
   review: renderReview,
   factory: renderFactory,
   memory: renderMemory,
-  squad: renderSquad,
+  crew: renderSquad,
   epics: renderEpics,
   specs: renderSpecs,
   settings: renderSettings,
@@ -57,6 +57,8 @@ const VIEW_ALIASES = table({
   map: "factory",
   // The isometric Floor became the home's factory: its old address lands there.
   floor: "overview",
+  // The Squad page is the Crew page now: its old address lands there.
+  squad: "crew",
 });
 
 // Sub-views highlight their parent area in the nav.
@@ -380,7 +382,7 @@ const VIEW_TITLES = table({
   specs: "Specs",
   factory: "Map",
   memory: "Memory",
-  squad: "Squad",
+  crew: "Crew",
   settings: "Settings",
   ticket: "Ticket",
   repo: "Repo",

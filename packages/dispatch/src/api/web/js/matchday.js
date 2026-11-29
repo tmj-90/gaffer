@@ -36,8 +36,8 @@ function benchedCampaignLine(members) {
   if (!left.length || !left.every((t) => ON_BENCH.has(t.status))) return null;
   const drafts = left.filter((t) => t.status === "draft").length;
   return drafts === left.length
-    ? `Not kicked off: ${left.length === 1 ? "its ticket is a draft" : `all ${left.length} tickets left are drafts`} nobody has marked ready yet.`
-    : `Not kicked off: its ${plural(left.length, "ticket")} left ${left.length === 1 ? "is" : "are"} still drafts or refining, none ready yet.`;
+    ? `Not started: ${left.length === 1 ? "its ticket is a draft" : `all ${left.length} tickets left are drafts`} nobody has marked ready yet.`
+    : `Not started: its ${plural(left.length, "ticket")} left ${left.length === 1 ? "is" : "are"} still drafts or refining, none ready yet.`;
 }
 /** SVG builder for the drawings: like svgEl, but `style` may be an object. */
 function svgS(tag, attrs = {}, ...children) {
@@ -616,7 +616,7 @@ function matchHeadline(f) {
     const parts = [
       ...(named.length
         ? [
-            "Squad on ",
+            "Crew on ",
             ...named.flatMap((w, i) => (i ? [" and ", ...w] : w)),
             on.length > 2 ? ` and ${on.length - 2} more` : "",
           ]

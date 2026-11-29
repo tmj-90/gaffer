@@ -137,7 +137,7 @@ describe("web: Map view (the scouting map)", () => {
     const nums = Array.from(pay!.querySelectorAll(".mag .mag-n")).map((n) => n.textContent);
     expect(nums).toEqual(["3", "2"]);
     expect(pay!.querySelector(".mag.is-red .mag-red")).not.toBeNull();
-    expect(pay!.querySelector(".sg-words")?.textContent).toBe("1 blocked · 1 in play");
+    expect(pay!.querySelector(".sg-words")?.textContent).toBe("1 blocked · 1 on the floor");
     // The ground's name links to its page. Each counter is its own link to the
     // ticket (siblings, never nested), with a label that says what it is: the
     // review asked for this, as the tactics board's counters on the Overview are
@@ -168,7 +168,7 @@ describe("web: Map view (the scouting map)", () => {
     expect(club!.querySelector(".sg-club b")?.textContent).toBe("3");
     expect(club!.querySelectorAll(".mag").length).toBe(0);
     expect(club!.querySelector(".sg-words")?.textContent).toBe(
-      "1 blocked · 1 to review · 1 in play",
+      "1 blocked · 1 to review · 1 on the floor",
     );
   });
 
@@ -212,7 +212,9 @@ describe("web: Map view (the scouting map)", () => {
       // Worst first: blocked, then paused, then in play.
       expect(nums).toEqual(["3", "6", "2"]);
       expect(pay!.querySelector(".mag.is-paused .mag-pause")).not.toBeNull();
-      expect(pay!.querySelector(".sg-words")?.textContent).toBe("1 blocked · 1 paused · 1 in play");
+      expect(pay!.querySelector(".sg-words")?.textContent).toBe(
+        "1 blocked · 1 paused · 1 on the floor",
+      );
       const row = document.querySelector('.map-register tr.repo-row[data-repo-id="r-bill"]');
       // Blocked · To review · Paused · In play
       expect(Array.from(row!.querySelectorAll(".reg-n")).map((n) => n.textContent)).toEqual([
@@ -239,7 +241,7 @@ describe("web: Map view (the scouting map)", () => {
       await loadApp();
       expect(ground("repo:loose-repo")).toBeUndefined();
       expect(document.body.textContent).not.toContain("Outside the ground");
-      expect(document.querySelector(".view-head .view-sub")?.textContent).toMatch(/^3 grounds/);
+      expect(document.querySelector(".view-head .view-sub")?.textContent).toMatch(/^3 areas/);
       const free = document.querySelector("[data-section='unmapped']");
       expect(free!.querySelector('[data-repo-id="r-free"]')).not.toBeNull();
     } finally {
@@ -265,7 +267,7 @@ describe("web: Map view (the scouting map)", () => {
     input.value = "zzzz";
     input.dispatchEvent(new Event("input"));
     expect(found?.textContent).toBe(
-      "Nothing on the map matches “zzzz”. Try a ground, a repo or an owner.",
+      "Nothing on the map matches “zzzz”. Try an area, a repo or an owner.",
     );
   });
 
@@ -283,7 +285,7 @@ describe("web: Map view (the scouting map)", () => {
     expect(stat("Live")).toBe("1");
     expect(stat("To review")).toBe("1");
     expect(stat("Blocked")).toBe("0");
-    const fixtures = document.querySelector('[aria-label="Fixtures"]');
+    const fixtures = document.querySelector('[aria-label="On the floor"]');
     expect(Array.from(fixtures!.querySelectorAll(".mag-n")).map((n) => n.textContent)).toEqual([
       "4",
     ]);
@@ -299,7 +301,14 @@ describe("web: Map view (the scouting map)", () => {
         `${k.querySelector(".kpi-label")?.textContent} ${k.querySelector(".kpi-val")?.textContent}`,
     );
     // live 3 = #3 blocked + #4 to review + #2 in play; #5 done; #1 on the bench.
-    expect(vals).toEqual(["Live 3", "Blocked 1", "To review 1", "In play 1", "Done 1", "Bench 1"]);
+    expect(vals).toEqual([
+      "Live 3",
+      "Blocked 1",
+      "To review 1",
+      "On the floor 1",
+      "Done 1",
+      "Standing by 1",
+    ]);
     expect(document.body.textContent).not.toContain("No tickets reference this repo");
   });
 });

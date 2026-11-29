@@ -111,7 +111,7 @@ describe("web: Memory view, the club-wide read", () => {
     const cells = Array.from(document.querySelectorAll(".mem-stats .kpi"));
     expect(cells.map((c) => c.querySelector(".kpi-label")?.textContent)).toEqual([
       "Drafts await you",
-      "Honours",
+      "Shipped",
     ]);
     for (const c of cells) expect(c.classList.contains("kpi--row")).toBe(true);
     expect(document.querySelector(".mem-asof")).not.toBeNull();

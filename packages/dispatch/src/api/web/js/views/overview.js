@@ -140,7 +140,7 @@ function productionBoard(f, m) {
         value: m.open.length,
         flip: "floor",
         href: "#fx-stations",
-        sub: "tickets in play, drafts included",
+        sub: "live tickets, drafts included",
         title: `${plural(m.open.length, "ticket")} on the floor, not done and not cancelled`,
       }),
       counter({
@@ -223,12 +223,12 @@ function factorySection(m, slot) {
           { class: "es-title" },
           m.despatched.length
             ? [
-                `The floor is quiet: no tickets in play, ${m.despatched.length} despatched today. `,
+                `The floor is quiet: no live tickets, ${m.despatched.length} despatched today. `,
                 el("a", { href: "#/create" }, "Plan a build"),
                 " to start the next one.",
               ]
             : [
-                "The floor is quiet: no tickets in play. ",
+                "The floor is quiet: no live tickets. ",
                 el("a", { href: "#/create" }, "Plan a build"),
                 " to start the shift.",
               ],
@@ -245,7 +245,7 @@ function factorySection(m, slot) {
     el("details", { class: "fx-words", open: "" }, [
       el("summary", {}, [
         "The floor in words",
-        el("span", { class: "panel-aux" }, `${m.open.length} in play`),
+        el("span", { class: "panel-aux" }, `${m.open.length} live`),
       ]),
       list,
     ]),

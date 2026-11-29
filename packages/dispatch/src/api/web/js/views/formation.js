@@ -127,9 +127,9 @@ const FORMATION_GATES = [
   },
 ];
 const WHO_WORDS = table({
-  squad: "the squad",
+  squad: "the crew",
   you: "you",
-  both: "squad, then you",
+  both: "crew, then you",
   none: "not played",
 });
 /** The autonomy-policy gate behind a formation position (per-repo × risk grants). */
@@ -157,14 +157,14 @@ function goNoGo(posture, mode, policies, isolation) {
         ? "An independent tester checks every delivery."
         : "An independent tester checks each delivery in a repo with a registered test command.",
       nogo: testingLaneOff(v("GAFFER_TESTING"))
-        ? "No independent tester: the squad marks its own work."
-        : "No repository has a registered test command, so by default the independent tester runs nowhere: the squad marks its own work.",
+        ? "No independent tester: the crew marks its own work."
+        : "No repository has a registered test command, so by default the independent tester runs nowhere: the crew marks its own work.",
     },
     {
       key: "GAFFER_DAILY_BUDGET_USD",
       ok: Number(v("GAFFER_DAILY_BUDGET_USD")) > 0,
-      go: `A daily budget caps the wage bill (${moneyW(Number(v("GAFFER_DAILY_BUDGET_USD")))} a day).`,
-      nogo: "No daily budget: nothing caps the wage bill.",
+      go: `A daily budget caps the running costs (${moneyW(Number(v("GAFFER_DAILY_BUDGET_USD")))} a day).`,
+      nogo: "No daily budget: nothing caps the running costs.",
     },
     {
       key: "GAFFER_LANDING",
@@ -178,7 +178,7 @@ function goNoGo(posture, mode, policies, isolation) {
     checks.push({
       key: "GAFFER_SANDBOX",
       ok: !!(known && isolation.available && !isolation.optedOut),
-      go: `The squad runs inside an OS sandbox (${known ? isolation.provider : "auto"}).`,
+      go: `The crew runs inside an OS sandbox (${known ? isolation.provider : "auto"}).`,
       nogo: known
         ? `The OS sandbox (${isolation.provider}) is not available here: ${mode} needs one.`
         : `Whether this host has an OS sandbox is not known: ${mode} needs one.`,
@@ -190,7 +190,7 @@ function goNoGo(posture, mode, policies, isolation) {
       key: null,
       href: "#autonomy-recs",
       ok: n > 0,
-      go: `${plural(n, "repo grant")} let the squad ship what it has earned.`,
+      go: `${plural(n, "repo grant")} let the crew ship what it has earned.`,
       nogo: "No repo has earned a grant yet, so graduated holds every ticket for you.",
     });
   }
@@ -268,9 +268,9 @@ function teamInstructions(all, editors, policies, derived, isolation) {
     : "the default";
   const node = el(
     "section",
-    { class: "card boot-page instructions", id: "instructions", "aria-label": "Team instructions" },
+    { class: "card boot-page instructions", id: "instructions", "aria-label": "Standing orders" },
     [
-      panelHead("Team instructions", null, null, { tone: "reference", level: 2 }),
+      panelHead("Standing orders", null, null, { tone: "reference", level: 2 }),
       el("p", { class: "ti-setting" }, [
         el("strong", {}, "Autonomy mode "),
         el("code", { class: "mono" }, "GAFFER_MODE"),
@@ -323,7 +323,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
     board.appendChild(
       el(
         "ol",
-        { class: "formation-pos", "aria-label": "Who plays each gate" },
+        { class: "formation-pos", "aria-label": "Who works each gate" },
         FORMATION_GATES.map((g, i) => {
           const a = g.who(now);
           const b = g.who(next);
@@ -334,7 +334,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
           const grants = b === "you" ? formationGrants(policies, g.id, next) : 0;
           const words = (who) =>
             who === "you" && grants
-              ? `you · ${plural(grants, "grant")} to the squad`
+              ? `you · ${plural(grants, "grant")} to the crew`
               : WHO_WORDS[who];
           const mark = (who) =>
             who === "squad"
@@ -384,7 +384,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
       head.append(
         el("p", { class: "ti-lede" }, [
           el("strong", {}, next === current ? `${d.name}.` : `${d.name}, once you save.`),
-          ` The squad plays ${squadCount(after)} of ${FORMATION_GATES.length} positions on its own; `,
+          ` The crew works ${squadCount(after)} of ${FORMATION_GATES.length} posts on its own; `,
           `you make the call on ${FORMATION_GATES.filter((g) => ["you", "both"].includes(g.who(after))).length}`,
           (() => {
             const granted = FORMATION_GATES.filter(
@@ -394,7 +394,7 @@ function teamInstructions(all, editors, policies, derived, isolation) {
             const n = granted.reduce((t, g) => t + formationGrants(policies, g.id, after), 0);
             return `, though ${plural(n, "per-repo grant")} hand${n === 1 ? "s" : ""} ${granted
               .map((g) => g.label.toLowerCase())
-              .join(" and ")} to the squad on the repos and risks they name.`;
+              .join(" and ")} to the crew on the repos and risks they name.`;
           })(),
         ]),
       );

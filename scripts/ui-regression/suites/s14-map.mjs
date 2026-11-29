@@ -14,7 +14,7 @@ export default async function s14(t, L) {
 
   // ── New ground from the Map ───────────────────────────────────────────────
   await t.visit("factory");
-  await p.locator('.view button:has-text("New ground")').click();
+  await p.locator('.view button:has-text("New area")').click();
   await p.waitForSelector('input[placeholder="e.g. Trading Platform"]', { timeout: 10000 });
   await p.fill('input[placeholder="e.g. Trading Platform"]', name);
   const typeSel = p.locator("form select").first();
@@ -24,7 +24,7 @@ export default async function s14(t, L) {
     (r) => r.url().endsWith("/scope/nodes") && r.request().method() === "POST",
     { timeout: 10000 },
   );
-  await p.locator('button:has-text("Create ground")').click();
+  await p.locator('button:has-text("Create area")').click();
   const res = await resP.catch(() => null);
   const nodes = (await L.api("GET", "/scope/nodes")).json.nodes || [];
   const node = nodes.find((n) => n.name === name);

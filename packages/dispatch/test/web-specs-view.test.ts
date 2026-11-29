@@ -209,7 +209,7 @@ describe("web: Specs view", () => {
     // One primary on the view (A-43): Author a spec; the empty state's action is a link.
     expect(document.querySelectorAll("#app .btn.primary")).toHaveLength(1);
     const write = [...empty.querySelectorAll("button")].find(
-      (b) => b.textContent === "Write the first play",
+      (b) => b.textContent === "Write the first spec",
     )!;
     expect(write.className).toBe("btn-link");
   });
@@ -267,7 +267,7 @@ describe("web: Specs view", () => {
       "2 of its 3 clauses are covered by acceptance criteria, 1 already satisfied.",
     );
     const openEpic = Array.from(document.querySelectorAll("button")).find((b) =>
-      (b.textContent || "").includes("Open campaign"),
+      (b.textContent || "").includes("Open epic"),
     );
     expect(openEpic).toBeTruthy();
     openEpic!.click();

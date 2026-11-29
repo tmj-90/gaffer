@@ -25,7 +25,7 @@ export default async function s15(t, L) {
 
   // ── Name your club: name, short, kit colours ─────────────────────────────
   const before = (await L.api("GET", "/api/club")).json.club;
-  await t.visit("squad");
+  await t.visit("crew");
   await p.locator("button.crest-btn").click();
   await p.waitForSelector(".club-form", { timeout: 8000 });
   await p.fill('input[name="club_name"]', "Regression Rovers");
@@ -101,7 +101,7 @@ export default async function s15(t, L) {
     const holder = (await L.api("GET", "/api/squad")).json.agents.find(
       (x) => x.agent_id === b.agent_id,
     );
-    await t.visit("squad");
+    await t.visit("crew");
     const row = p.locator(`.sq-table tbody tr[data-id="${a.agent_id}"]`);
     await row.locator("button.sq-rename").click();
     await row.locator("input.sq-no-in").fill("7");

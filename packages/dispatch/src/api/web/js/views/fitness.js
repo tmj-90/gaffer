@@ -133,7 +133,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
   const daysTxt = (v) => (v == null ? "" : `${v.toFixed(1)}d`);
   right.appendChild(
     el("section", { class: "card panel form-guide", "aria-label": "Flow" }, [
-      panelHead("Form guide", "how work flows to done", null, { level: 2 }),
+      panelHead("Flow", "how work flows to done", null, { level: 2 }),
       el("div", { class: "kpi-row" }, [
         statCell({
           label: "Cycle time",
@@ -251,7 +251,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
   {
     const govPanel = el("section", {
       class: "card panel gov-panel",
-      "aria-label": "Referee's record",
+      "aria-label": "Inspection record",
     });
     const tile = (label, r, wd, nLabel, definition) =>
       r && typeof r.denominator === "number" && r.denominator > 0
@@ -283,7 +283,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
         {
           id: "health-window",
           class: "gov-window",
-          title: "Time window for the referee's record and the four measures",
+          title: "Time window for the inspection record and the four measures",
           onchange: async (e) => {
             const v = Number(e.target.value);
             const mine = ++asked;
@@ -303,7 +303,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
         }),
       );
       govPanel.appendChild(
-        panelHead("Referee's record", "does review earn its keep", null, { level: 2 }),
+        panelHead("Inspection record", "does review earn its keep", null, { level: 2 }),
       );
       govPanel.appendChild(
         el("div", { class: "gov-head" }, [
@@ -387,13 +387,13 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
           "section",
           {
             class: "card panel wages-panel",
-            "aria-label": "Where the wages go",
+            "aria-label": "Where the running costs go",
             title:
               "API-equivalent estimate from Claude Code usage, not real charges on a Max/Pro subscription. Killed or timed-out calls carry a labelled estimate.",
           },
           [
             panelHead(
-              "Where the wages go",
+              "Where the running costs go",
               typeof total === "number"
                 ? `${money(total)} all-time${est > 0 ? ` incl. ${money(est)} est.` : ""} · ${plural(costed || 0, "ticket")} costed`
                 : "usage ledger",
@@ -423,7 +423,7 @@ async function fitnessRoomPanels(healthRes, opts = {}) {
                 : null,
               top.length
                 ? el("div", { class: "wg-top" }, [
-                    panelHead("Top earners", null, null, { level: 3 }),
+                    panelHead("Costliest tickets", null, null, { level: 3 }),
                     el(
                       "ol",
                       { class: "clean wg-earners" },
@@ -579,10 +579,10 @@ function fitnessTestPanel({
     ]);
   const slotsFull = slots && claims != null && claims >= slots;
   const overBudget = budget && today != null && today > budget;
-  return el("section", { class: "card prog fitness-test", "aria-label": "Fitness test" }, [
-    panelHead("Fitness test", "load · queue · faults", null, { level: 2 }),
+  return el("section", { class: "card prog fitness-test", "aria-label": "Plant check" }, [
+    panelHead("Plant check", "load · queue · faults", null, { level: 2 }),
     el("div", { class: "ft-grid" }, [
-      row("Squad", "agent slots", [
+      row("Crew", "agent slots", [
         cell(
           "In use",
           claims == null ? "—" : slots ? `${claims}/${slots}` : String(claims),
@@ -596,7 +596,7 @@ function fitnessTestPanel({
               onPitch.length
                 ? el(
                     "ul",
-                    { class: "ft-agents", "aria-label": "On the pitch" },
+                    { class: "ft-agents", "aria-label": "On the floor" },
                     onPitch.map((c) =>
                       el("li", {}, [
                         agentChip(c.agent_id, c.agent_display_name, 20),
@@ -630,7 +630,7 @@ function fitnessTestPanel({
           },
         ),
       ]),
-      row("Wage bill", "daily budget", [
+      row("Running costs", "daily budget", [
         cell(
           "Spent today",
           today == null ? "—" : money(today),
@@ -684,7 +684,7 @@ function fitnessTestPanel({
 function renderBouncingPanel(bouncing) {
   return el("div", { class: "card panel bouncing-panel" }, [
     panelHead(
-      "Recurring injuries",
+      "Recurring breakdowns",
       `${plural(bouncing.length, "ticket")} ${bouncing.length === 1 ? "keeps" : "keep"} bouncing`,
       null,
       { level: 2 },

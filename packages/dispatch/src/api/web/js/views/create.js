@@ -128,7 +128,7 @@ async function renderCreate(param) {
   wrap.appendChild(
     viewHead(
       "Plan a build",
-      `${plural(allRepos.length, "repo")} to build on · ${plural(epicsN, "campaign")} this season`,
+      `${plural(allRepos.length, "repo")} to build on · ${plural(epicsN, "epic")} so far`,
       el("a", { class: "btn", href: "#one-ticket" }, "Or add one ticket"),
     ),
   );
@@ -138,7 +138,7 @@ async function renderCreate(param) {
     { class: "card prog cr-ticket", id: "one-ticket", "aria-labelledby": "one-ticket-h" },
     [
       (() => {
-        const h = panelHead("One ticket", "a friendly: outside any campaign", null, { level: 2 });
+        const h = panelHead("One ticket", "a one-off: outside any epic", null, { level: 2 });
         h.querySelector(".panel-title").id = "one-ticket-h";
         return h;
       })(),

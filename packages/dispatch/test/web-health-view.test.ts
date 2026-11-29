@@ -156,7 +156,7 @@ describe("web: Health view", () => {
     // The view header names the surface.
     // Match Day: the physio board's headline is the fitness verdict, one sentence.
     expect(document.querySelector(".health-view h1")?.textContent).toMatch(
-      /fit to play|treatment table|ledger/i,
+      /running well|in for maintenance|ledger/i,
     );
 
     // The ledger figures left the scoreboard (F-A1): one quiet row in "Where the wages

@@ -201,7 +201,7 @@ export default async function s4(t, L) {
       .locator('.boot-save button:has-text("Discard")')
       .click()
       .catch(() => {});
-  } else t.bad("the Team instructions dial has no Autonomous stop");
+  } else t.bad("the Standing orders dial has no Autonomous stop");
 
   t.skip(
     "agent approval / merge on an agent review / the merge lane after an agent approval / graduated policies: need a runner with an OS sandbox, not this opted-out server; scaffold for a sandboxed shard",

@@ -202,7 +202,7 @@ describe("web overview: the production board's sentence and counters", () => {
     ];
     await boot();
     const sub = document.querySelector(".prod-board .hl-sub")?.textContent || "";
-    expect(sub).toContain("Squad on Webhook delivery #3; 3 slots free");
+    expect(sub).toContain("Crew on Webhook delivery #3; 3 slots free");
     expect(sub).not.toMatch(/agents? on the pitch/);
   });
 

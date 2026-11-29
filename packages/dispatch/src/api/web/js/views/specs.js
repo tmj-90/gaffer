@@ -181,7 +181,7 @@ async function renderSpecList() {
   const by = (st) => specs.filter((s) => s.status === st).length;
   wrap.appendChild(
     viewHead(
-      "The playbook",
+      "Specs",
       specs.length
         ? [
             plural(specs.length, "spec"),
@@ -215,14 +215,14 @@ async function renderSpecList() {
           "Write a brief in a paragraph; Gaffer drafts testable clauses you edit; once frozen, each clause is traced to the acceptance criteria that prove it. ",
           ...(epics.length || live.length
             ? [
-                `Playing without a written spec right now: ${plural(epics.length, "campaign")}${epics.length ? ` (${epics.map((e) => e.name).join(", ")})` : ""} and ${plural(live.length, "live ticket")}. `,
-                el("a", { href: "#/epics" }, "See the season"),
+                `Working without a written spec right now: ${plural(epics.length, "epic")}${epics.length ? ` (${epics.map((e) => e.name).join(", ")})` : ""} and ${plural(live.length, "live ticket")}. `,
+                el("a", { href: "#/epics" }, "See the epics"),
                 ".",
               ]
-            : ["Nothing is on the pitch yet: a spec is a good first play."]),
+            : ["Nothing is on the floor yet: a spec is a good first step."]),
         ],
         null,
-        roLock(button("Write the first play", { kind: "link", onclick: () => openSpecBuild() })),
+        roLock(button("Write the first spec", { kind: "link", onclick: () => openSpecBuild() })),
       ),
     );
     return wrap;
@@ -266,7 +266,7 @@ async function renderSpecList() {
       (() => {
         // The view's lead section: a reference block, not claret (nothing here waits
         // on the viewer, A-02).
-        const h = panelHead("The plays", `${plural(specs.length, "spec")}, as written`, null, {
+        const h = panelHead("The specs", `${plural(specs.length, "spec")}, as written`, null, {
           tone: "reference",
           level: 2,
         });
@@ -337,7 +337,7 @@ function renderSpecCard(spec, { coverage, isPrimary = false, campaign = null } =
       class: `spec-card${isPrimary ? " spec-card--primary" : ""}${gaps ? " has-gaps" : ""}`,
       href: `#/specs/${encodeURIComponent(spec.id)}`,
       dataset: { specId: spec.id, status: spec.status },
-      "aria-label": `${spec.title}: ${statusLabel}, ${plural(count, "clause")}, ${words}${campaign ? `, played in ${campaign}` : ""}`,
+      "aria-label": `${spec.title}: ${statusLabel}, ${plural(count, "clause")}, ${words}${campaign ? `, built in ${campaign}` : ""}`,
     },
     [
       el("span", { class: "spec-card-lead" }, [
@@ -350,7 +350,7 @@ function renderSpecCard(spec, { coverage, isPrimary = false, campaign = null } =
         el("span", { class: "spec-card-meta" }, [
           el("span", {}, plural(count, "clause")),
           spec.target_repo ? repoTag(spec.target_repo, 16) : null,
-          campaign ? el("span", {}, `Campaign: ${campaign}`) : null,
+          campaign ? el("span", {}, `Epic: ${campaign}`) : null,
           spec.updated_at ? el("span", {}, `updated ${fmtRelative(spec.updated_at)}`) : null,
         ]),
       ]),
@@ -377,7 +377,7 @@ async function renderSpecDetail(specId) {
     null;
 
   const wrap = el("div", { class: "view view-spec", dataset: { view: "specs" } });
-  const back = backLink("#/specs", "Back to the playbook");
+  const back = backLink("#/specs", "Back to Specs");
   wrap.appendChild(back);
 
   // Defensive: a missing / empty / malformed coverage payload must render a
@@ -389,7 +389,7 @@ async function renderSpecDetail(specId) {
         "Coverage unavailable",
         "This spec's coverage report could not be loaded. It may have been removed, or the report is still being built.",
         null,
-        el("a", { class: "btn", href: "#/specs" }, "Back to the playbook"),
+        el("a", { class: "btn", href: "#/specs" }, "Back to Specs"),
       ),
     );
     return wrap;
@@ -480,7 +480,7 @@ async function renderSpecDetail(specId) {
           type: "button",
           onclick: () => navigate(`#/epics/${encodeURIComponent(cov.scope_node_id)}`),
         },
-        [icon("epics"), el("span", {}, "Open campaign")],
+        [icon("epics"), el("span", {}, "Open epic")],
       ),
     );
   }
@@ -540,7 +540,7 @@ async function renderSpecDetail(specId) {
           ? el(
               "a",
               { href: `#/epics/${encodeURIComponent(campaign.id)}` },
-              `Campaign: ${campaign.name}`,
+              `Epic: ${campaign.name}`,
             )
           : null,
         el("span", {}, plural(r.total, "clause")),

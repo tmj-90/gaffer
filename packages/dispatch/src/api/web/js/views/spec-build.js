@@ -67,11 +67,7 @@ function ensureSpecBuild() {
       el("header", { class: "pb-head" }, [
         el("div", { class: "pb-head-main" }, [
           el("div", { class: "pb-title" }, "Author a spec"),
-          el(
-            "div",
-            { class: "pb-sub" },
-            "Your brief → clauses you edit → frozen into the playbook",
-          ),
+          el("div", { class: "pb-sub" }, "Your brief → clauses you edit → frozen into a spec"),
         ]),
         el("div", { class: "pb-head-actions" }, [
           el(
@@ -331,7 +327,7 @@ function renderSpecDraft(draft) {
       el(
         "p",
         { class: "pb-proposal-aux" },
-        `${frozen ? "Frozen: in the playbook" : created ? "Created as a draft spec" : "A draft: edit any clause"} · ${plural(clauses.length, "clause")}`,
+        `${frozen ? "Frozen: in Specs" : created ? "Created as a draft spec" : "A draft: edit any clause"} · ${plural(clauses.length, "clause")}`,
       ),
     ]),
   );

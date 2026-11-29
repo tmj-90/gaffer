@@ -73,7 +73,7 @@ describe("web: club colours and the referee's cards", () => {
     // The first colour is fine and still dresses the header.
     expect(t["--claret"]).toBe(HOUSE_CLARET);
     expect(kit.kitClashNote(HOUSE_CLARET, DOCS_GOLD)).toBe(
-      "Your second colour is close to the referee's yellow card (needs you), so blocks and hoops use the house sky; shirts and the crest keep it.",
+      "Your second colour is close to the yellow flag (needs you), so blocks and stripes use the house second colour; clock cards and the badge keep it.",
     );
   });
 
@@ -87,7 +87,7 @@ describe("web: club colours and the referee's cards", () => {
     // White is not a card colour: it still dresses the sky role.
     expect(t["--sky"]).toBe("#ffffff");
     expect(kit.kitClashNote(RED_KIT, "#ffffff")).toMatch(
-      /^Your first colour is close to the referee's red card \(blocked or failed\), so the header and blocks use the house claret/,
+      /^Your first colour is close to the red flag \(blocked or failed\), so the header and blocks use the house first colour/,
     );
   });
 
@@ -105,7 +105,7 @@ describe("web: club colours and the referee's cards", () => {
       "secondary",
     ]);
     expect(kit.kitClashNote(GREEN_KIT, DOCS_GOLD)).toMatch(
-      /^Both colours are close to the green of a passed check and the referee's yellow card/,
+      /^Both colours are close to the green of a passed check and the yellow flag/,
     );
   });
 

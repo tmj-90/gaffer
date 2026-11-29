@@ -34,7 +34,7 @@ const VIEWS = (w, t) =>
     ["specs", "specs"],
     w.spec ? [`specs/${w.spec.id}`, "specs/:id"] : null,
     ["memory", "memory"],
-    ["squad", "squad"],
+    ["crew", "crew"],
     ["floor", "floor"],
     ["health", "health"],
     ["settings", "settings"],

@@ -130,7 +130,7 @@ function productionBoard(f, m) {
         flip: "need",
         href: "#what-i-own",
         tone: need ? "needs" : null,
-        sub: need ? "flagged yellow on the floor" : "nothing waits for you",
+        sub: need ? "waiting on the rail below" : "nothing waits for you",
         title: `${plural(need, "thing")} waiting for you`,
       }),
       counter({

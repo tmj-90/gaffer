@@ -172,9 +172,7 @@ describe("web: Health — the physio room", () => {
     // The headline counts what is on the table, the same sum its clauses and the
     // table's lines give (1 blocked + 2 to review = 3). It used to count the lines
     // ("2 things") while its clauses added up to 3.
-    expect(document.querySelector(".health-view h1")?.textContent).toBe(
-      "3 things need attention.",
-    );
+    expect(document.querySelector(".health-view h1")?.textContent).toBe("3 things need attention.");
     expect(document.querySelector(".needs-hero .panel-aux")?.textContent).toBe("3 things");
     const grid = document.querySelector(".hx-grid");
     expect(grid?.firstElementChild?.querySelector(".needs-hero")).not.toBeNull();
@@ -217,9 +215,7 @@ describe("web: Health — the physio room", () => {
       ],
     });
     await loadApp();
-    expect(document.querySelector(".health-view h1")?.textContent).toBe(
-      "2 things need attention.",
-    );
+    expect(document.querySelector(".health-view h1")?.textContent).toBe("2 things need attention.");
     const lines = Array.from(document.querySelectorAll(".needs-item")).map((li) => [
       li.querySelector(".ni-title")?.textContent,
       Array.from(li.querySelectorAll("a.ni-tk")).map((a) => a.getAttribute("href")),
